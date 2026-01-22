@@ -13,6 +13,13 @@ A production-ready Admin Dashboard module built with Spring Boot and Thymeleaf, 
 - Maven 3.6+
 - MySQL Server 8.0+
 
+## 🚀 Quick Start: Chef OTP Registration
+By default, the Chef Registration OTP is printed to the **console logs** (Terminal) for easy local development.
+
+**To Enable Real Emails:**
+1. Configure SMTP in `application.properties` (details in Section 2).
+2. Update `ChefAuthService.java` to use `EmailService.sendOtpEmail(email, otp)` instead of `System.out.println`.
+
 ---
 
 ## Setup & Running

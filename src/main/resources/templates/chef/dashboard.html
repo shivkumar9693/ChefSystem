@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Chef Dashboard - ChefSystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Dashboard Styles */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-PENDING {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        .status-ACCEPTED,
+        .status-CONFIRMED {
+            background: #e0f2fe;
+            color: #0284c7;
+        }
+
+        .status-IN_PROGRESS {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .status-COMPLETED {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .status-CANCELLED {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .btn-action {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-accept {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-complete {
+            background: #2563eb;
+            color: white;
+        }
+
+        .availability-switch label {
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .availability-switch input[type="radio"] {
+            display: none;
+        }
+
+        .availability-switch input[type="radio"]:checked+label {
+            background: white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body style="background: #fdf2f8;">
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);">
+            <h2 class="brand-logo">👨‍🍳 ChefPortal</h2>
+
+            <div class="sidebar-scroll-area">
+                <a href="/chef/dashboard" class="nav-link active">📊 Dashboard</a>
+                <a href="/chef/profile" class="nav-link">📝 My Profile</a>
+                <a href="#doc-verification" class="nav-link">📑 Verification</a>
+                <a href="#menu-management" class="nav-link">🍲 Menu Items</a>
+                <a href="#payouts" class="nav-link">💳 Payouts</a>
+            </div>
+
+            <div class="logout-container">
+                <form th:action="@{/chef/logout}" method="post">
+                    <button type="submit" class="logout-btn"
+                        style="background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);">
+                        <span>🚪</span> Logout
+                    </button>
+                </form>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <!-- Top Nav with Availability Toggle -->
+            <div class="top-nav">
+                <div>
+                    <h1 th:text="'Welcome, ' + ${chef.fullName} + '!'">Welcome, Chef!</h1>
+                    <p class="text-muted">Kitchen Operations Control Center</p>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 2rem;">
+                    <!-- Availability Toggle -->
+                    <form th:action="@{/chef/availability}" method="post" class="glass-card"
+                        style="padding: 0.5rem; display: flex; gap: 0.5rem; background: rgba(255,255,255,0.6);">
+
+                        <div class="availability-switch" th:each="status : ${availabilityStatuses}">
+                            <input type="radio" name="status" th:value="${status}" th:id="${'status-' + status}"
+                                th:checked="${chef.availabilityStatus == status}" onchange="this.form.submit()">
+                            <label th:for="${'status-' + status}" th:text="${status}"
+                                th:style="${status.name() == 'AVAILABLE' ? 'color: #16a34a;' : (status.name() == 'BUSY' ? 'color: #d97706;' : 'color: #6b7280;')}">
+                                AVAILABLE
+                            </label>
+                        </div>
+                    </form>
+
+                    <div class="user-profile">
+                        <img th:src="${chef.profilePhotoUrl != null ? chef.profilePhotoUrl : 'https://ui-avatars.com/api/?name=' + chef.fullName + '&background=f97316&color=fff'}"
+                            alt="Profile" class="avatar">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications -->
+            <div th:if="${success}"
+                style="padding: 1rem; background: #dcfce7; color: #16a34a; border-radius: 8px; margin-bottom: 1rem;">
+                <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}"
+                style="padding: 1rem; background: #fee2e2; color: #ef4444; border-radius: 8px; margin-bottom: 1rem;">
+                <span th:text="${error}"></span>
+            </div>
+
+            <!-- Earnings Overview (2.3) -->
+            <div class="dashboard-stats">
+                <div class="stat-card glass-card">
+                    <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">💰</div>
+                    <div class="stat-info">
+                        <h3>Total Earnings</h3>
+                        <p class="stat-value" th:text="${'₹' + #numbers.formatDecimal(earnings.totalRevenue, 1, 2)}">
+                            ₹0.00</p>
+                        <small class="text-muted">Lifetime Net Income</small>
+                    </div>
+                </div>
+                <div class="stat-card glass-card">
+                    <div class="stat-icon" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">🏦</div>
+                    <div class="stat-info">
+                        <h3>Withdrawable</h3>
+                        <p class="stat-value" th:text="${'₹' + #numbers.formatDecimal(earnings.withdrawable, 1, 2)}">
+                            ₹0.00</p>
+                        <small class="text-muted">Available for Payout</small>
+                    </div>
+                </div>
+                <div class="stat-card glass-card">
+                    <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">⏳</div>
+                    <div class="stat-info">
+                        <h3>Pending Clearance</h3>
+                        <p class="stat-value" th:text="${'₹' + #numbers.formatDecimal(earnings.pending, 1, 2)}">₹0.00
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem;">
+
+                <!-- Upcoming Bookings (2.1) -->
+                <div class="glass-card" style="padding: 1.5rem;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h3>📅 Upcoming Bookings</h3>
+                        <span class="text-muted" th:text="${upcomingBookings.size() + ' Active'}">0 Active</span>
+                    </div>
+
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="text-align: left; border-bottom: 1px solid #eee;">
+                                    <th style="padding: 0.8rem;">Date/Time</th>
+                                    <th style="padding: 0.8rem;">Customer</th>
+                                    <th style="padding: 0.8rem;">Cuisine</th>
+                                    <th style="padding: 0.8rem;">Status</th>
+                                    <th style="padding: 0.8rem;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${upcomingBookings.empty}">
+                                    <td colspan="5" style="text-align: center; padding: 2rem; color: #888;">
+                                        No upcoming bookings found.
+                                    </td>
+                                </tr>
+                                <tr th:each="booking : ${upcomingBookings}" style="border-bottom: 1px solid #f9fafb;">
+                                    <td style="padding: 0.8rem;">
+                                        <div style="font-weight: 600;"
+                                            th:text="${#temporals.format(booking.scheduledDate, 'dd MMM')}">12 Oct</div>
+                                        <div style="font-size: 0.85rem; color: #666;"
+                                            th:text="${#temporals.format(booking.scheduledDate, 'HH:mm')}">14:00</div>
+                                    </td>
+                                    <td style="padding: 0.8rem;" th:text="${booking.customer.fullName}">John Doe</td>
+                                    <td style="padding: 0.8rem;" th:text="${booking.cuisineType}">Italian</td>
+                                    <td style="padding: 0.8rem;">
+                                        <span th:class="'status-badge ' + 'status-' + ${booking.status}"
+                                            th:text="${booking.status}">PENDING</span>
+                                    </td>
+                                    <td style="padding: 0.8rem;">
+                                        <!-- Actions based on Status -->
+                                        <form th:if="${booking.status.name() == 'PENDING'}"
+                                            th:action="@{/chef/booking/{id}/status(id=${booking.id})}" method="post">
+                                            <input type="hidden" name="status" value="ACCEPTED">
+                                            <button type="submit" class="btn-action btn-accept">Accept</button>
+                                        </form>
+
+                                        <form th:if="${booking.status.name() == 'ACCEPTED'}"
+                                            th:action="@{/chef/booking/{id}/status(id=${booking.id})}" method="post">
+                                            <input type="hidden" name="status" value="IN_PROGRESS">
+                                            <button type="submit" class="btn-action"
+                                                style="background: #d97706; color: white;">Start</button>
+                                        </form>
+
+                                        <form th:if="${booking.status.name() == 'IN_PROGRESS'}"
+                                            th:action="@{/chef/booking/{id}/status(id=${booking.id})}" method="post">
+                                            <input type="hidden" name="status" value="COMPLETED">
+                                            <button type="submit" class="btn-action btn-complete">Complete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Past Bookings / History (2.2) -->
+                <div class="glass-card" style="padding: 1.5rem;">
+                    <h3>📜 History</h3>
+                    <div style="margin-top: 1rem; max-height: 400px; overflow-y: auto;">
+                        <div th:if="${pastBookings.empty}" style="text-align: center; color: #888; padding: 1rem;">
+                            No completed bookings yet.
+                        </div>
+                        <div th:each="booking : ${pastBookings}"
+                            style="padding: 1rem; border-bottom: 1px solid #eee; margin-bottom: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <strong th:text="${booking.cuisineType}">Cuisine</strong>
+                                <span class="text-muted"
+                                    th:text="${#temporals.format(booking.scheduledDate, 'dd MMM yyyy')}">Date</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span>
+                                    Earnings: <strong style="color: #16a34a;"
+                                        th:text="${'₹' + (booking.amount.subtract(booking.adminCommission != null ? booking.adminCommission : 0))}">₹500</strong>
+                                </span>
+                                <span class="status-badge status-COMPLETED">Completed</span>
+                            </div>
+                            <!-- Future: Show Review here if exists -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+</body>
+
+</html>

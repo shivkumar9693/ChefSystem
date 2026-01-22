@@ -16,4 +16,10 @@ public interface ReviewRepository extends JpaRepository<Review, Long>, JpaSpecif
     Double calculateAverageRating(@Param("chefId") Long chefId);
 
     long countByChefId(Long chefId);
+
+    // For Chef Dashboard (New Identity)
+    List<Review> findByChefAccountEmail(String email, Sort sort);
+
+    @Query("SELECT AVG(r.rating) FROM Review r WHERE r.chefAccount.email = :email AND r.hidden = false")
+    Double calculateAverageRatingForAccount(@Param("email") String email);
 }

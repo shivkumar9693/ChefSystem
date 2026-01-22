@@ -46,6 +46,15 @@ public interface BookingRepository extends JpaRepository<Booking, Long>, JpaSpec
     // For Admin Filtering (FR-5.1.3 - FR-5.1.6)
     // Using JpaSpecificationExecutor for complex dynamic filtering instead of fixed
     // methods
-    // However, simple ones can be defined:
     List<Booking> findByStatus(Booking.BookingStatus status);
+
+    // For Chef Dashboard (New Identity)
+    List<Booking> findByChefAccountEmail(String email, Sort sort);
+
+    List<Booking> findByChefAccountEmailAndStatusIn(String email, List<Booking.BookingStatus> statuses, Sort sort);
+
+    List<Booking> findByChefAccountEmailAndStatus(String email, Booking.BookingStatus status, Sort sort);
+
+    @Query("SELECT SUM(b.amount - COALESCE(b.adminCommission, 0)) FROM Booking b WHERE b.chefAccount.email = :email AND b.status = 'COMPLETED'")
+    BigDecimal calculateTotalEarningsForChef(@Param("email") String email);
 }

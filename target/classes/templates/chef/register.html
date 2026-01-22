@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Chef Registration - ChefSystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body
+    style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); display: flex; align-items: center; justify-content: center; min-height: 100vh;">
+
+    <div class="glass-card" style="padding: 3rem; width: 100%; max-width: 500px;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem;">📝</div>
+            <h2 style="color: #1f2937;">Join as a Chef</h2>
+            <p class="text-muted">Start your culinary journey with us</p>
+        </div>
+
+        <div th:if="${error}" class="alert alert-error" style="color: red; margin-bottom: 1rem; text-align: center;"
+            th:text="${error}"></div>
+
+        <!-- Step 1: Initial Contact Info -->
+        <form th:action="@{/chef/register/send-otp}" method="post">
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Email Address</label>
+                <input type="email" name="email" class="form-control" required
+                    style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid #ddd;">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Phone Number</label>
+                <input type="tel" name="phone" class="form-control" placeholder="+91 9876543210" required
+                    style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid #ddd;">
+            </div>
+
+            <button type="submit" class="btn"
+                style="width: 100%; padding: 1rem; background: #ea580c; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                Send Verification Code
+            </button>
+        </form>
+
+        <div style="margin-top: 1.5rem; text-align: center; font-size: 0.9rem;">
+            Already have an account? <a th:href="@{/chef/login}" style="color: #ea580c; font-weight: 600;">Login
+                here</a>
+        </div>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Chef Login - ChefSystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body
+    style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); display: flex; align-items: center; justify-content: center; min-height: 100vh;">
+
+    <div class="glass-card" style="padding: 3rem; width: 100%; max-width: 400px; text-align: center;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">👨‍🍳</div>
+        <h2 style="margin-bottom: 0.5rem; color: #1f2937;">Chef Login</h2>
+        <p class="text-muted" style="margin-bottom: 2rem;">Access your kitchen dashboard</p>
+
+        <div th:if="${param.error}" class="alert alert-error" style="margin-bottom: 1rem; color: red;">
+            Invalid email or password.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success" style="margin-bottom: 1rem; color: green;">
+            You have been logged out.
+        </div>
+        <div th:if="${success}" class="alert alert-success" style="margin-bottom: 1rem; color: green;"
+            th:text="${success}"></div>
+
+        <form th:action="@{/chef/login}" method="post">
+            <div class="form-group" style="margin-bottom: 1rem; text-align: left;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Email Address</label>
+                <input type="email" name="username" class="form-control" placeholder="chef@example.com" required
+                    style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid #ddd;">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 2rem; text-align: left;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Password</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required
+                    style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid #ddd;">
+            </div>
+
+            <button type="submit" class="btn"
+                style="width: 100%; padding: 1rem; background: #ea580c; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                Login to Kitchen
+            </button>
+        </form>
+
+        <div style="margin-top: 1.5rem; font-size: 0.9rem;">
+            New to ChefSystem? <a th:href="@{/chef/register}" style="color: #ea580c; font-weight: 600;">Apply to be a
+                Chef</a>
+        </div>
+    </div>
+
+</body>
+
+</html>

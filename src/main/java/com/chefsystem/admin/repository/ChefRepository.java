@@ -15,4 +15,6 @@ public interface ChefRepository extends JpaRepository<Chef, Long> {
 
     List<Chef> findByStatus(com.chefsystem.admin.entity.ChefStatus status);
 
+    Chef findByUserId(Long userId);
+
 }

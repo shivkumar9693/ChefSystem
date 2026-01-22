@@ -4,6 +4,48 @@
 
 <head>
     <title>User Details</title>
+    <!-- Ensure CSS is loaded if not in layout -->
+    <style>
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #6b7280;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab-btn.active {
+            color: #ea580c;
+            border-bottom-color: #ea580c;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -38,7 +80,7 @@
                         th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy HH:mm')}"></span></div>
 
                 <div th:if="${user.status.name() == 'SUSPENDED'}" class="alert alert-danger mt-4">
-                    <strong>Suspended:</strong> <span th:text="${user.suspensionReason}"></span><br>
+                    <strong>Suspended:</strong> <span th:text="${user.suspensionReason}"></span><br />
                     <small>Until: <span th:text="${user.suspensionEndDate}"></span></small>
                 </div>
                 <div th:if="${user.status.name() == 'BLOCKED'}" class="alert alert-danger mt-4">
@@ -63,7 +105,7 @@
                     <form id="suspendForm" th:action="@{'/admin/users/' + ${user.id} + '/suspend'}" method="post"
                         style="display:none;" class="glass-card inner-card p-2 mb-2">
                         <label>Reason</label>
-                        <input type="text" name="reason" class="form-input mb-1" required>
+                        <input type="text" name="reason" class="form-input mb-1" required="required" />
                         <button class="btn btn-warning w-100">Confirm Suspension</button>
                     </form>
 
@@ -72,7 +114,7 @@
                     <form id="blockForm" th:action="@{'/admin/users/' + ${user.id} + '/block'}" method="post"
                         style="display:none;" class="glass-card inner-card p-2 mt-2">
                         <label>Reason (Permanent)</label>
-                        <input type="text" name="reason" class="form-input mb-1" required>
+                        <input type="text" name="reason" class="form-input mb-1" required="required" />
                         <button class="btn btn-danger w-100">Confirm Block</button>
                     </form>
                 </div>
@@ -90,9 +132,9 @@
             <h3>History & Logs</h3>
 
             <div class="tabs">
-                <button class="tab-btn active" onclick="openTab(event, 'Bookings')">Bookings</button>
-                <button class="tab-btn" onclick="openTab(event, 'Payments')">Payments</button>
-                <button class="tab-btn" onclick="openTab(event, 'Audit')">Audit Logs</button>
+                <button type="button" class="tab-btn active" onclick="openTab(event, 'Bookings')">Bookings</button>
+                <button type="button" class="tab-btn" onclick="openTab(event, 'Payments')">Payments</button>
+                <button type="button" class="tab-btn" onclick="openTab(event, 'Audit')">Audit Logs</button>
             </div>
 
             <div id="Bookings" class="tab-content" style="display:block;">
@@ -109,7 +151,8 @@
                     <tbody>
                         <tr th:each="b : ${bookings}">
                             <td th:text="${#temporals.format(b.createdAt, 'dd MMM yyyy')}"></td>
-                            <td th:text="${b.chef.user.fullName}"></td>
+                            <td th:text="${b.chef != null && b.chef.user != null ? b.chef.user.fullName : 'Unknown'}">
+                            </td>
                             <td th:text="${b.cuisineType}"></td>
                             <td th:text="${b.amount}"></td>
                             <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(b.status)}"
@@ -136,7 +179,7 @@
                     <tbody>
                         <tr th:each="p : ${payments}">
                             <td th:text="${#temporals.format(p.createdAt, 'dd MMM yyyy')}"></td>
-                            <td th:text="${p.booking.id}"></td>
+                            <td th:text="${p.booking != null ? p.booking.id : 'N/A'}"></td>
                             <td th:text="${p.amount} + ' ' + ${p.currency}"></td>
                             <td>Razorpay</td>
                             <td><span class="badge"
@@ -162,23 +205,30 @@
                 </ul>
             </div>
         </div>
-    </div>
 
-    <script th:inline="javascript">
-        function openTab(evt, tabName) {
-            var i, tabcontent, tablinks;
-            tabcontent = document.getElementsByClassName("tab-content");
-            for (i = 0; i < tabcontent.length; i++) {
-                tabcontent[i].style.display = "none";
+        <!-- Script must be INSIDE fragment to be included in layout -->
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            function openTab(evt, tabName) {
+                var i, tabcontent, tablinks;
+                tabcontent = document.getElementsByClassName("tab-content");
+                for (i = 0; i < tabcontent.length; i++) {
+                    tabcontent[i].style.display = "none";
+                }
+                tablinks = document.getElementsByClassName("tab-btn");
+                for (i = 0; i < tablinks.length; i++) {
+                    tablinks[i].className = tablinks[i].className.replace(" active", "");
+                }
+                var target = document.getElementById(tabName);
+                if (target) target.style.display = "block";
+
+                if (evt && evt.currentTarget) {
+                    evt.currentTarget.className += " active";
+                }
             }
-            tablinks = document.getElementsByClassName("tab-btn");
-            for (i = 0; i < tablinks.length; i++) {
-                tablinks[i].className = tablinks[i].className.replace(" active", "");
-            }
-            document.getElementById(tabName).style.display = "block";
-            evt.currentTarget.className += " active";
-        }
-    </script>
+            /*]]>*/
+        </script>
+    </div>
 </body>
 
 </html>

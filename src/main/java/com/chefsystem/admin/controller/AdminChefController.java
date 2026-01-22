@@ -76,6 +76,11 @@ public class AdminChefController {
         return "redirect:/admin/chefs/" + id;
     }
 
+    @GetMapping("/{id}/suspend")
+    public String suspendChefGet(@PathVariable Long id) {
+        return "redirect:/admin/chefs/" + id;
+    }
+
     @PostMapping("/{id}/suspend")
     public String suspendChef(@PathVariable Long id, @RequestParam String reason,
             @RequestParam(defaultValue = "7") int days, RedirectAttributes redirectAttributes) {

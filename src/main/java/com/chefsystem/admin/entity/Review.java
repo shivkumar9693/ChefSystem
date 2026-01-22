@@ -12,8 +12,12 @@ public class Review extends BaseEntity {
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "chef_id", nullable = false)
+    @JoinColumn(name = "chef_id", nullable = true)
     private Chef chef;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "chef_account_id")
+    private com.chefsystem.entity.ChefAccount chefAccount;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "booking_id", nullable = false)
@@ -50,6 +54,14 @@ public class Review extends BaseEntity {
 
     public void setChef(Chef chef) {
         this.chef = chef;
+    }
+
+    public com.chefsystem.entity.ChefAccount getChefAccount() {
+        return chefAccount;
+    }
+
+    public void setChefAccount(com.chefsystem.entity.ChefAccount chefAccount) {
+        this.chefAccount = chefAccount;
     }
 
     public Booking getBooking() {

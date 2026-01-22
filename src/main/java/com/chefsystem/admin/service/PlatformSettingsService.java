@@ -32,6 +32,12 @@ public class PlatformSettingsService {
 
     @Transactional
     public PlatformSettings updateSettings(PlatformSettings newSettings, String adminUsername, String ipAddress) {
+        return updateSettings(newSettings, adminUsername, ipAddress, true);
+    }
+
+    @Transactional
+    public PlatformSettings updateSettings(PlatformSettings newSettings, String adminUsername, String ipAddress,
+            boolean shouldCreateVersion) {
         PlatformSettings current = getSettings();
         String oldValue = serialize(current);
 
@@ -51,7 +57,10 @@ public class PlatformSettingsService {
         PlatformSettings saved = settingsRepository.save(current);
         String newValue = serialize(saved);
 
-        createVersion(saved, adminUsername, "Admin updated platform configuration");
+        if (shouldCreateVersion) {
+            createVersion(saved, adminUsername, "Admin updated platform configuration");
+        }
+
         logAudit("UPDATE_SETTINGS", "PlatformSettings", saved.getId(), oldValue, newValue, adminUsername, ipAddress);
 
         return saved;

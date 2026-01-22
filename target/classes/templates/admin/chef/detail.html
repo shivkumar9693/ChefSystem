@@ -4,6 +4,8 @@
 
 <head>
     <title>Chef Details</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
 </head>
 
 <body>
@@ -51,22 +53,28 @@
                         th:text="${chef.experienceYears}"></span></div>
                 <div class="detail-row"><span class="label">Bio:</span> <span th:text="${chef.bio}"></span></div>
 
-                <!-- Map Container -->
+                <!-- Map Container (Leaflet) -->
                 <div th:if="${chef.latitude != null}" class="mt-4">
                     <h4>Location Map</h4>
                     <div id="map" style="height: 300px; width: 100%; border-radius: 0.5rem; margin-top: 0.5rem;"></div>
-                    <script th:if="${chef.latitude != null && chef.longitude != null}"
-                        th:src="@{'https://maps.googleapis.com/maps/api/js?key=' + ${@environment.getProperty('google.maps.api-key')}}"></script>
-                    <script th:if="${chef.latitude != null && chef.longitude != null}" th:inline="javascript">
-                        function initMap() {
-                            const chefLoc = { lat: [[${ chef.latitude }]], lng: [[${ chef.longitude }]] };
-                            const map = new google.maps.Map(document.getElementById("map"), {
-                                zoom: 14,
-                                center: chefLoc,
-                            });
-                            new google.maps.Marker({ position: chefLoc, map: map });
+
+                    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+                    <script th:inline="javascript">
+                        /*<![CDATA[*/
+                        var chefLat = [[${ chef.latitude }]];
+                        var chefLng = [[${ chef.longitude }]];
+                        var chefLocName = [[${ chef.location }]];
+
+                        if (chefLat != null && chefLng != null) {
+                            var map = L.map('map').setView([chefLat, chefLng], 14);
+                            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                                attribution: '© OpenStreetMap contributors'
+                            }).addTo(map);
+                            L.marker([chefLat, chefLng]).addTo(map)
+                                .bindPopup("Chef Location: " + (chefLocName || 'Unknown'))
+                                .openPopup();
                         }
-                        window.onload = initMap;
+                        /*]]>*/
                     </script>
                 </div>
 
@@ -93,32 +101,32 @@
                         <button class="btn btn-success w-100">Approve Application</button>
                     </form>
 
-                    <hr>
+                    <hr />
 
                     <form th:action="@{'/admin/chefs/' + ${chef.id} + '/reject'}" method="post" class="mb-2">
                         <input type="text" name="reason" class="form-input mb-1" placeholder="Rejection Reason"
-                            required>
+                            required="required" />
                         <button class="btn btn-danger w-100">Reject Application</button>
                     </form>
 
                     <form th:action="@{'/admin/chefs/' + ${chef.id} + '/request-changes'}" method="post">
                         <input type="text" name="comments" class="form-input mb-1" placeholder="Changes required..."
-                            required>
+                            required="required" />
                         <button class="btn btn-warning w-100">Request Changes</button>
                     </form>
                 </div>
 
                 <!-- Active Chef Actions -->
-                <div th:if="${chef.status.name() == 'APPROVED' or chef.status.name() == 'ACTIVE'}">
+                <div th:if="${chef.status.name() == 'APPROVED'}">
                     <button type="button" class="btn btn-danger w-100 mb-2"
                         onclick="document.getElementById('suspendForm').style.display='block'">Suspend Chef</button>
 
                     <form id="suspendForm" th:action="@{'/admin/chefs/' + ${chef.id} + '/suspend'}" method="post"
                         style="display:none;" class="glass-card inner-card p-2 mb-2">
                         <label>Reason*</label>
-                        <input type="text" name="reason" class="form-input mb-1" required>
+                        <input type="text" name="reason" class="form-input mb-1" required="required" />
                         <label>Duration (Days)*</label>
-                        <input type="number" name="days" value="7" class="form-input mb-2" required>
+                        <input type="number" name="days" value="7" class="form-input mb-2" required="required" />
                         <button class="btn btn-warning w-100">Confirm Suspension</button>
                     </form>
 
@@ -139,15 +147,15 @@
                     </form>
                 </div>
 
-                <hr class="my-4">
+                <hr class="my-4" />
 
                 <h3>Edit Profile</h3>
                 <form th:action="@{'/admin/chefs/' + ${chef.id} + '/update'}" method="post">
                     <label>Specialty</label>
-                    <input type="text" name="specialty" th:value="${chef.specialty}" class="form-input mb-2">
+                    <input type="text" name="specialty" th:value="${chef.specialty}" class="form-input mb-2" />
 
                     <label>Location</label>
-                    <input type="text" name="location" th:value="${chef.location}" class="form-input mb-2">
+                    <input type="text" name="location" th:value="${chef.location}" class="form-input mb-2" />
 
                     <button class="btn btn-primary w-100">Save Changes</button>
                 </form>

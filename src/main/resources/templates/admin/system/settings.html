@@ -30,6 +30,7 @@
             <div class="glass-card" style="padding: 2rem;">
                 <form th:action="@{/admin/system/settings/update}" th:object="${settings}" method="post">
                     <input type="hidden" th:field="*{id}" />
+                    <input type="hidden" th:field="*{maintenanceModeActive}" />
 
                     <!-- Section: Operational Settings -->
                     <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
@@ -91,21 +92,6 @@
                         <span>🛠️</span> Maintenance Control
                     </h3>
 
-                    <div style="margin-bottom: 1.5rem;">
-                        <div
-                            style="display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.05); padding: 1rem; border-radius: 8px;">
-                            <div>
-                                <strong>Enable Maintenance Mode</strong>
-                                <p class="text-muted" style="font-size: 0.8rem; margin: 0;">Restricts app access for
-                                    users and chefs.</p>
-                            </div>
-                            <label class="switch">
-                                <input type="checkbox" th:field="*{maintenanceModeActive}">
-                                <span class="slider round"></span>
-                            </label>
-                        </div>
-                    </div>
-
                     <div class="form-group" style="margin-bottom: 2rem;">
                         <label>Maintenance Message</label>
                         <textarea th:field="*{maintenanceMessage}" rows="3" class="form-control"></textarea>
@@ -117,6 +103,30 @@
                             Configuration</button>
                     </div>
                 </form>
+
+                <!-- Section: Maintenance Control (Independent) -->
+                <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(0,0,0,0.1);">
+                    <h3
+                        style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem;">
+                        <span>🛠️</span> Maintenance Status
+                    </h3>
+                    <div
+                        style="display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.05); padding: 1rem; border-radius: 8px;">
+                        <div>
+                            <strong>Maintenance Mode</strong>
+                            <p class="text-muted" style="font-size: 0.8rem; margin: 0;">Restricts app access for
+                                users and chefs.</p>
+                        </div>
+                        <!-- Isolated form for toggle -->
+                        <form th:action="@{/admin/system/settings/maintenance/toggle}" method="post" style="margin: 0;">
+                            <label class="switch">
+                                <input type="checkbox" th:checked="${settings.maintenanceModeActive}"
+                                    onchange="this.form.submit()">
+                                <span class="slider round"></span>
+                            </label>
+                        </form>
+                    </div>
+                </div>
             </div>
 
             <!-- Right Column: Versions & Logs -->

@@ -13,8 +13,12 @@ public class Booking extends BaseEntity {
     private User customer;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "chef_id", nullable = false)
+    @JoinColumn(name = "chef_id", nullable = true) // Legacy, making nullable
     private Chef chef;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "chef_account_id")
+    private com.chefsystem.entity.ChefAccount chefAccount;
 
     @Enumerated(EnumType.STRING)
     private BookingStatus status;
@@ -49,6 +53,14 @@ public class Booking extends BaseEntity {
 
     public void setChef(Chef chef) {
         this.chef = chef;
+    }
+
+    public com.chefsystem.entity.ChefAccount getChefAccount() {
+        return chefAccount;
+    }
+
+    public void setChefAccount(com.chefsystem.entity.ChefAccount chefAccount) {
+        this.chefAccount = chefAccount;
     }
 
     public BookingStatus getStatus() {

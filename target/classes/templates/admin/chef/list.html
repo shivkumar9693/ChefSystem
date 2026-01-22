@@ -4,7 +4,48 @@
 
 <head>
     <title>All Chefs</title>
+    <style>
+        .avatar-circle {
+            width: 40px;
+            height: 40px;
+            background: #6366f1;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .d-flex {
+            display: flex;
+        }
+
+        .align-items-center {
+            align-items: center;
+        }
+
+        .mr-2 {
+            margin-right: 0.5rem;
+        }
+
+        .text-muted {
+            color: #6c757d;
+        }
+
+        .italic {
+            font-style: italic;
+        }
+
+        .rating-display {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+    </style>
 </head>
+
 
 <body>
     <div layout:fragment="content">
@@ -18,28 +59,60 @@
                 <thead>
                     <tr>
                         <th>Name</th>
+                        <th>Specialty</th>
+                        <th>Location</th>
                         <th>Status</th>
                         <th>Rating</th>
-                        <th>Bookings</th>
                         <th>Revenue</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr th:each="chef : ${chefs}">
-                        <td th:text="${chef.user.fullName}">Chef Name</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-circle mr-2" th:text="${#strings.substring(chef.user.fullName,0,1)}">
+                                    J</div>
+                                <div>
+                                    <div style="font-weight: 600; color: #1a1a1a;" th:text="${chef.user.fullName}">Name
+                                    </div>
+                                    <div style="font-size: 0.85em; color: #666;" th:text="${chef.user.email}">Email
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span th:if="${chef.specialty != null and !chef.specialty.isEmpty()}"
+                                th:text="${chef.specialty}" class="text-dark">Italian</span>
+                            <span th:unless="${chef.specialty != null and !chef.specialty.isEmpty()}"
+                                class="text-muted italic">No Specialty Set</span>
+                        </td>
+                        <td>
+                            <div th:if="${chef.location != null and !chef.location.isEmpty()}">
+                                <span th:text="${chef.location}">New York</span>
+                            </div>
+                            <span th:unless="${chef.location != null and !chef.location.isEmpty()}"
+                                class="text-muted">Location Pending</span>
+                        </td>
                         <td>
                             <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(chef.status)}"
                                 th:text="${chef.status}">ACTIVE</span>
                         </td>
-                        <td th:text="${chef.rating}">4.5</td>
-                        <td th:text="${chef.totalBookings}">120</td>
-                        <td th:text="${chef.totalEarnings}">$5000</td>
                         <td>
-                            <a th:href="@{'/admin/chefs/' + ${chef.id}}" class="btn btn-sm btn-secondary">Manage</a>
+                            <div class="rating-display">
+                                <span class="text-warning">★</span>
+                                <span th:text="${chef.rating}">5.0</span>
+                            </div>
+                        </td>
+                        <td style="font-family: monospace; font-weight: 600;"
+                            th:text="'₹' + ${#numbers.formatDecimal(chef.totalEarnings, 1, 2)}">₹0.00</td>
+                        <td>
+                            <a th:href="@{'/admin/chefs/' + ${chef.id}}"
+                                class="btn btn-sm btn-outline-primary">Manage</a>
                         </td>
                     </tr>
                 </tbody>
+
             </table>
         </div>
     </div>

@@ -20,6 +20,7 @@ public class UserNotification extends BaseEntity {
     @Column(columnDefinition = "TEXT", nullable = false)
     private String message;
 
+    @Column(name = "is_read")
     private boolean read = false;
 
     @Enumerated(EnumType.STRING)

@@ -16,7 +16,7 @@ import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.security.core.session.SessionRegistryImpl;
 
-@Configuration
+@Configuration(proxyBeanMethods = false)
 @EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
@@ -27,6 +27,9 @@ public class SecurityConfig {
   private final AdminAuthSuccessHandler adminAuthSuccessHandler;
   private final AdminAuthFailureHandler adminAuthFailureHandler;
   private final AdminLogoutSuccessHandler adminLogoutSuccessHandler;
+  private final MaintenanceFilter maintenanceFilter;
+  private final ChefUserDetailsService chefUserDetailsService;
+  private final AdminUserDetailsService adminUserDetailsService;
 
   @Bean
   public PasswordEncoder passwordEncoder() {
@@ -40,14 +43,43 @@ public class SecurityConfig {
 
   @Bean
   public HttpSessionEventPublisher httpSessionEventPublisher() {
-    // Needed so Spring Security SessionRegistry receives session destroyed events.
     return new HttpSessionEventPublisher();
   }
 
   @Bean
+  @org.springframework.core.annotation.Order(1)
+  public SecurityFilterChain chefFilterChain(HttpSecurity http) throws Exception {
+    http
+        .securityMatcher("/chef/**")
+        .csrf(Customizer.withDefaults())
+        .userDetailsService(chefUserDetailsService)
+        .authorizeHttpRequests(auth -> auth
+            .requestMatchers("/chef/register", "/chef/register/**", "/chef/verify-otp", "/chef/login", "/chef/css/**",
+                "/chef/js/**", "/css/**", "/favicon.ico")
+            .permitAll()
+            .anyRequest().hasRole("CHEF"))
+        .addFilterAfter(maintenanceFilter, UsernamePasswordAuthenticationFilter.class)
+        .formLogin(fl -> fl
+            .loginPage("/chef/login")
+            .loginProcessingUrl("/chef/login")
+            .usernameParameter("username")
+            .passwordParameter("password")
+            .defaultSuccessUrl("/chef/dashboard", true)
+            .permitAll())
+        .logout(lo -> lo
+            .logoutUrl("/chef/logout")
+            .logoutSuccessUrl("/chef/login?logout")
+            .invalidateHttpSession(true)
+            .deleteCookies("JSESSIONID"));
+    return http.build();
+  }
+
+  @Bean
+  @org.springframework.core.annotation.Order(2)
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     http
         .csrf(Customizer.withDefaults())
+        .userDetailsService(adminUserDetailsService) // Explicitly set AdminUserDetailsService
         .sessionManagement(sm -> sm
             .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
             // FR-ADM-AUTH-14: concurrent session control
@@ -55,7 +87,9 @@ public class SecurityConfig {
             .maxSessionsPreventsLogin(!props.getSecurity().getSession().isExpireOldSessionOnNewLogin())
             .sessionRegistry(sessionRegistry()))
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/assets/**", "/css/**", "/js/**", "/images/**", "/webfonts/**").permitAll()
+            .requestMatchers("/assets/**", "/css/**", "/js/**", "/images/**", "/webfonts/**", "/uploads/**", "/error",
+                "/favicon.ico")
+            .permitAll()
             .requestMatchers("/admin/login", "/admin/forgot-password", "/admin/reset-password", "/admin/2fa")
             .permitAll()
             .requestMatchers("/admin/super/**").hasRole("SUPER_ADMIN") // FR-ADM-AUTH-11
@@ -64,6 +98,7 @@ public class SecurityConfig {
             .anyRequest().denyAll())
         .addFilterBefore(captchaValidationFilter, UsernamePasswordAuthenticationFilter.class)
         .addFilterAfter(twoFactorEnforcementFilter, UsernamePasswordAuthenticationFilter.class)
+        .addFilterAfter(maintenanceFilter, TwoFactorEnforcementFilter.class)
         .formLogin(fl -> fl
             .loginPage("/admin/login")
             .loginProcessingUrl("/admin/login")

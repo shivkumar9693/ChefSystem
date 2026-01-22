@@ -49,7 +49,7 @@ public class AdminSystemController {
             RedirectAttributes redirectAttributes) {
         PlatformSettings settings = settingsService.getSettings();
         settings.setMaintenanceModeActive(!settings.getMaintenanceModeActive());
-        settingsService.updateSettings(settings, principal.getName(), request.getRemoteAddr());
+        settingsService.updateSettings(settings, principal.getName(), request.getRemoteAddr(), false);
 
         String status = settings.getMaintenanceModeActive() ? "Enabled" : "Disabled";
         redirectAttributes.addFlashAttribute("success", "Maintenance Mode has been " + status);

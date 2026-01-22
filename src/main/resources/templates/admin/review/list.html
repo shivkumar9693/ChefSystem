@@ -62,7 +62,12 @@
                     <tr th:each="review : ${reviews}">
                         <td th:text="${#temporals.format(review.createdAt, 'dd MMM')}">Date</td>
                         <td th:text="${review.user.fullName}">User</td>
-                        <td th:text="${review.chef.user.fullName}">Chef</td>
+                        <td>
+                            <span th:if="${review.chef != null && review.chef.user != null}"
+                                th:text="${review.chef.user.fullName}">Chef</span>
+                            <span th:unless="${review.chef != null && review.chef.user != null}"
+                                class="text-muted">N/A</span>
+                        </td>
                         <td>
                             <span th:text="${review.rating}">5</span> <span style="color:gold;">★</span>
                         </td>
@@ -83,36 +88,53 @@
 
                             <!-- Moderation Modal (Simplified inline implementation for demo) -->
                             <div th:id="'modal-' + ${review.id}" class="glass-card"
-                                style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:100; border: 1px solid #444; width: 400px;">
-                                <h4>Moderate Review</h4>
-                                <p th:text="${review.comment}" class="mb-2 p-2"
-                                    style="background: rgba(0,0,0,0.2); border-radius: 6px;"></p>
+                                style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:100; border: 1px solid #444; width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); padding: 1.5rem;">
+                                <h4 class="mb-4">Moderate Review</h4>
+                                <div class="mb-4">
+                                    <label class="text-xs text-muted">Original Comment</label>
+                                    <p th:text="${review.comment}" class="p-3"
+                                        style="background: rgba(0,0,0,0.05); border-radius: 8px; font-style: italic;">
+                                    </p>
+                                </div>
 
-                                <form th:if="${!review.hidden}"
-                                    th:action="@{'/admin/reviews/' + ${review.id} + '/hide'}" method="post"
-                                    class="mb-2">
-                                    <input type="text" name="reason" placeholder="Reason to hide..."
-                                        class="form-input mb-1" required>
-                                    <button class="btn btn-warning w-100">Hide Review</button>
-                                </form>
+                                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                                    <form th:if="${!review.hidden}"
+                                        th:action="@{'/admin/reviews/' + ${review.id} + '/hide'}" method="post">
+                                        <div style="display: flex; gap: 0.5rem;">
+                                            <input type="text" name="reason" placeholder="Reason to hide..."
+                                                class="form-input flex-1" required>
+                                            <button class="btn btn-warning">Hide</button>
+                                        </div>
+                                    </form>
 
-                                <form th:if="${!review.flagged}"
-                                    th:action="@{'/admin/reviews/' + ${review.id} + '/flag'}" method="post"
-                                    class="mb-2">
-                                    <input type="text" name="reason" placeholder="Reason to flag..."
-                                        class="form-input mb-1" required>
-                                    <button class="btn btn-secondary w-100">Flag as Fake</button>
-                                </form>
+                                    <form th:if="${!review.flagged}"
+                                        th:action="@{'/admin/reviews/' + ${review.id} + '/flag'}" method="post">
+                                        <div style="display: flex; gap: 0.5rem;">
+                                            <input type="text" name="reason" placeholder="Reason to flag..."
+                                                class="form-input flex-1" required>
+                                            <button class="btn btn-secondary">Flag</button>
+                                        </div>
+                                    </form>
 
-                                <form th:action="@{'/admin/reviews/' + ${review.id} + '/delete'}" method="post">
-                                    <input type="text" name="reason" placeholder="Reason to delete..."
-                                        class="form-input mb-1" required>
-                                    <button class="btn btn-danger w-100">Delete Permanently</button>
-                                </form>
+                                    <form th:action="@{'/admin/reviews/' + ${review.id} + '/delete'}" method="post">
+                                        <div style="display: flex; gap: 0.5rem;">
+                                            <input type="text" name="reason" placeholder="Reason to delete..."
+                                                class="form-input flex-1" required>
+                                            <button class="btn btn-danger">Delete</button>
+                                        </div>
+                                    </form>
+                                </div>
 
-                                <button class="btn btn-sm mt-2"
-                                    th:onclick="'closeModal(' + ${review.id} + ')'">Close</button>
+                                <hr style="margin: 1.5rem 0; opacity: 0.1;">
+                                <button class="btn btn-sm w-100"
+                                    th:onclick="'closeModal(' + ${review.id} + ')'">Cancel</button>
                             </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(reviews)}">
+                        <td colspan="7" style="text-align: center; padding: 2rem; color: #666;">
+                            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🔎</div>
+                            <p>No reviews found matching the selected criteria.</p>
                         </td>
                     </tr>
                 </tbody>
