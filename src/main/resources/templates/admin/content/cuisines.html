@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Cuisine Management</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Cuisine Categories</h1>
+            <a th:href="@{/admin/content/cuisines/new}" class="btn btn-primary">Add New Cuisine</a>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="glass-card">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="cuisine : ${cuisines}">
+                        <td th:text="${cuisine.name}">Italian</td>
+                        <td th:text="${cuisine.description}">Description</td>
+                        <td>
+                            <span th:classappend="${cuisine.active ? 'badge-success' : 'badge-danger'}" class="badge"
+                                th:text="${cuisine.active ? 'Active' : 'Inactive'}">Active</span>
+                        </td>
+                        <td>
+                            <a th:href="@{'/admin/content/cuisines/' + ${cuisine.id} + '/edit'}"
+                                class="btn btn-sm btn-secondary">Edit</a>
+                            <form th:action="@{'/admin/content/cuisines/' + ${cuisine.id} + '/delete'}" method="post"
+                                style="display:inline;">
+                                <button class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Delete this cuisine?')">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

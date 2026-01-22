@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Revenue Report</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Revenue Report</h1>
+            <a th:href="@{/admin/reports}" class="btn btn-secondary">← Back to Reports</a>
+        </div>
+
+        <!-- Filters -->
+        <div class="glass-card mb-4">
+            <form th:action="@{/admin/reports/revenue}" method="get" class="flex gap-2">
+                <div>
+                    <label class="text-xs text-muted">Start Date</label>
+                    <input type="date" name="startDate" th:value="${report.startDate}" class="form-input">
+                </div>
+                <div>
+                    <label class="text-xs text-muted">End Date</label>
+                    <input type="date" name="endDate" th:value="${report.endDate}" class="form-input">
+                </div>
+                <div style="align-self: flex-end;">
+                    <button type="submit" class="btn btn-primary">Generate Report</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-3 mb-4">
+            <div class="glass-card">
+                <h4 class="text-muted text-sm">Total Revenue</h4>
+                <h2 class="text-success" th:text="'₹' + ${report.totalRevenue}">₹0</h2>
+            </div>
+            <div class="glass-card">
+                <h4 class="text-muted text-sm">Payment Count</h4>
+                <h2 th:text="${report.paymentCount}">0</h2>
+            </div>
+            <div class="glass-card">
+                <h4 class="text-muted text-sm">Average Payment</h4>
+                <h2 th:text="'₹' + ${report.paymentCount > 0 ? report.totalRevenue / report.paymentCount : 0}">₹0</h2>
+            </div>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="glass-card mb-4">
+            <h3>Export Options</h3>
+            <div class="flex gap-2 mt-2">
+                <a th:href="@{/admin/reports/revenue/export/csv(startDate=${report.startDate},endDate=${report.endDate})}"
+                    class="btn btn-success">📄 Export CSV</a>
+                <a th:href="@{/admin/reports/revenue/export/excel(startDate=${report.startDate},endDate=${report.endDate})}"
+                    class="btn btn-primary">📊 Export Excel</a>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="glass-card">
+            <h3>Payment Details</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Payment ID</th>
+                        <th>Booking ID</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="payment : ${report.payments}">
+                        <td th:text="${#temporals.format(payment.createdAt, 'dd MMM yyyy HH:mm')}">Date</td>
+                        <td th:text="'#' + ${payment.id}">ID</td>
+                        <td><a th:href="@{'/admin/bookings/' + ${payment.booking.id}}"
+                                th:text="'BK-' + ${payment.booking.id}">BK-1</a></td>
+                        <td class="text-success" th:text="'₹' + ${payment.amount}">₹0</td>
+                        <td><span class="badge badge-success" th:text="${payment.status}">PAID</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

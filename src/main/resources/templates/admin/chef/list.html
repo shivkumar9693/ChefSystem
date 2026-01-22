@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>All Chefs</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>All Chefs</h1>
+            <p>Manage enrolled chefs.</p>
+        </div>
+
+        <div class="glass-card">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Status</th>
+                        <th>Rating</th>
+                        <th>Bookings</th>
+                        <th>Revenue</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="chef : ${chefs}">
+                        <td th:text="${chef.user.fullName}">Chef Name</td>
+                        <td>
+                            <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(chef.status)}"
+                                th:text="${chef.status}">ACTIVE</span>
+                        </td>
+                        <td th:text="${chef.rating}">4.5</td>
+                        <td th:text="${chef.totalBookings}">120</td>
+                        <td th:text="${chef.totalEarnings}">$5000</td>
+                        <td>
+                            <a th:href="@{'/admin/chefs/' + ${chef.id}}" class="btn btn-sm btn-secondary">Manage</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

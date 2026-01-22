@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Notification History</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Notification Management</h1>
+            <a th:href="@{/admin/notifications/send}" class="btn btn-primary">Send New Notification</a>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="glass-card mb-4">
+            <div class="flex gap-2">
+                <a th:href="@{/admin/notifications/templates}" class="btn btn-secondary">Manage Templates</a>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Target</th>
+                        <th>Status</th>
+                        <th>Success/Failed</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="notif : ${notifications}">
+                        <td th:text="${#temporals.format(notif.createdAt, 'dd MMM HH:mm')}">Date</td>
+                        <td th:text="${notif.title}">Title</td>
+                        <td><span class="badge badge-info" th:text="${notif.type}">EMAIL</span></td>
+                        <td th:text="${notif.target}">ALL_USERS</td>
+                        <td>
+                            <span
+                                th:classappend="${notif.status.name() == 'SENT' ? 'badge-success' : 
+                                          notif.status.name() == 'FAILED' ? 'badge-danger' : 
+                                          notif.status.name() == 'PARTIALLY_SENT' ? 'badge-warning' : 'badge-secondary'}"
+                                class="badge" th:text="${notif.status}">SENT</span>
+                        </td>
+                        <td>
+                            <span class="text-success" th:text="${notif.successCount}">0</span> /
+                            <span class="text-danger" th:text="${notif.failureCount}">0</span>
+                        </td>
+                        <td>
+                            <form th:if="${notif.status.name() == 'FAILED' || notif.status.name() == 'PARTIALLY_SENT'}"
+                                th:action="@{'/admin/notifications/' + ${notif.id} + '/retry'}" method="post"
+                                style="display:inline;">
+                                <button class="btn btn-sm btn-warning">Retry</button>
+                            </form>
+                            <span th:if="${notif.automated}" class="badge badge-secondary text-xs">Auto</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

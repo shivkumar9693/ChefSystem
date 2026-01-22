@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Booking Management</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Booking Management</h1>
+            <p>Manage and track all reservations.</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="glass-card mb-4" style="padding: 1rem;">
+            <form th:action="@{/admin/bookings}" method="get" class="flex" style="gap: 1rem; flex-wrap: wrap;">
+
+                <div style="flex:1;">
+                    <label class="text-xs text-muted">Status</label>
+                    <select name="status" class="form-input">
+                        <option value="">All Statuses</option>
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                            th:selected="${s == selectedStatus}"></option>
+                    </select>
+                </div>
+
+                <div style="flex:1;">
+                    <label class="text-xs text-muted">Chef</label>
+                    <select name="chefId" class="form-input">
+                        <option value="">All Chefs</option>
+                        <option th:each="c : ${chefs}" th:value="${c.id}" th:text="${c.user.fullName}"
+                            th:selected="${c.id == selectedChef}"></option>
+                    </select>
+                </div>
+
+                <div style="flex:1;">
+                    <label class="text-xs text-muted">Customer</label>
+                    <select name="userId" class="form-input">
+                        <option value="">All Customers</option>
+                        <option th:each="u : ${users}" th:value="${u.id}" th:text="${u.fullName}"
+                            th:selected="${u.id == selectedUser}"></option>
+                    </select>
+                </div>
+
+                <div style="flex:1;">
+                    <label class="text-xs text-muted">Date</label>
+                    <input type="date" name="date" th:value="${selectedDate}" class="form-input">
+                </div>
+
+                <div style="align-self: flex-end;">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a th:href="@{/admin/bookings}" class="btn btn-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="glass-card">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Chef</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="booking : ${bookings}">
+                        <td th:text="'#' + ${booking.id}">#101</td>
+                        <td>
+                            <div th:text="${#temporals.format(booking.scheduledDate, 'dd MMM yyyy')}">Date</div>
+                            <small class="text-muted"
+                                th:text="${#temporals.format(booking.scheduledDate, 'HH:mm')}">Time</small>
+                        </td>
+                        <td th:text="${booking.customer.fullName}">Customer</td>
+                        <td th:text="${booking.chef.user.fullName}">Chef</td>
+                        <td th:text="${booking.amount}">$150</td>
+                        <td>
+                            <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(booking.status)}"
+                                th:text="${booking.status}">PENDING</span>
+                        </td>
+                        <td>
+                            <a th:href="@{'/admin/bookings/' + ${booking.id}}" class="btn btn-sm btn-primary">Manage</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(bookings)}">
+                        <td colspan="7" style="text-align:center;">No bookings found matching criteria.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

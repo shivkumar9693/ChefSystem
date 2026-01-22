@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Chef Applications</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Chef Applications</h1>
+            <p>Review new chef registrations.</p>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <div class="glass-card">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Experience</th>
+                        <th>Specialty</th>
+                        <th>Applied On</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="chef : ${chefs}">
+                        <td th:text="${chef.user.fullName}">Chef Name</td>
+                        <td th:text="${chef.experienceYears + ' Years'}">5 Years</td>
+                        <td th:text="${chef.specialty}">Italian</td>
+                        <td th:text="${#temporals.format(chef.createdAt, 'dd MMM yyyy')}">Date</td>
+                        <td>
+                            <span class="badge badge-warning" th:text="${chef.status}">PENDING</span>
+                        </td>
+                        <td>
+                            <a th:href="@{'/admin/chefs/' + ${chef.id}}" class="btn btn-sm btn-primary">Review</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(chefs)}">
+                        <td colspan="6" style="text-align:center;">No pending applications.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

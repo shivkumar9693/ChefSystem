@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Send Notification</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Send Notification</h1>
+        </div>
+
+        <div class="glass-card" style="max-width: 900px;">
+            <form th:action="@{/admin/notifications/send}" th:object="${notification}" method="post">
+
+                <div class="input-group">
+                    <label>Title</label>
+                    <input type="text" th:field="*{title}" class="form-input" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Message</label>
+                    <textarea th:field="*{message}" class="form-input" rows="5" required></textarea>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="input-group">
+                        <label>Notification Type</label>
+                        <select th:field="*{type}" class="form-input" required>
+                            <option value="EMAIL">Email</option>
+                            <option value="SMS">SMS</option>
+                            <option value="IN_APP">In-App</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Target Audience</label>
+                        <select th:field="*{target}" class="form-input" id="targetSelect" required
+                            onchange="toggleRecipients()">
+                            <option value="ALL_USERS">All Users</option>
+                            <option value="SPECIFIC_USERS">Specific Users</option>
+                            <option value="ALL_CHEFS">All Chefs</option>
+                            <option value="SPECIFIC_CHEFS">Specific Chefs</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group" id="recipientGroup" style="display:none;">
+                    <label>Select Recipients</label>
+                    <select th:field="*{recipientIds}" class="form-input" multiple size="10" id="recipientSelect">
+                        <!-- Populated by JavaScript -->
+                    </select>
+                    <small class="text-muted">Hold Ctrl/Cmd to select multiple</small>
+                </div>
+
+                <div class="input-group">
+                    <label>Schedule For Later (Optional)</label>
+                    <input type="datetime-local" th:field="*{scheduledAt}" class="form-input">
+                    <small class="text-muted">Leave empty to send immediately</small>
+                </div>
+
+                <div class="flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Send Notification</button>
+                    <a th:href="@{/admin/notifications}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="glass-card mt-4" style="max-width: 900px;">
+            <h3>Preview</h3>
+            <div id="preview" class="p-4" style="background: rgba(255,255,255,0.05); border-radius: 8px;">
+                <h4 id="previewTitle" class="mb-2">Title will appear here</h4>
+                <p id="previewMessage">Message will appear here</p>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const users = /*[[${users}]]*/[];
+        const chefs = /*[[${chefs}]]*/[];
+
+        function toggleRecipients() {
+            const target = document.getElementById('targetSelect').value;
+            const recipientGroup = document.getElementById('recipientGroup');
+            const recipientSelect = document.getElementById('recipientSelect');
+
+            if (target === 'SPECIFIC_USERS' || target === 'SPECIFIC_CHEFS') {
+                recipientGroup.style.display = 'block';
+                recipientSelect.innerHTML = '';
+
+                const data = target === 'SPECIFIC_USERS' ? users : chefs;
+                data.forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item.id;
+                    option.text = item.fullName || (item.user ? item.user.fullName : 'Unknown');
+                    recipientSelect.appendChild(option);
+                });
+            } else {
+                recipientGroup.style.display = 'none';
+            }
+        }
+
+        // Live Preview
+        document.querySelector('input[name="title"]').addEventListener('input', function () {
+            document.getElementById('previewTitle').textContent = this.value || 'Title will appear here';
+        });
+
+        document.querySelector('textarea[name="message"]').addEventListener('input', function () {
+            document.getElementById('previewMessage').textContent = this.value || 'Message will appear here';
+        });
+
+        // Initialize
+        toggleRecipients();
+    </script>
+</body>
+
+</html>

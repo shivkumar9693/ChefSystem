@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Finance Settings</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Finance Settings</h1>
+            <p>Commission rates and other configurations.</p>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="glass-card" style="max-width: 600px;">
+            <h3>Commission Configuration</h3>
+            <form th:action="@{/admin/finance/commission/update}" method="post">
+                <div class="input-group">
+                    <label>Global Commission Rate (%)</label>
+                    <input type="number" step="0.01" name="rate" class="form-input" placeholder="e.g. 10.00" required>
+                </div>
+                <button class="btn btn-primary mt-4">Update Rate</button>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>

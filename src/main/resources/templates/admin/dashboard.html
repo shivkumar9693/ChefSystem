@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments :: head('Admin Dashboard')}"></head>
+<body>
+<meta th:if="${sessionTimeoutWarningSeconds != null}" name="session-timeout-warning-seconds" th:content="${sessionTimeoutWarningSeconds}"/>
+<meta th:if="${sessionTimeoutAtEpochMs != null}" name="session-timeout-at-epoch-ms" th:content="${sessionTimeoutAtEpochMs}"/>
+
+<header th:replace="~{layout/fragments :: adminHeader('Admin', 'Authenticated admin area (RBAC, sessions, audit).')}"></header>
+
+<div class="container">
+  <div class="grid">
+    <div class="card">
+      <h1 class="cardTitle">Welcome</h1>
+      <div class="muted">Signed in as <b th:text="${adminEmail}">admin</b></div>
+
+      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+        <div class="pill"><span class="dot"></span>Session Active</div>
+        <div class="pill"><span class="dot" th:classappend="${twoFactorEnabled} ? '' : ' warn'"></span>2FA: <span th:text="${twoFactorEnabled} ? 'Enabled' : 'Disabled'">Enabled</span></div>
+        <div class="pill"><span class="dot"></span>Session ID: <span th:text="${sessionId}">sid</span></div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpiBox">
+          <div class="kpiNum" th:text="${#lists.size(roles)}">1</div>
+          <div class="kpiLbl">Assigned roles</div>
+        </div>
+        <div class="kpiBox">
+          <div class="kpiNum" th:text="${failedAttempts}">0</div>
+          <div class="kpiLbl">Failed login attempts (current)</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;" th:if="${#lists.contains(roles, T(com.chefsystem.entity.AdminRole).SUPER_ADMIN)}">
+        <a class="btn" th:href="@{/admin/super/sessions}">Manage Active Sessions (Force Logout)</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="cardTitle">Authentication Audit Trail</h2>
+      <div class="muted">Latest authentication-related events (FR-ADM-AUTH-18).</div>
+      <div style="margin-top:12px; display:grid; gap:10px;">
+        <div th:each="log : ${auditLogs}" class="alert" style="background: rgba(0,0,0,.18);">
+          <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div><b th:text="${log.eventType}">LOGIN_SUCCESS</b> <span class="muted" th:text="${log.ipAddress}">ip</span></div>
+            <div class="muted" th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm:ss')}">time</div>
+          </div>
+          <div class="muted" style="margin-top:6px;" th:text="${log.details}">details</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FR-ADM-AUTH-19: timeout warning modal -->
+<div id="sessionTimeoutBackdrop" class="modalBackdrop">
+  <div class="modal">
+    <div class="modalHeader">Session Expiring</div>
+    <div class="muted">You’ll be logged out soon due to inactivity. Remaining: <b id="sessionTimeoutCountdown">60</b>s</div>
+    <div class="modalActions">
+      <button id="staySignedInBtn" class="btn" type="button">Stay Signed In</button>
+      <form th:action="@{/admin/logout}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <button class="btn btn-ghost" type="submit">Logout</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{layout/fragments :: footer}"></div>
+</body>
+</html>
+

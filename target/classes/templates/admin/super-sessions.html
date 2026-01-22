@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments :: head('Super Admin Sessions')}"></head>
+<body>
+<header th:replace="~{layout/fragments :: adminHeader('Super Admin', 'Force logout active admin sessions (FR-ADM-AUTH-16).')}"></header>
+
+<div class="container">
+  <div class="card">
+    <h1 class="cardTitle">Active Sessions</h1>
+    <div class="muted">You are: <b th:text="${me}">me</b></div>
+
+    <div style="margin-top:14px; display:grid; gap:10px;">
+      <div th:if="${#lists.isEmpty(sessions)}" class="alert ok">
+        No active sessions found.
+      </div>
+
+      <div th:each="s : ${sessions}" class="card" style="padding:14px;">
+        <div class="row">
+          <div>
+            <div style="font-weight:900" th:text="${s.email}">email</div>
+            <div class="muted" style="font-size:12px;">Session: <span th:text="${s.sessionId}">sid</span></div>
+            <div class="muted" style="font-size:12px;">Last request: <span th:text="${s.lastRequest}">time</span></div>
+          </div>
+          <form th:action="@{/admin/super/sessions/force-logout}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <input type="hidden" name="sessionId" th:value="${s.sessionId}"/>
+            <button class="btn btn-danger" type="submit">Force Logout</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{layout/fragments :: footer}"></div>
+</body>
+</html>
+

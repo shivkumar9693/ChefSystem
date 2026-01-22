@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>FAQ Management</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>FAQ Management</h1>
+            <a th:href="@{/admin/content/faqs/new}" class="btn btn-primary">Add New FAQ</a>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="glass-card">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Question</th>
+                        <th>Answer</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="faq : ${faqs}">
+                        <td th:text="${faq.displayOrder}">1</td>
+                        <td th:text="${faq.question}">Question</td>
+                        <td th:text="${#strings.abbreviate(faq.answer, 100)}">Answer...</td>
+                        <td>
+                            <span th:classappend="${faq.active ? 'badge-success' : 'badge-danger'}" class="badge"
+                                th:text="${faq.active ? 'Active' : 'Inactive'}">Active</span>
+                        </td>
+                        <td>
+                            <a th:href="@{'/admin/content/faqs/' + ${faq.id} + '/edit'}"
+                                class="btn btn-sm btn-secondary">Edit</a>
+                            <form th:action="@{'/admin/content/faqs/' + ${faq.id} + '/delete'}" method="post"
+                                style="display:inline;">
+                                <button class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Delete this FAQ?')">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Dashboard</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <!-- Main Content Fragment -->
+    <main class="main-content" layout:fragment="content">
+        <div class="top-nav">
+            <div>
+                <h1 th:text="${pageTitle} ?: 'Dashboard'">Dashboard</h1>
+                <p class="text-muted">Welcome back, Admin</p>
+            </div>
+            <div>
+                <a th:href="@{/admin/reports/export}" class="btn">Download Report</a>
+            </div>
+        </div>
+
+        <!-- Dashboard Widgets -->
+        <div class="stats-grid">
+            <!-- Row 1 -->
+            <div class="glass-card stat-card">
+                <span class="text-muted text-sm">Total Revenue</span>
+                <div class="stat-value" th:text="${'₹' + stats.totalRevenue}">₹0.00</div>
+            </div>
+            <div class="glass-card stat-card">
+                <span class="text-muted text-sm">Active Bookings</span>
+                <div class="stat-value" th:text="${stats.activeBookings}">0</div>
+            </div>
+            <div class="glass-card stat-card">
+                <span class="text-muted text-sm">Total Users</span>
+                <div class="stat-value" th:text="${stats.totalUsers}">0</div>
+            </div>
+            <div class="glass-card stat-card">
+                <span class="text-muted text-sm">Total Chefs</span>
+                <div class="stat-value" th:text="${stats.totalChefs}">0</div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <!-- Row 2 -->
+            <div class="glass-card stat-card">
+                <span class="text-muted text-sm">Admin Commission</span>
+                <div class="stat-value" th:text="${'₹' + stats.adminCommission}">₹0.00</div>
+            </div>
+            <div class="glass-card stat-card">
+                <span class="text-muted text-sm">Pending Payouts</span>
+                <div class="stat-value" th:text="${'₹' + stats.pendingPayouts}">₹0.00</div>
+            </div>
+            <div class="glass-card stat-card">
+                <span class="text-muted text-sm">Completed Bookings</span>
+                <div class="stat-value" th:text="${stats.completedBookings}">0</div>
+            </div>
+            <div class="glass-card stat-card">
+                <span class="text-muted text-sm">Cancelled</span>
+                <div class="stat-value" th:text="${stats.cancelledBookings}">0</div>
+            </div>
+        </div>
+
+        <!-- Charts Area -->
+        <div class="charts-grid">
+            <div class="glass-card chart-container">
+                <h3>Booking Trends</h3>
+                <canvas id="trendChart"></canvas>
+            </div>
+            <div class="glass-card chart-container">
+                <h3>Cuisine Demand</h3>
+                <canvas id="cuisineChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Pass Data to JS -->
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            window.dashboardData = {
+                cuisineLabels: /*[[${stats.cuisineDemand.keySet()}]]*/[],
+                cuisineValues: /*[[${stats.cuisineDemand.values()}]]*/[],
+                // Trends would need date keys passed from backend, keeping simple for now
+                trendLabels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                trendValues: [12, 19, 3, 5, 2, 3, 9]
+            };
+            /*]]>*/
+        </script>
+        <script th:src="@{/js/dashboard.js}"></script>
+    </main>
+</body>
+
+</html>

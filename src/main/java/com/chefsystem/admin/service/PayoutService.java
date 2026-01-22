@@ -1,0 +1,76 @@
+package com.chefsystem.admin.service;
+
+import com.chefsystem.admin.entity.*;
+import com.chefsystem.admin.repository.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@Transactional
+public class PayoutService {
+
+    @Autowired
+    private PayoutRepository payoutRepository;
+
+    @Autowired
+    private TransactionRepository transactionRepository;
+
+    @Autowired
+    private CommissionService commissionService;
+
+    // FR-6.2.4 & FR-6.3.1 Create Payout Record
+    public void createPendingPayout(Booking booking) {
+        // Calculate Commission
+        var commission = commissionService.calculateCommission(booking);
+        var netAmount = booking.getAmount().subtract(commission);
+
+        // Update Booking
+        booking.setAdminCommission(commission);
+
+        Payout payout = new Payout();
+        payout.setBooking(booking);
+        payout.setChef(booking.getChef());
+        payout.setAmount(netAmount);
+        payout.setStatus(Payout.PayoutStatus.PENDING);
+
+        payoutRepository.save(payout);
+    }
+
+    // FR-6.3.2 Release Payout
+    public void releasePayout(Long payoutId) {
+        Payout payout = payoutRepository.findById(payoutId).orElseThrow();
+        payout.setStatus(Payout.PayoutStatus.RELEASED);
+        payout.setProcessedAt(LocalDateTime.now());
+        payoutRepository.save(payout);
+
+        // FR-6.4.3 Log
+        logTransaction(payout.getBooking(), Transaction.TransactionType.PAYOUT_OUT, payout.getAmount(),
+                "PAYOUT_" + payoutId, "Released to Chef");
+    }
+
+    // FR-6.3.3 Manual Approval (Simulated by transition from On Hold -> Release)
+    public void holdPayout(Long payoutId) {
+        Payout payout = payoutRepository.findById(payoutId).orElseThrow();
+        payout.setStatus(Payout.PayoutStatus.ON_HOLD);
+        payoutRepository.save(payout);
+    }
+
+    public List<Payout> getAllPayouts() {
+        return payoutRepository.findAll();
+    }
+
+    private void logTransaction(Booking b, Transaction.TransactionType type, java.math.BigDecimal amt, String ref,
+            String desc) {
+        Transaction t = new Transaction();
+        t.setBooking(b);
+        t.setType(type);
+        t.setAmount(amt);
+        t.setReferenceId(ref);
+        t.setDescription(desc);
+        transactionRepository.save(t);
+    }
+}

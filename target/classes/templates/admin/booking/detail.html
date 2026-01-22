@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Booking Details</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Booking Details</h1>
+            <p th:text="'Reference ID: #' + ${booking.id}"></p>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <div class="grid-2-col">
+            <!-- Main Details -->
+            <div class="glass-card">
+                <h3>Reservation Info</h3>
+                <div class="detail-row"><span class="label">Status:</span>
+                    <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(booking.status)}"
+                        th:text="${booking.status}"></span>
+                </div>
+                <div class="detail-row"><span class="label">Date & Time:</span> <span
+                        th:text="${#temporals.format(booking.scheduledDate, 'EEEE, dd MMM yyyy HH:mm')}"></span></div>
+                <div class="detail-row"><span class="label">Cuisine:</span> <span
+                        th:text="${booking.cuisineType}"></span></div>
+                <div class="detail-row"><span class="label">Total Amount:</span> <span
+                        th:text="${booking.amount}"></span></div>
+                <div class="detail-row"><span class="label">Admin Commission:</span> <span
+                        th:text="${booking.adminCommission}"></span></div>
+
+                <h4 class="mt-4">Parties Involved</h4>
+                <div class="detail-row"><span class="label">Customer:</span> <a
+                        th:href="@{'/admin/users/' + ${booking.customer.id}}"
+                        th:text="${booking.customer.fullName}"></a></div>
+                <div class="detail-row"><span class="label">Chef:</span> <a
+                        th:href="@{'/admin/chefs/' + ${booking.chef.id}}" th:text="${booking.chef.user.fullName}"></a>
+                </div>
+            </div>
+
+            <!-- Actions & Overrides -->
+            <div class="glass-card">
+                <h3>Management Actions</h3>
+
+                <button class="btn btn-secondary w-100 mb-2" onclick="toggleVisibility('overrideForm')">Manually
+                    Override Details</button>
+                <form id="overrideForm" th:action="@{'/admin/bookings/' + ${booking.id} + '/update'}" method="post"
+                    style="display:none;" class="inner-card p-2 mb-2">
+                    <label>Change Status</label>
+                    <select name="status" class="form-input mb-1">
+                        <option th:each="s : ${allStatuses}" th:value="${s}" th:text="${s}"
+                            th:selected="${s == booking.status}"></option>
+                    </select>
+
+                    <label>Reassign Chef</label>
+                    <select name="chefId" class="form-input mb-1">
+                        <option th:each="c : ${allChefs}" th:value="${c.id}" th:text="${c.user.fullName}"
+                            th:selected="${c.id == booking.chef.id}"></option>
+                    </select>
+
+                    <label>Reschedule Date</label>
+                    <input type="datetime-local" name="scheduledDate" th:value="${booking.scheduledDate}"
+                        class="form-input mb-2">
+
+                    <button class="btn btn-primary w-100">Save Overrides</button>
+                </form>
+
+                <div
+                    th:if="${booking.status.name() != 'CANCELLED' && booking.status.name() != 'REFUNDED' && booking.status.name() != 'COMPLETED'}">
+                    <button class="btn btn-danger w-100 mb-2" onclick="toggleVisibility('cancelForm')">Force Cancel
+                        Booking</button>
+                    <form id="cancelForm" th:action="@{'/admin/bookings/' + ${booking.id} + '/cancel'}" method="post"
+                        style="display:none;" class="inner-card p-2">
+                        <label>Reason*</label>
+                        <input type="text" name="reason" class="form-input mb-2" required>
+                        <button class="btn btn-danger w-100">Confirm Cancellation</button>
+                    </form>
+                </div>
+
+                <div class="mt-4">
+                    <button class="btn btn-warning w-100" onclick="toggleVisibility('refundForm')">Process
+                        Refund</button>
+                    <form id="refundForm" th:action="@{'/admin/bookings/' + ${booking.id} + '/refund'}" method="post"
+                        style="display:none;" class="inner-card p-2 mt-2">
+                        <label>Refund Type</label>
+                        <div class="flex gap-2">
+                            <label><input type="radio" name="fullRefund" value="true" checked> Full</label>
+                            <label><input type="radio" name="fullRefund" value="false"> Partial</label>
+                        </div>
+                        <label>Partial Amount</label>
+                        <input type="number" name="amount" step="0.01" class="form-input mb-2">
+                        <button class="btn btn-warning w-100">Initiate Refund</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audit Log -->
+        <div class="glass-card mt-4">
+            <h3>Audit Trail</h3>
+            <ul class="timeline">
+                <li th:each="log : ${auditLogs}">
+                    <strong th:text="${log.action}">ACTION</strong>
+                    by <span th:text="${log.adminEmail ?: 'System'}">Admin</span>
+                    at <span th:text="${#temporals.format(log.createdAt, 'dd MMM HH:mm')}">Date</span>
+                    <p th:text="${log.details}" class="text-muted text-sm"></p>
+                </li>
+                <li th:if="${#lists.isEmpty(auditLogs)}">No audit records found.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        function toggleVisibility(id) {
+            var el = document.getElementById(id);
+            if (el.style.display === 'none') el.style.display = 'block';
+            else el.style.display = 'none';
+        }
+    </script>
+</body>
+
+</html>

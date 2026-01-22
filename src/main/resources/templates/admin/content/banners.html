@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Banner Management</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Homepage Banners</h1>
+            <a th:href="@{/admin/content/banners/new}" class="btn btn-primary">Add New Banner</a>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="glass-card">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Image</th>
+                        <th>Schedule</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="banner : ${banners}">
+                        <td th:text="${banner.title}">Banner Title</td>
+                        <td>
+                            <img th:if="${banner.imageUrl}" th:src="${banner.imageUrl}" alt="Banner"
+                                style="max-width: 100px; border-radius: 4px;">
+                            <span th:unless="${banner.imageUrl}" class="text-muted">No image</span>
+                        </td>
+                        <td>
+                            <div th:if="${banner.startDate}">
+                                <small class="text-muted">Start:</small> <span
+                                    th:text="${#temporals.format(banner.startDate, 'dd MMM yyyy')}"></span>
+                            </div>
+                            <div th:if="${banner.endDate}">
+                                <small class="text-muted">End:</small> <span
+                                    th:text="${#temporals.format(banner.endDate, 'dd MMM yyyy')}"></span>
+                            </div>
+                            <span th:unless="${banner.startDate}" class="text-muted">Always visible</span>
+                        </td>
+                        <td>
+                            <span th:classappend="${banner.active ? 'badge-success' : 'badge-danger'}" class="badge"
+                                th:text="${banner.active ? 'Active' : 'Inactive'}">Active</span>
+                        </td>
+                        <td>
+                            <a th:href="@{'/admin/content/banners/' + ${banner.id} + '/edit'}"
+                                class="btn btn-sm btn-secondary">Edit</a>
+                            <form th:action="@{'/admin/content/banners/' + ${banner.id} + '/delete'}" method="post"
+                                style="display:inline;">
+                                <button class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Delete this banner?')">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

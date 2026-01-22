@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Edit Content Page</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1 th:text="'Edit: ' + ${page.title}">Edit Content Page</h1>
+            <span class="badge badge-info" th:text="'Version ' + ${page.version}">v1</span>
+        </div>
+
+        <div class="grid grid-2">
+            <div class="glass-card">
+                <form th:action="@{/admin/content/pages/save}" th:object="${page}" method="post">
+                    <input type="hidden" th:field="*{id}">
+                    <input type="hidden" th:field="*{pageKey}">
+                    <input type="hidden" th:field="*{version}">
+
+                    <div class="input-group">
+                        <label>Title</label>
+                        <input type="text" th:field="*{title}" class="form-input" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Content</label>
+                        <textarea th:field="*{content}" class="form-input" rows="15" required></textarea>
+                        <small class="text-muted">Supports HTML formatting</small>
+                    </div>
+
+                    <div class="flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">Save Draft</button>
+                        <a th:href="@{/admin/content/pages}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="glass-card">
+                <h3>Version History</h3>
+                <div th:if="${versions.isEmpty()}" class="text-muted">No previous versions</div>
+                <ul style="list-style: none; padding: 0;">
+                    <li th:each="v : ${versions}"
+                        style="border-bottom: 1px solid rgba(255,255,255,0.1); padding: 0.5rem 0;">
+                        <strong th:text="'Version ' + ${v.version}">v1</strong>
+                        <span class="text-sm text-muted"
+                            th:text="${#temporals.format(v.createdAt, 'dd MMM yyyy HH:mm')}"></span>
+                        <p class="text-xs text-muted" th:text="'By: ' + ${v.createdBy}"></p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="glass-card mt-4">
+            <h3>Preview</h3>
+            <div id="preview" class="p-4"
+                style="background: rgba(255,255,255,0.05); border-radius: 8px; min-height: 200px;">
+                <p class="text-muted">Content preview will appear here</p>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        // FR-9.1.11 Content Preview
+        const contentField = document.querySelector('textarea[name="content"]');
+        const preview = document.getElementById('preview');
+
+        if (contentField) {
+            contentField.addEventListener('input', function () {
+                preview.innerHTML = this.value || '<p class="text-muted">Content preview will appear here</p>';
+            });
+
+            // Initial preview
+            if (contentField.value) {
+                preview.innerHTML = contentField.value;
+            }
+        }
+    </script>
+</body>
+
+</html>

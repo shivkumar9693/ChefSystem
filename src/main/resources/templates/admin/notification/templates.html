@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Notification Templates</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Notification Templates</h1>
+            <a th:href="@{/admin/notifications/templates/new}" class="btn btn-primary">Create Template</a>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="glass-card">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Template Key</th>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="template : ${templates}">
+                        <td><code th:text="${template.templateKey}">BOOKING_CONFIRMED</code></td>
+                        <td th:text="${template.title}">Booking Confirmed</td>
+                        <td><span class="badge badge-info" th:text="${template.type}">EMAIL</span></td>
+                        <td>
+                            <span th:classappend="${template.active ? 'badge-success' : 'badge-danger'}" class="badge"
+                                th:text="${template.active ? 'Active' : 'Inactive'}">Active</span>
+                        </td>
+                        <td>
+                            <a th:href="@{'/admin/notifications/templates/' + ${template.id} + '/edit'}"
+                                class="btn btn-sm btn-secondary">Edit</a>
+                            <form th:action="@{'/admin/notifications/templates/' + ${template.id} + '/delete'}"
+                                method="post" style="display:inline;">
+                                <button class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Delete this template?')">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

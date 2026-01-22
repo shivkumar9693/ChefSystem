@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Transaction History</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Transaction Logs</h1>
+            <p>Immutable financial records.</p>
+        </div>
+
+        <div class="glass-card">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Type</th>
+                        <th>Reference</th>
+                        <th>Booking</th>
+                        <th>Amount</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="t : ${transactions}">
+                        <td th:text="${#temporals.format(t.timestamp, 'dd MMM HH:mm')}">Date</td>
+                        <td><span class="badge" th:text="${t.type}">TYPE</span></td>
+                        <td th:text="${t.referenceId}">Ref</td>
+                        <td th:text="${'#' + t.booking.id}">#101</td>
+                        <td th:text="${t.amount}">100.00</td>
+                        <td th:text="${t.description}">Desc</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title th:text="'Dispute #' + ${dispute.id}">Dispute Detail</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Dispute Details <span th:text="'#' + ${dispute.id}" class="text-muted text-lg"></span></h1>
+            <div>
+                <span class="badge"
+                    th:classappend="${dispute.status.name() == 'OPEN' ? 'badge-warning' : 'badge-success'}"
+                    th:text="${dispute.status}">OPEN</span>
+            </div>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="grid grid-2">
+            <!-- Details -->
+            <div class="glass-card">
+                <h3>Overview</h3>
+                <p><strong>Reason:</strong> <span th:text="${dispute.reason}"></span></p>
+                <p><strong>Booking Amount:</strong> <span th:text="${dispute.booking.amount}"></span></p>
+                <p><strong>Raised By:</strong> <span th:text="${dispute.raisedBy.fullName}"></span> <span
+                        th:text="'(' + ${dispute.raisedBy.role} + ')'" class="text-muted text-sm"></span></p>
+                <p><strong>Evidence:</strong> <a th:if="${dispute.evidenceUrl}" th:href="${dispute.evidenceUrl}"
+                        target="_blank" class="text-primary">View Evidence</a> <span
+                        th:unless="${dispute.evidenceUrl}">None</span></p>
+            </div>
+
+            <!-- Actions -->
+            <div class="glass-card">
+                <h3>Resolution Actions</h3>
+                <div th:if="${dispute.status.name() != 'RESOLVED' && dispute.status.name() != 'REJECTED'}">
+                    <form th:action="@{'/admin/disputes/' + ${dispute.id} + '/resolve/refund'}" method="post"
+                        class="mb-4">
+                        <h4>Option 1: Refund User</h4>
+                        <div class="input-group">
+                            <label>Refund Amount</label>
+                            <input type="number" step="0.01" name="amount" th:value="${dispute.booking.amount}"
+                                class="form-input" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Notes</label>
+                            <textarea name="notes" class="form-input" placeholder="Evaluation notes..."
+                                required></textarea>
+                        </div>
+                        <button class="btn btn-warning w-100">Process Refund & Resolve</button>
+                    </form>
+
+                    <hr style="border-color: rgba(255,255,255,0.1); margin: 1rem 0;">
+
+                    <form th:action="@{'/admin/disputes/' + ${dispute.id} + '/resolve/payout'}" method="post">
+                        <h4>Option 2: Release to Chef</h4>
+                        <div class="input-group">
+                            <label>Notes</label>
+                            <textarea name="notes" class="form-input" placeholder="Decision notes..."
+                                required></textarea>
+                        </div>
+                        <button class="btn btn-success w-100">Release Funds & Resolve</button>
+                    </form>
+                </div>
+
+                <div th:if="${dispute.status.name() == 'RESOLVED' || dispute.status.name() == 'REJECTED'}">
+                    <div class="alert alert-success">This dispute is closed.</div>
+                    <p><strong>Resolution Notes:</strong> <span th:text="${dispute.resolutionNotes}"></span></p>
+
+                    <form th:action="@{'/admin/disputes/' + ${dispute.id} + '/reopen'}" method="post" class="mt-4">
+                        <input type="text" name="reason" placeholder="Reason to reopen..." class="form-input" required>
+                        <button class="btn btn-secondary mt-2">Reopen Dispute</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs -->
+        <div class="glass-card mt-4">
+            <h3>Audit Trail</h3>
+            <ul style="list-style: none; padding: 0;">
+                <li th:each="log : ${logs}" style="border-bottom: 1px solid rgba(255,255,255,0.05); padding: 0.5rem 0;">
+                    <strong th:text="${log.action}">Reference</strong>
+                    <span class="text-sm text-muted"
+                        th:text="${#temporals.format(log.createdAt, 'dd MMM HH:mm')}"></span>
+                    <p th:text="${log.details}" style="margin: 0.2rem 0; color: #ccc;"></p>
+                    <span class="text-xs text-muted" th:text="'By: ' + ${log.performedBy}"></span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</body>
+
+</html>

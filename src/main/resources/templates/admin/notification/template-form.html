@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Template Form</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1 th:text="${template.id != null ? 'Edit Template' : 'New Template'}">Template Form</h1>
+        </div>
+
+        <div class="glass-card" style="max-width: 800px;">
+            <form th:action="@{/admin/notifications/templates/save}" th:object="${template}" method="post">
+                <input type="hidden" th:field="*{id}">
+
+                <div class="input-group">
+                    <label>Template Key</label>
+                    <input type="text" th:field="*{templateKey}" class="form-input" required>
+                    <small class="text-muted">Unique identifier (e.g., BOOKING_CONFIRMED, PAYMENT_SUCCESS)</small>
+                </div>
+
+                <div class="input-group">
+                    <label>Title</label>
+                    <input type="text" th:field="*{title}" class="form-input" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Content</label>
+                    <textarea th:field="*{content}" class="form-input" rows="8" required></textarea>
+                    <small class="text-muted">Use placeholders like {userName}, {bookingId}, etc.</small>
+                </div>
+
+                <div class="input-group">
+                    <label>Notification Type</label>
+                    <select th:field="*{type}" class="form-input" required>
+                        <option value="EMAIL">Email</option>
+                        <option value="SMS">SMS</option>
+                        <option value="IN_APP">In-App</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Placeholders (comma-separated)</label>
+                    <input type="text" th:field="*{placeholders}" class="form-input">
+                    <small class="text-muted">e.g., userName, bookingId, amount</small>
+                </div>
+
+                <div class="input-group">
+                    <label>
+                        <input type="checkbox" th:field="*{active}"> Active
+                    </label>
+                </div>
+
+                <div class="flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Save Template</button>
+                    <a th:href="@{/admin/notifications/templates}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>

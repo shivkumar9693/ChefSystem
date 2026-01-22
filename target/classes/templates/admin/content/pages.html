@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Content Pages</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Content Pages</h1>
+            <p>Manage Terms, Policies, and other static content</p>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="glass-card">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Page</th>
+                        <th>Title</th>
+                        <th>Version</th>
+                        <th>Status</th>
+                        <th>Last Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="page : ${pages}">
+                        <td th:text="${page.pageKey}">TERMS</td>
+                        <td th:text="${page.title}">Terms & Conditions</td>
+                        <td th:text="'v' + ${page.version}">v1</td>
+                        <td>
+                            <span th:classappend="${page.published ? 'badge-success' : 'badge-warning'}" class="badge"
+                                th:text="${page.published ? 'Published' : 'Draft'}">Draft</span>
+                        </td>
+                        <td th:text="${#temporals.format(page.updatedAt, 'dd MMM yyyy')}">Date</td>
+                        <td>
+                            <a th:href="@{'/admin/content/pages/' + ${page.pageKey} + '/edit'}"
+                                class="btn btn-sm btn-secondary">Edit</a>
+                            <form th:if="${!page.published}"
+                                th:action="@{'/admin/content/pages/' + ${page.id} + '/publish'}" method="post"
+                                style="display:inline;">
+                                <button class="btn btn-sm btn-success">Publish</button>
+                            </form>
+                            <form th:if="${page.published}"
+                                th:action="@{'/admin/content/pages/' + ${page.id} + '/unpublish'}" method="post"
+                                style="display:inline;">
+                                <button class="btn btn-sm btn-warning">Unpublish</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="glass-card mt-4">
+            <h3>Quick Links to Common Pages</h3>
+            <div class="flex gap-2 mt-2">
+                <a th:href="@{/admin/content/pages/TERMS/edit}" class="btn btn-secondary">Terms & Conditions</a>
+                <a th:href="@{/admin/content/pages/PRIVACY/edit}" class="btn btn-secondary">Privacy Policy</a>
+                <a th:href="@{/admin/content/pages/CANCELLATION/edit}" class="btn btn-secondary">Cancellation Policy</a>
+                <a th:href="@{/admin/content/pages/SERVICE_RULES/edit}" class="btn btn-secondary">Service Rules</a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

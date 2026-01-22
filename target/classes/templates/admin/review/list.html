@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Review Moderation</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Review Moderation</h1>
+            <p>Ensure platform quality by moderating user feedback.</p>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <!-- Filters -->
+        <div class="glass-card mb-4" style="padding: 1rem;">
+            <form th:action="@{/admin/reviews}" method="get" class="flex" style="gap: 1rem;">
+                <div style="flex:1;">
+                    <label class="text-xs text-muted">Filter by Chef</label>
+                    <select name="chefId" class="form-input">
+                        <option value="">All Chefs</option>
+                        <option th:each="c : ${chefs}" th:value="${c.id}" th:text="${c.user.fullName}"
+                            th:selected="${c.id == selectedChef}"></option>
+                    </select>
+                </div>
+                <div style="flex:1;">
+                    <label class="text-xs text-muted">Filter by Rating</label>
+                    <select name="rating" class="form-input">
+                        <option value="">All Ratings</option>
+                        <option value="5" th:selected="${selectedRating == 5}">5 Stars</option>
+                        <option value="4" th:selected="${selectedRating == 4}">4 Stars</option>
+                        <option value="3" th:selected="${selectedRating == 3}">3 Stars</option>
+                        <option value="2" th:selected="${selectedRating == 2}">2 Stars</option>
+                        <option value="1" th:selected="${selectedRating == 1}">1 Star</option>
+                    </select>
+                </div>
+                <div style="align-self: flex-end;">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a th:href="@{/admin/reviews}" class="btn btn-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="glass-card">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Author</th>
+                        <th>Chef</th>
+                        <th>Rating</th>
+                        <th>Comment</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="review : ${reviews}">
+                        <td th:text="${#temporals.format(review.createdAt, 'dd MMM')}">Date</td>
+                        <td th:text="${review.user.fullName}">User</td>
+                        <td th:text="${review.chef.user.fullName}">Chef</td>
+                        <td>
+                            <span th:text="${review.rating}">5</span> <span style="color:gold;">★</span>
+                        </td>
+                        <td>
+                            <p th:text="${review.comment}"
+                                style="max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                Comment</p>
+                        </td>
+                        <td>
+                            <span th:if="${review.hidden}" class="badge badge-danger">HIDDEN</span>
+                            <span th:if="${review.flagged}" class="badge badge-warning">FLAGGED</span>
+                            <span th:if="${!review.hidden && !review.flagged}"
+                                class="badge badge-success">VISIBLE</span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-secondary"
+                                th:onclick="'openModal(' + ${review.id} + ')'">Moderate</button>
+
+                            <!-- Moderation Modal (Simplified inline implementation for demo) -->
+                            <div th:id="'modal-' + ${review.id}" class="glass-card"
+                                style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:100; border: 1px solid #444; width: 400px;">
+                                <h4>Moderate Review</h4>
+                                <p th:text="${review.comment}" class="mb-2 p-2"
+                                    style="background: rgba(0,0,0,0.2); border-radius: 6px;"></p>
+
+                                <form th:if="${!review.hidden}"
+                                    th:action="@{'/admin/reviews/' + ${review.id} + '/hide'}" method="post"
+                                    class="mb-2">
+                                    <input type="text" name="reason" placeholder="Reason to hide..."
+                                        class="form-input mb-1" required>
+                                    <button class="btn btn-warning w-100">Hide Review</button>
+                                </form>
+
+                                <form th:if="${!review.flagged}"
+                                    th:action="@{'/admin/reviews/' + ${review.id} + '/flag'}" method="post"
+                                    class="mb-2">
+                                    <input type="text" name="reason" placeholder="Reason to flag..."
+                                        class="form-input mb-1" required>
+                                    <button class="btn btn-secondary w-100">Flag as Fake</button>
+                                </form>
+
+                                <form th:action="@{'/admin/reviews/' + ${review.id} + '/delete'}" method="post">
+                                    <input type="text" name="reason" placeholder="Reason to delete..."
+                                        class="form-input mb-1" required>
+                                    <button class="btn btn-danger w-100">Delete Permanently</button>
+                                </form>
+
+                                <button class="btn btn-sm mt-2"
+                                    th:onclick="'closeModal(' + ${review.id} + ')'">Close</button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        function openModal(id) {
+            document.getElementById('modal-' + id).style.display = 'block';
+        }
+        function closeModal(id) {
+            document.getElementById('modal-' + id).style.display = 'none';
+        }
+    </script>
+</body>
+
+</html>

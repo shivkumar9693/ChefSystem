@@ -1,0 +1,77 @@
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-stacktrace: always
+  servlet:
+    session:
+      timeout: 15m # FR-ADM-AUTH-07: Auto session expiry after inactivity
+
+spring:
+  application:
+    name: ChefSystem
+  main:
+    allow-bean-definition-overriding: true
+  thymeleaf:
+    cache: false
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/chef_system_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:shiv8340525146}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  mail:
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+app:
+  security:
+    login:
+      maxFailedAttempts: 5 # FR-ADM-AUTH-09
+      captchaThreshold: 3  # FR-ADM-AUTH-20
+      lockMinutes: 15      # FR-ADM-AUTH-09
+    session:
+      timeoutWarningSeconds: 60 # FR-ADM-AUTH-19 (warn before server timeout)
+      maxConcurrentSessions: 1  # FR-ADM-AUTH-14
+      expireOldSessionOnNewLogin: true
+  otp:
+    reset:
+      ttlMinutes: 10
+    twoFactor:
+      ttlMinutes: 5
+  seed:
+    superAdminEmail: ${SEED_SUPERADMIN_EMAIL:admin@chefsystem.local}
+    superAdminPassword: ${SEED_SUPERADMIN_PASSWORD:ChangeMe!12345}
+
+logging:
+  level:
+    org.springframework.security: INFO
+    com.chefsystem: DEBUG
+
+razorpay:
+  key:
+    id: ${RAZORPAY_KEY_ID:rzp_test_placeholder}
+    secret: ${RAZORPAY_KEY_SECRET:rzp_secret_placeholder}
+
+google:
+  maps:
+    api:
+      key: ${GOOGLE_MAPS_API_KEY:key_placeholder}

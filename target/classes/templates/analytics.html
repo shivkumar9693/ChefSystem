@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Analytics - ChefSystem</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <h1 style="margin-bottom: 2rem;">Detailed Analytics</h1>
+
+        <div class="glass-card" style="padding: 1.5rem; margin-bottom: 2rem;">
+            <h3>Performance Overview</h3>
+            <!-- Placeholder for advanced filtering -->
+            <div style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
+                <input type="date" class="form-input" style="width: auto;">
+                <input type="date" class="form-input" style="width: auto;">
+                <button class="btn btn-primary">Filter</button>
+            </div>
+        </div>
+
+        <!-- Detailed Table -->
+        <div class="glass-card" style="padding: 1.5rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h3>Recent Transactions</h3>
+                <div>
+                    <button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.8rem;">Export
+                        CSV</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Chef</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Mock Data for Visual Confirmation -->
+                        <tr>
+                            <td>#1001</td>
+                            <td>2024-03-20</td>
+                            <td>John Doe</td>
+                            <td>Chef Mario</td>
+                            <td>₹2,500.00</td>
+                            <td><span class="badge badge-success">CONFIRMED</span></td>
+                        </tr>
+                        <tr>
+                            <td>#1002</td>
+                            <td>2024-03-19</td>
+                            <td>Jane Smith</td>
+                            <td>Chef Luigi</td>
+                            <td>₹1,800.00</td>
+                            <td><span class="badge badge-success">COMPLETED</span></td>
+                        </tr>
+                        <tr>
+                            <td>#1003</td>
+                            <td>2024-03-18</td>
+                            <td>Alice Kay</td>
+                            <td>Chef Peach</td>
+                            <td>₹3,200.00</td>
+                            <td><span class="badge badge-danger">CANCELLED</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Mock -->
+            <div style="margin-top: 1rem; display: flex; justify-content: flex-end; gap: 0.5rem;">
+                <button class="btn btn-secondary">Prev</button>
+                <button class="btn btn-primary">Next</button>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title layout:title-pattern="$CONTENT_TITLE - ChefSystem">Admin Panel</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <nav class="sidebar">
+            <h2 class="brand-logo">ChefSystem</h2>
+
+            <div class="sidebar-scroll-area">
+                <a th:href="@{/admin/dashboard}" class="nav-link">📊 Dashboard</a>
+
+                <div class="nav-section-title">User Management</div>
+                <a th:href="@{/admin/users}" class="nav-link">👥 Users</a>
+                <a th:href="@{/admin/chefs/applications}" class="nav-link">📝 Chef Applications</a>
+                <a th:href="@{/admin/chefs}" class="nav-link">👨‍🍳 Manage Chefs</a>
+
+                <div class="nav-section-title">Operations</div>
+                <a th:href="@{/admin/bookings}" class="nav-link">📅 Bookings</a>
+                <a th:href="@{/admin/reviews}" class="nav-link">⭐ Reviews</a>
+                <a th:href="@{/admin/disputes}" class="nav-link">⚖️ Disputes</a>
+
+                <div class="nav-section-title">Content Management</div>
+                <a th:href="@{/admin/content/cuisines}" class="nav-link">🍜 Cuisines</a>
+                <a th:href="@{/admin/content/pages}" class="nav-link">📄 Content Pages</a>
+                <a th:href="@{/admin/content/faqs}" class="nav-link">❓ FAQs</a>
+                <a th:href="@{/admin/content/banners}" class="nav-link">🎨 Banners</a>
+
+                <div class="nav-section-title">Communications</div>
+                <a th:href="@{/admin/notifications}" class="nav-link">🔔 Notifications</a>
+
+                <div class="nav-section-title">Finance</div>
+                <a th:href="@{/admin/finance/payouts}" class="nav-link">💰 Payouts</a>
+                <a th:href="@{/admin/finance/transactions}" class="nav-link">💳 Transactions</a>
+                <a th:href="@{/admin/finance/settings}" class="nav-link">⚙️ Finance Settings</a>
+
+                <div class="nav-section-title">Insights</div>
+                <a th:href="@{/admin/reports}" class="nav-link">📊 Reports & Export</a>
+                <a th:href="@{/admin/analytics}" class="nav-link">📈 Analytics</a>
+
+                <div class="nav-section-title">System</div>
+                <a th:href="@{/admin/system/settings}" class="nav-link">⚙️ Settings</a>
+            </div>
+
+            <div class="logout-container">
+                <form th:action="@{/admin/logout}" method="post">
+                    <button type="submit" class="logout-btn">
+                        <span>🚪</span> Logout
+                    </button>
+                </form>
+            </div>
+        </nav>
+
+        <main class="main-content" layout:fragment="content">
+            <!-- Content goes here -->
+        </main>
+    </div>
+</body>
+
+</html>

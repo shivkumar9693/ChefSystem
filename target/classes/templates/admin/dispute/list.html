@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Dispute Management</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Dispute Resolution</h1>
+            <p>Manage and resolve booking disputes.</p>
+        </div>
+
+        <div class="glass-card">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Booking</th>
+                        <th>Raised By</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="d : ${disputes}">
+                        <td th:text="'#' + ${d.id}">#1</td>
+                        <td><a th:href="@{'/admin/bookings/' + ${d.booking.id}}" th:text="'BK-'+${d.booking.id}"></a>
+                        </td>
+                        <td th:text="${d.raisedBy.fullName}">User</td>
+                        <td th:text="${d.reason}">Reason...</td>
+                        <td>
+                            <span
+                                th:classappend="${d.status.name() == 'OPEN' || d.status.name() == 'UNDER_REVIEW' ? 'badge-warning' : 'badge-success'}"
+                                class="badge" th:text="${d.status}">OPEN</span>
+                        </td>
+                        <td th:text="${#temporals.format(d.createdAt, 'dd MMM')}">Date</td>
+                        <td>
+                            <a th:href="@{'/admin/disputes/' + ${d.id}}" class="btn btn-sm btn-primary">Details</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>
