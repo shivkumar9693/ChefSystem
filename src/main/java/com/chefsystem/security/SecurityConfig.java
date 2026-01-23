@@ -30,6 +30,7 @@ public class SecurityConfig {
   private final MaintenanceFilter maintenanceFilter;
   private final ChefUserDetailsService chefUserDetailsService;
   private final AdminUserDetailsService adminUserDetailsService;
+  private final ChefAuthSuccessHandler chefAuthSuccessHandler;
 
   @Bean
   public PasswordEncoder passwordEncoder() {
@@ -65,6 +66,7 @@ public class SecurityConfig {
             .loginProcessingUrl("/chef/login")
             .usernameParameter("username")
             .passwordParameter("password")
+            .successHandler(chefAuthSuccessHandler)
             .defaultSuccessUrl("/chef/dashboard", true)
             .permitAll())
         .logout(lo -> lo
@@ -88,7 +90,9 @@ public class SecurityConfig {
             .maxSessionsPreventsLogin(!props.getSecurity().getSession().isExpireOldSessionOnNewLogin())
             .sessionRegistry(sessionRegistry()))
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/assets/**", "/css/**", "/js/**", "/images/**", "/webfonts/**", "/uploads/**", "/error",
+            .requestMatchers("/", "/assets/**", "/css/**", "/js/**", "/images/**", "/webfonts/**", "/uploads/**",
+                "/webjars/**",
+                "/error",
                 "/favicon.ico")
             .permitAll()
             .requestMatchers("/admin/login", "/admin/forgot-password", "/admin/reset-password", "/admin/2fa")

@@ -5,7 +5,7 @@
     <title>Earnings & Payouts - ChefSystem</title>
     <link rel="stylesheet" th:href="@{/css/style.css}" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.5.1/css/all.min.css}" />
 
     <style>
         .stats-grid {
@@ -193,6 +193,8 @@
                 <a th:href="@{/chef/dashboard#menu-management}" class="nav-link">🍲 Menu Items</a>
                 <a th:href="@{/chef/payouts}" class="nav-link active">💳 Payouts</a>
                 <a th:href="@{/chef/reviews}" class="nav-link">⭐ Reviews</a>
+                <a th:href="@{/chef/notifications}" class="nav-link">🔔 Notifications</a>
+                <a th:href="@{/chef/security}" class="nav-link">🔒 Security</a>
             </div>
 
             <div class="logout-container">

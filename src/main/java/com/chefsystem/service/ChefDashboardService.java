@@ -66,6 +66,8 @@ public class ChefDashboardService {
         chefAccountRepository.save(chef);
     }
 
+    private final NotificationService notificationService;
+
     @Transactional
     public void updateBookingStatus(Long bookingId, Booking.BookingStatus status, String chefEmail) {
         Booking booking = bookingRepository.findById(bookingId)
@@ -73,16 +75,28 @@ public class ChefDashboardService {
 
         // Security check: Ensure booking belongs to this chef
         if (booking.getChefAccount() == null || !booking.getChefAccount().getEmail().equals(chefEmail)) {
-            // Fallback for legacy chef linkage if needed, but for now strict
             throw new RuntimeException("Unauthorized Access to Booking");
         }
 
-        // Enforce transitions (basic)
-        // PENDING -> ACCEPTED -> CONFIRMED -> IN_PROGRESS -> COMPLETED
-        // Any -> CANCELLED
-
         booking.setStatus(status);
         bookingRepository.save(booking);
+
+        // Send Notification
+        String title = "Booking Status Updated";
+        String message = "Booking #" + bookingId + " status changed to " + status;
+        com.chefsystem.entity.NotificationType type = com.chefsystem.entity.NotificationType.SYSTEM_ALERT;
+
+        if (status == Booking.BookingStatus.ACCEPTED) {
+            title = "Booking Accepted";
+            message = "You have accepted booking #" + bookingId + ". Please prepare for the service.";
+            type = com.chefsystem.entity.NotificationType.BOOKING_ACCEPTED;
+        } else if (status == Booking.BookingStatus.CANCELLED || status == Booking.BookingStatus.REJECTED) {
+            title = "Booking " + status;
+            message = "You have marked booking #" + bookingId + " as " + status + ".";
+            type = com.chefsystem.entity.NotificationType.BOOKING_REJECTED;
+        }
+
+        notificationService.sendNotification(chefEmail, type, title, message, "/chef/booking/" + bookingId);
     }
 
     public ChefAccount getChefProfile(String email) {

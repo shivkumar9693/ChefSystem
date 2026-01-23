@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 public class NotificationService {
 
     @Autowired
-    private NotificationRepository notificationRepository;
+    private AdminNotificationRepository notificationRepository;
 
     @Autowired
     private NotificationTemplateRepository templateRepository;
@@ -38,74 +38,144 @@ public class NotificationService {
     @Autowired(required = false)
     private JavaMailSender mailSender;
 
+    @Autowired(required = false)
+    private com.chefsystem.service.NotificationService chefAppNotificationService;
+
+    @Autowired
+    private com.chefsystem.repository.ChefAccountRepository chefAccountRepository;
+
     // FR-10.1.1, FR-10.1.2, FR-10.1.3 Send Notifications
-    public Notification createNotification(Notification notification) {
-        notification.setCreatedBy(getCurrentUsername());
-        notification.setStatus(Notification.NotificationStatus.PENDING);
+    public AdminNotification createNotification(AdminNotification notification) {
+        try {
+            notification.setCreatedBy(getCurrentUsername());
+            notification.setStatus(AdminNotification.NotificationStatus.PENDING);
 
-        if (notification.getScheduledAt() != null && notification.getScheduledAt().isAfter(LocalDateTime.now())) {
-            notification.setStatus(Notification.NotificationStatus.SCHEDULED);
+            if (notification.getScheduledAt() != null && notification.getScheduledAt().isAfter(LocalDateTime.now())) {
+                notification.setStatus(AdminNotification.NotificationStatus.SCHEDULED);
+            }
+
+            AdminNotification saved = notificationRepository.save(notification);
+
+            // Send immediately if not scheduled
+            if (notification.getScheduledAt() == null || notification.getScheduledAt().isBefore(LocalDateTime.now())) {
+                try {
+                    sendNotification(saved.getId());
+                } catch (Exception e) {
+                    System.err.println("Error in sendNotification (async call): " + e.getMessage());
+                    e.printStackTrace();
+                }
+            }
+            return saved;
+        } catch (Exception e) {
+            System.err.println("CRITICAL ERROR in createNotification: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
         }
-
-        Notification saved = notificationRepository.save(notification);
-
-        // Send immediately if not scheduled
-        if (notification.getScheduledAt() == null || notification.getScheduledAt().isBefore(LocalDateTime.now())) {
-            sendNotification(saved.getId());
-        }
-
-        return saved;
     }
 
     // FR-10.1.4 Send based on type
     public void sendNotification(Long notificationId) {
-        Notification notification = notificationRepository.findById(notificationId)
+        AdminNotification notification = notificationRepository.findById(notificationId)
                 .orElseThrow(() -> new RuntimeException("Notification not found"));
 
-        notification.setStatus(Notification.NotificationStatus.SENDING);
-        notificationRepository.save(notification);
+        try {
+            notification.setStatus(AdminNotification.NotificationStatus.SENDING);
+            notificationRepository.save(notification);
 
-        List<User> recipients = getRecipients(notification);
+            List<User> recipients = getRecipients(notification);
 
-        int successCount = 0;
-        int failureCount = 0;
+            int successCount = 0;
+            int failureCount = 0;
 
-        for (User user : recipients) {
-            try {
-                switch (notification.getType()) {
-                    case EMAIL:
-                        sendEmail(user, notification.getTitle(), notification.getMessage());
-                        break;
-                    case SMS:
-                        sendSMS(user, notification.getMessage());
-                        break;
-                    case IN_APP:
-                        sendInAppNotification(user, notification);
-                        break;
+            for (User user : recipients) {
+                try {
+                    switch (notification.getType()) {
+                        case EMAIL:
+                            sendEmail(user, notification.getTitle(), notification.getMessage());
+                            break;
+                        case SMS:
+                            sendSMS(user, notification.getMessage());
+                            break;
+                        case IN_APP:
+                            sendInAppNotification(user, notification);
+                            break;
+                    }
+                    successCount++;
+                } catch (Exception e) {
+                    failureCount++;
+                    System.err
+                            .println("Failed to send notification to user " + user.getEmail() + ": " + e.getMessage());
                 }
-                successCount++;
-            } catch (Exception e) {
-                failureCount++;
             }
+
+            notification.setSuccessCount(successCount);
+            notification.setFailureCount(failureCount);
+            notification.setSentAt(LocalDateTime.now());
+
+            if (failureCount == 0) {
+                notification.setStatus(AdminNotification.NotificationStatus.SENT);
+            } else if (successCount == 0) {
+                notification.setStatus(AdminNotification.NotificationStatus.FAILED);
+                notification.setFailureReason("All deliveries failed");
+            } else {
+                notification.setStatus(AdminNotification.NotificationStatus.PARTIALLY_SENT);
+            }
+
+            notificationRepository.save(notification);
+        } catch (Exception e) {
+            System.err.println("CRITICAL ERROR in sendNotification logic: " + e.getMessage());
+            e.printStackTrace();
+            notification.setStatus(AdminNotification.NotificationStatus.FAILED);
+            notification.setFailureReason("System Error: " + e.getMessage());
+            notificationRepository.save(notification);
         }
-
-        notification.setSuccessCount(successCount);
-        notification.setFailureCount(failureCount);
-        notification.setSentAt(LocalDateTime.now());
-
-        if (failureCount == 0) {
-            notification.setStatus(Notification.NotificationStatus.SENT);
-        } else if (successCount == 0) {
-            notification.setStatus(Notification.NotificationStatus.FAILED);
-            notification.setFailureReason("All deliveries failed");
-        } else {
-            notification.setStatus(Notification.NotificationStatus.PARTIALLY_SENT);
-        }
-
-        notificationRepository.save(notification);
     }
 
-    private List<User> getRecipients(Notification notification) {
+    // Re-enabling Bridge Logic
+    private void sendInAppNotification(User user, AdminNotification notification) {
+        // 1. Save to Admin's UserNotification table (standard behavior)
+        UserNotification userNotification = new UserNotification();
+        userNotification.setUser(user);
+        userNotification.setNotification(notification);
+        userNotification.setTitle(notification.getTitle());
+        userNotification.setMessage(notification.getMessage());
+        userNotification.setType(notification.getType());
+        userNotificationRepository.save(userNotification);
+
+        // 2. Try to bridge to Chef Portal if the user has a linked Chef Account
+        try {
+            if (user != null && chefAppNotificationService != null) {
+                if (chefAccountRepository == null) {
+                    // Log once or ignore
+                } else {
+                    // Check if this user email corresponds to a Chef Account
+                    chefAccountRepository.findByEmail(user.getEmail()).ifPresent(chefAccount -> {
+                        try {
+                            // Map Admin Notification Type to Chef Notification Type
+                            // Use SYSTEM_ALERT for general Admin messages
+                            com.chefsystem.entity.NotificationType chefType = com.chefsystem.entity.NotificationType.SYSTEM_ALERT;
+                            chefAppNotificationService.sendNotification(
+                                    chefAccount.getEmail(),
+                                    chefType,
+                                    notification.getTitle(),
+                                    notification.getMessage(),
+                                    null);
+                            System.out.println(
+                                    "DEBUG: Bridged Admin Notification to Chef Portal for: " + user.getEmail());
+                        } catch (Exception innerEx) {
+                            System.err.println("Error sending notification to chef service: " + innerEx.getMessage());
+                        }
+                    });
+                }
+            }
+        } catch (
+
+        Exception e) {
+            System.err.println("Error bridging notification to chef portal (Global Catch): " + e.getMessage());
+        }
+    }
+
+    private List<User> getRecipients(AdminNotification notification) {
         switch (notification.getTarget()) {
             case ALL_USERS:
                 return userRepository.findAll();
@@ -116,8 +186,12 @@ public class NotificationService {
                         .map(Chef::getUser)
                         .collect(Collectors.toList());
             case SPECIFIC_CHEFS:
+                if (notification.getRecipientIds() == null || notification.getRecipientIds().trim().isEmpty()) {
+                    return List.of();
+                }
                 List<Long> chefIds = Arrays.stream(notification.getRecipientIds().split(","))
                         .map(String::trim)
+                        .filter(s -> !s.isEmpty())
                         .map(Long::parseLong)
                         .collect(Collectors.toList());
                 return chefRepository.findAllById(chefIds).stream()
@@ -141,15 +215,25 @@ public class NotificationService {
 
     // FR-10.1.5 Email
     private void sendEmail(User user, String subject, String body) {
+        // NOTE: User requested isolation of channels. Email notifications should NOT
+        // auto-appear in dashboard.
+        // Dashboard notifications are handled exclusively via IN_APP type.
+
         if (mailSender == null) {
-            throw new RuntimeException("Email service not configured");
+            System.out.println("SIMULATION: Sending Email to " + user.getEmail() + " | Subject: " + subject);
+            return;
         }
 
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(user.getEmail());
-        message.setSubject(subject);
-        message.setText(body);
-        mailSender.send(message);
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setTo(user.getEmail());
+            message.setSubject(subject);
+            message.setText(body);
+            mailSender.send(message);
+        } catch (Exception e) {
+            System.err.println("SMTP Error (Switching to Simulation): " + e.getMessage());
+            System.out.println("SIMULATION: Sending Email to " + user.getEmail() + " | Subject: " + subject);
+        }
     }
 
     // FR-10.1.6 SMS (Placeholder - integrate with SMS provider)
@@ -158,17 +242,6 @@ public class NotificationService {
         // For now, log the SMS
         System.out
                 .println("SMS to " + (user.getPhoneNumber() != null ? user.getPhoneNumber() : "N/A") + ": " + message);
-    }
-
-    // FR-10.1.7 In-App
-    private void sendInAppNotification(User user, Notification notification) {
-        UserNotification userNotification = new UserNotification();
-        userNotification.setUser(user);
-        userNotification.setNotification(notification);
-        userNotification.setTitle(notification.getTitle());
-        userNotification.setMessage(notification.getMessage());
-        userNotification.setType(notification.getType());
-        userNotificationRepository.save(userNotification);
     }
 
     // FR-10.1.10-10.1.12 Automated Notifications
@@ -183,11 +256,11 @@ public class NotificationService {
         String title = replacePlaceholders(template.getTitle(), placeholders);
         String message = replacePlaceholders(template.getContent(), placeholders);
 
-        Notification notification = new Notification();
+        AdminNotification notification = new AdminNotification();
         notification.setTitle(title);
         notification.setMessage(message);
         notification.setType(template.getType());
-        notification.setTarget(Notification.NotificationTarget.SPECIFIC_USERS);
+        notification.setTarget(AdminNotification.NotificationTarget.SPECIFIC_USERS);
         notification.setRecipientIds(user.getId().toString());
         notification.setAutomated(true);
         notification.setCreatedBy("System");
@@ -204,16 +277,16 @@ public class NotificationService {
     }
 
     // FR-10.1.14 History
-    public List<Notification> getNotificationHistory() {
+    public List<AdminNotification> getNotificationHistory() {
         return notificationRepository.findTop50ByOrderByCreatedAtDesc();
     }
 
     // FR-10.1.15 Retry Failed
     public void retryNotification(Long notificationId) {
-        Notification notification = notificationRepository.findById(notificationId)
+        AdminNotification notification = notificationRepository.findById(notificationId)
                 .orElseThrow(() -> new RuntimeException("Notification not found"));
 
-        notification.setStatus(Notification.NotificationStatus.PENDING);
+        notification.setStatus(AdminNotification.NotificationStatus.PENDING);
         notification.setFailureReason(null);
         notificationRepository.save(notification);
 

@@ -81,6 +81,27 @@
 
 <body style="background: #fdf2f8;">
 
+    <!-- Account Suspension Overlay -->
+    <div th:if="${chef.accountStatus.name() == 'SUSPENDED' || chef.accountStatus.name() == 'BANNED'}"
+        style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+        <div
+            style="background: white; padding: 3rem; border-radius: 1rem; text-align: center; max-width: 500px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">⛔</div>
+            <h2 style="color: #ef4444; margin-bottom: 1rem; font-size: 1.8rem;">Account Suspended</h2>
+            <p style="color: #4b5563; margin-bottom: 2rem; font-size: 1.1rem; line-height: 1.6;">
+                Your chef account has been <span th:text="${chef.accountStatus}">SUSPENDED</span> by the administration.
+                <br>
+                You cannot access the dashboard or receive bookings at this time.
+            </p>
+            <form th:action="@{/chef/logout}" method="post">
+                <button type="submit"
+                    style="background: #dc2626; color: white; padding: 0.75rem 2rem; border-radius: 0.5rem; border: none; font-weight: 600; cursor: pointer; transition: background 0.2s;">
+                    Logout
+                </button>
+            </form>
+        </div>
+    </div>
+
     <div class="app-container">
         <!-- Sidebar -->
         <nav class="sidebar" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);">
@@ -95,6 +116,8 @@
                 <a href="/chef/dashboard#menu-management" class="nav-link">🍲 Menu Items</a>
                 <a href="/chef/payouts" class="nav-link">💳 Payouts</a>
                 <a href="/chef/reviews" class="nav-link">⭐ Reviews</a>
+                <a href="/chef/notifications" class="nav-link">🔔 Notifications</a>
+                <a href="/chef/security" class="nav-link">🔒 Security</a>
             </div>
 
             <div class="logout-container">
@@ -174,6 +197,34 @@
                         <p class="stat-value" th:text="${'₹' + #numbers.formatDecimal(earnings.pending, 1, 2)}">₹0.00
                         </p>
                     </div>
+                </div>
+            </div>
+
+            <!-- Recent Notifications Alert Box -->
+            <div th:if="${!#lists.isEmpty(recentNotifications)}"
+                style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                <h3 style="font-size: 1.1rem; color: #374151; margin-bottom: 0.5rem;">🔔 Recent Updates</h3>
+                <div th:each="notif : ${recentNotifications}" class="glass-card"
+                    style="padding: 1rem; border-left: 4px solid transparent; display: flex; align-items: center; justify-content: space-between; background: white;"
+                    th:styleappend="${(notif.title != null && #strings.startsWith(notif.title, '[SYSTEM]')) ? 'border-left-color: #ef4444; background: #fef2f2;' : 'border-left-color: #f59e0b;'}">
+
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <div style="width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;"
+                            th:style="${(notif.title != null && #strings.startsWith(notif.title, '[SYSTEM]')) ? 'background: #fee2e2; color: #ef4444;' : 'background: #fef3c7; color: #d97706;'}">
+                            <i th:if="${notif.title != null && #strings.startsWith(notif.title, '[SYSTEM]')}"
+                                class="fas fa-exclamation-triangle"></i>
+                            <i th:unless="${notif.title != null && #strings.startsWith(notif.title, '[SYSTEM]')}"
+                                class="fas fa-bell"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600; font-size: 0.95rem; color: #1f2937;"
+                                th:text="${(notif.title != null && notif.title.startsWith('[SYSTEM]')) ? #strings.replace(notif.title, '[SYSTEM]', '').trim() : notif.title}">
+                                Title</div>
+                            <div style="font-size: 0.85rem; color: #6b7280;" th:text="${notif.message}">Message</div>
+                        </div>
+                    </div>
+                    <a th:if="${notif.actionUrl}" th:href="${notif.actionUrl}"
+                        style="font-size: 0.85rem; color: #2563eb; text-decoration: none;">View</a>
                 </div>
             </div>
 

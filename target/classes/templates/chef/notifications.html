@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Notifications - ChefSystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.5.1/css/all.min.css}" />
+
+    <style>
+        .notifications-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .notification-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            display: flex;
+            gap: 1rem;
+            transition: all 0.2s;
+            border-left: 4px solid transparent;
+            position: relative;
+        }
+
+        .notification-card.unread {
+            background: #fffbeb;
+            border-left-color: #f59e0b;
+        }
+
+        .notification-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .icon-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .type-BOOKING_REQUEST {
+            background: #e0f2fe;
+            color: #0284c7;
+        }
+
+        .type-BOOKING_ACCEPTED {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .type-BOOKING_REJECTED {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        .type-PAYMENT_RECEIVED {
+            background: #fff7ed;
+            color: #ea580c;
+        }
+
+        .type-VERIFICATION_UPDATE {
+            background: #f0fdf4;
+            color: #16a34a;
+        }
+
+        .type-SYSTEM_ALERT {
+            background: #fff1f2;
+            color: #e11d48;
+        }
+
+        .time-badge {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            white-space: nowrap;
+        }
+
+        .settings-panel {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #e5e7eb;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: #ea580c;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(16px);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            font-weight: 600;
+            color: #6b7280;
+            cursor: pointer;
+            margin-bottom: -2px;
+        }
+
+        .tab-btn.active {
+            border-bottom-color: #ea580c;
+            color: #ea580c;
+        }
+    </style>
+
+    <script>
+        function openTab(name) {
+            document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(name).style.display = 'block';
+            event.currentTarget.classList.add('active');
+        }
+
+        function markRead(id, el) {
+            fetch('/chef/notifications/' + id + '/read', { method: 'POST' })
+                .then(res => {
+                    if (res.ok) {
+                        el.closest('.notification-card').classList.remove('unread');
+                        // Update badge logic if frontend complexity allows, otherwise reload
+                    }
+                });
+        }
+    </script>
+</head>
+
+<body style="background: #fdf2f8;">
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);">
+            <h2 class="brand-logo">👨‍🍳 ChefPortal</h2>
+            <div class="sidebar-scroll-area">
+                <a th:href="@{/chef/dashboard}" class="nav-link">📊 Dashboard</a>
+                <a th:href="@{/chef/dashboard#bookings-card}" class="nav-link">📖 Bookings</a>
+                <a th:href="@{/chef/profile}" class="nav-link">📝 My Profile</a>
+                <a th:href="@{/chef/availability}" class="nav-link">📅 Availability</a>
+                <a th:href="@{/chef/dashboard#doc-verification}" class="nav-link">📑 Verification</a>
+                <a th:href="@{/chef/dashboard#menu-management}" class="nav-link">🍲 Menu Items</a>
+                <a th:href="@{/chef/payouts}" class="nav-link">💳 Payouts</a>
+                <a th:href="@{/chef/reviews}" class="nav-link">⭐ Reviews</a>
+                <a th:href="@{/chef/notifications}" class="nav-link active">🔔 Notifications</a>
+                <a th:href="@{/chef/security}" class="nav-link">🔒 Security</a>
+            </div>
+
+            <div class="logout-container">
+                <form th:action="@{/chef/logout}" method="post">
+                    <button type="submit" class="logout-btn"
+                        style="background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);">
+                        <span>🚪</span> Logout
+                    </button>
+                </form>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <h1>Notifications</h1>
+                <div class="user-profile">
+                    <img th:src="${chef.profilePhotoUrl != null ? chef.profilePhotoUrl : 'https://ui-avatars.com/api/?name=' + chef.fullName + '&background=f97316&color=fff'}"
+                        alt="Profile" class="avatar">
+                </div>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success"
+                style="background:#dcfce7;color:#16a34a;padding:1rem;margin-bottom:1rem;border-radius:0.5rem;"
+                th:text="${success}"></div>
+
+            <div class="notifications-container">
+
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="openTab('list')">All Notifications <span
+                            th:if="${unreadCount > 0}" class="badge badge-danger"
+                            style="background:red; color:white; border-radius:10px; padding:0 6px; font-size:0.7rem;"
+                            th:text="${unreadCount}"></span></button>
+                    <button class="tab-btn" onclick="openTab('settings')">Settings</button>
+                </div>
+
+                <!-- LIST TAB -->
+                <div id="list" class="tab-content">
+                    <div style="display:flex; justify-content:flex-end; margin-bottom:1rem;">
+                        <form th:action="@{/chef/notifications/mark-all-read}" method="post">
+                            <button type="submit"
+                                style="background:none; border:none; color:#ea580c; cursor:pointer; font-weight:600;">Mark
+                                all as read</button>
+                        </form>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(notifications)}"
+                        style="text-align:center; padding: 3rem; color: #9ca3af;">
+                        <i class="far fa-bell-slash" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>No notifications yet.</p>
+                    </div>
+
+                    <div th:each="notif : ${notifications}" class="notification-card"
+                        th:classappend="${notif.read} ? '' : 'unread'"
+                        th:style="${notif.read} ? '' : 'cursor: pointer;'"
+                        th:onclick="${notif.read} ? null : 'markRead(' + ${notif.id} + ', this)'">
+
+                        <div class="icon-box"
+                            th:classappend="${(notif.title != null && notif.title.startsWith('[SYSTEM]')) ? 'type-SYSTEM_ALERT' : (notif.type != null ? 'type-' + notif.type : 'type-default')}">
+
+                            <!-- System Alert Override (Prefix Check) -->
+                            <i th:if="${notif.title != null && notif.title.startsWith('[SYSTEM]')}"
+                                class="fas fa-exclamation-triangle"></i>
+
+                            <!-- Standard Types (Only if NOT system alert) -->
+                            <th:block th:unless="${notif.title != null && notif.title.startsWith('[SYSTEM]')}">
+                                <i th:if="${notif.type != null && notif.type.name() == 'BOOKING_REQUEST'}"
+                                    class="fas fa-concierge-bell"></i>
+                                <i th:if="${notif.type != null && notif.type.name() == 'BOOKING_ACCEPTED'}"
+                                    class="fas fa-check-circle"></i>
+                                <i th:if="${notif.type != null && notif.type.name() == 'BOOKING_REJECTED'}"
+                                    class="fas fa-times-circle"></i>
+                                <i th:if="${notif.type != null && notif.type.name() == 'PAYMENT_RECEIVED'}"
+                                    class="fas fa-rupee-sign"></i>
+                                <i th:if="${notif.type != null && notif.type.name() == 'VERIFICATION_UPDATE'}"
+                                    class="fas fa-user-shield"></i>
+                                <i th:if="${notif.type != null && notif.type.name() == 'SYSTEM_ALERT'}"
+                                    class="fas fa-exclamation-triangle"></i>
+                            </th:block>
+                        </div>
+                        <div style="flex:1;">
+                            <div style="display:flex; justify-content:space-between;">
+                                <!-- Strip [SYSTEM] prefix for display if present -->
+                                <h4 style="margin:0 0 0.25rem 0;"
+                                    th:text="${(notif.title != null && notif.title.startsWith('[SYSTEM]')) ? #strings.replace(notif.title, '[SYSTEM]', '').trim() : notif.title}">
+                                    Title</h4>
+                                <span class="time-badge" th:if="${notif.createdAt != null}"
+                                    th:text="${#temporals.format(notif.createdAt, 'dd MMM HH:mm')}">10 min ago</span>
+                            </div>
+                            <p style="margin:0; color: #4b5563; font-size: 0.95rem;" th:text="${notif.message}">Message
+                                content</p>
+                            <a th:if="${notif.actionUrl}" th:href="${notif.actionUrl}"
+                                style="display:inline-block; margin-top:0.5rem; color:#ea580c; font-size:0.9rem; font-weight:500; text-decoration:none;">View
+                                Details &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS TAB -->
+                <div id="settings" class="tab-content" style="display:none;">
+                    <div class="settings-panel">
+                        <form th:action="@{/chef/notifications/preferences}" method="post" th:object="${preferences}">
+                            <h3 style="margin-bottom: 1.5rem;">Notification Preferences</h3>
+
+                            <h4 class="text-muted"
+                                style="font-size: 0.9rem; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 1rem;">
+                                Channels</h4>
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #f3f4f6;">
+                                <div>
+                                    <div style="font-weight:600;">Email Notifications</div>
+                                    <div class="text-muted" style="font-size:0.85rem;">Receive updates via email</div>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" th:field="*{emailEnabled}">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2rem;">
+                                <div>
+                                    <div style="font-weight:600;">In-App Notifications</div>
+                                    <div class="text-muted" style="font-size:0.85rem;">Receive alerts within the
+                                        dashboard</div>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" th:field="*{inAppEnabled}">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <h4 class="text-muted"
+                                style="font-size: 0.9rem; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 1rem;">
+                                Alert Types</h4>
+
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
+                                <span>Booking Requests</span>
+                                <label class="switch">
+                                    <input type="checkbox" th:field="*{notifyBookingRequest}">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
+                                <span>Booking Status Updates</span>
+                                <label class="switch">
+                                    <input type="checkbox" th:field="*{notifyBookingStatus}">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
+                                <span>Payments & Payouts</span>
+                                <label class="switch">
+                                    <input type="checkbox" th:field="*{notifyPayment}">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
+                                <span>Verification Updates</span>
+                                <label class="switch">
+                                    <input type="checkbox" th:field="*{notifyVerification}">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div style="text-align:right; margin-top: 2rem;">
+                                <button type="submit" class="btn-save"
+                                    style="background:#ea580c; color:white; border:none; padding:0.75rem 1.5rem; border-radius:0.5rem; cursor:pointer;">Save
+                                    Changes</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+</body>
+
+</html>

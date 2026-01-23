@@ -25,6 +25,10 @@
                     <textarea th:field="*{message}" class="form-input" rows="5" required></textarea>
                 </div>
 
+                <!-- Data Store for JS -->
+                <div id="notificationData" style="display:none;" th:data-users="${usersJson}"
+                    th:data-chefs="${chefsJson}"></div>
+
                 <div class="grid grid-2">
                     <div class="input-group">
                         <label>Notification Type</label>
@@ -37,8 +41,7 @@
 
                     <div class="input-group">
                         <label>Target Audience</label>
-                        <select th:field="*{target}" class="form-input" id="targetSelect" required
-                            onchange="toggleRecipients()">
+                        <select th:field="*{target}" class="form-input" id="targetSelect" required>
                             <option value="ALL_USERS">All Users</option>
                             <option value="SPECIFIC_USERS">Specific Users</option>
                             <option value="ALL_CHEFS">All Chefs</option>
@@ -77,42 +80,98 @@
         </div>
     </div>
 
-    <script th:inline="javascript">
-        const users = /*[[${users}]]*/[];
-        const chefs = /*[[${chefs}]]*/[];
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Read data from DOM attributes (safe from script syntax errors)
+            const dataStore = document.getElementById('notificationData');
+            let users = [], chefs = [];
 
-        function toggleRecipients() {
-            const target = document.getElementById('targetSelect').value;
+            if (dataStore) {
+                try {
+                    users = JSON.parse(dataStore.getAttribute('data-users') || '[]');
+                    chefs = JSON.parse(dataStore.getAttribute('data-chefs') || '[]');
+                } catch (e) {
+                    console.error("JSON Parse Error", e);
+                }
+            }
+
+            // More robust selection strategy
+            const targetSelect = document.getElementById('targetSelect') || document.querySelector('select[name="target"]');
             const recipientGroup = document.getElementById('recipientGroup');
             const recipientSelect = document.getElementById('recipientSelect');
 
-            if (target === 'SPECIFIC_USERS' || target === 'SPECIFIC_CHEFS') {
-                recipientGroup.style.display = 'block';
+            function updateVisibility() {
+                if (!targetSelect || !recipientGroup) return;
+
+                const val = targetSelect.value;
+                if (val === 'SPECIFIC_USERS' || val === 'SPECIFIC_CHEFS') {
+                    recipientGroup.style.display = 'block';
+                    populateList(val);
+                } else {
+                    recipientGroup.style.display = 'none';
+                }
+            }
+
+            function populateList(targetType) {
+                if (!recipientSelect) return;
                 recipientSelect.innerHTML = '';
 
-                const data = target === 'SPECIFIC_USERS' ? users : chefs;
+                const data = (targetType === 'SPECIFIC_USERS') ? users : chefs;
+
+                if (!data || data.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.text = "No recipients available";
+                    opt.disabled = true;
+                    recipientSelect.appendChild(opt);
+                    return;
+                }
+
                 data.forEach(item => {
-                    const option = document.createElement('option');
-                    option.value = item.id;
-                    option.text = item.fullName || (item.user ? item.user.fullName : 'Unknown');
-                    recipientSelect.appendChild(option);
+                    const opt = document.createElement('option');
+                    opt.value = item.id;
+
+                    let label = item.email || 'Unknown';
+                    // Check logic for Chef vs User
+                    if (targetType === 'SPECIFIC_CHEFS') {
+                        if (item.user && item.user.fullName) {
+                            label = item.user.fullName + (item.specialty ? ` (${item.specialty})` : '');
+                        } else {
+                            label = `Chef #${item.id}`;
+                        }
+                    } else {
+                        label = item.fullName ? `${item.fullName} (${item.email})` : item.email;
+                    }
+
+                    opt.text = label;
+                    recipientSelect.appendChild(opt);
                 });
-            } else {
-                recipientGroup.style.display = 'none';
             }
-        }
 
-        // Live Preview
-        document.querySelector('input[name="title"]').addEventListener('input', function () {
-            document.getElementById('previewTitle').textContent = this.value || 'Title will appear here';
+            if (targetSelect) {
+                targetSelect.addEventListener('change', updateVisibility);
+                // Run once
+                updateVisibility();
+            } else {
+                console.error("Target select not found for listener attachment");
+            }
+
+            // Live Preview
+            const titleInput = document.querySelector('input[name="title"]');
+            if (titleInput) {
+                titleInput.addEventListener('input', function () {
+                    const preview = document.getElementById('previewTitle');
+                    if (preview) preview.textContent = this.value || 'Title will appear here';
+                });
+            }
+
+            const msgInput = document.querySelector('textarea[name="message"]');
+            if (msgInput) {
+                msgInput.addEventListener('input', function () {
+                    const preview = document.getElementById('previewMessage');
+                    if (preview) preview.textContent = this.value || 'Message will appear here';
+                });
+            }
         });
-
-        document.querySelector('textarea[name="message"]').addEventListener('input', function () {
-            document.getElementById('previewMessage').textContent = this.value || 'Message will appear here';
-        });
-
-        // Initialize
-        toggleRecipients();
     </script>
 </body>
 

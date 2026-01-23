@@ -7,5 +7,7 @@ public enum ChefStatus {
     PENDING_APPROVAL, // Docs Uploaded, Waiting Admin
     APPROVED, // Fully Active
     REJECTED,
+    SUSPENDED, // Temporarily suspended by admin
+    BANNED, // Permanently banned by admin
     BLOCKED
 }

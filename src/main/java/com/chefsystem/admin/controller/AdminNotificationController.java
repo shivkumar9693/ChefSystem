@@ -1,18 +1,21 @@
 package com.chefsystem.admin.controller;
 
-import com.chefsystem.admin.entity.Notification;
+import com.chefsystem.admin.entity.AdminNotification;
 import com.chefsystem.admin.entity.NotificationTemplate;
 import com.chefsystem.admin.repository.ChefRepository;
 import com.chefsystem.admin.repository.UserRepository;
-import com.chefsystem.admin.service.ChefManagementService;
 import com.chefsystem.admin.service.NotificationService;
-import com.chefsystem.admin.service.UserManagementService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/admin/notifications")
@@ -34,16 +37,45 @@ public class AdminNotificationController {
         return "admin/notification/list";
     }
 
+    @Autowired
+    private com.fasterxml.jackson.databind.ObjectMapper objectMapper;
+
     @GetMapping("/send")
     public String sendNotificationForm(Model model) {
-        model.addAttribute("notification", new Notification());
-        model.addAttribute("users", userRepository.findAll());
-        model.addAttribute("chefs", chefRepository.findAll());
+        model.addAttribute("notification", new AdminNotification());
+
+        try {
+            List<Map<String, Object>> userList = userRepository.findAll().stream()
+                    .map(u -> Map.of(
+                            "id", (Object) u.getId(),
+                            "fullName", u.getFullName() != null ? u.getFullName() : "",
+                            "email", u.getEmail()))
+                    .collect(Collectors.toList());
+
+            List<Map<String, Object>> chefList = chefRepository.findAll().stream().map(c -> {
+                Map<String, Object> map = new HashMap<>();
+                map.put("id", c.getId());
+                if (c.getUser() != null) {
+                    map.put("user", Map.of("fullName", c.getUser().getFullName()));
+                }
+                map.put("specialty", c.getSpecialty());
+                return map;
+            }).collect(Collectors.toList());
+
+            model.addAttribute("usersJson", objectMapper.writeValueAsString(userList));
+            model.addAttribute("chefsJson", objectMapper.writeValueAsString(chefList));
+        } catch (Exception e) {
+            e.printStackTrace();
+            model.addAttribute("usersJson", "[]");
+            model.addAttribute("chefsJson", "[]");
+        }
+
         return "admin/notification/send";
     }
 
     @PostMapping("/send")
-    public String sendNotification(@ModelAttribute Notification notification, RedirectAttributes redirectAttributes) {
+    public String sendNotification(@ModelAttribute AdminNotification notification,
+            RedirectAttributes redirectAttributes) {
         notificationService.createNotification(notification);
         redirectAttributes.addFlashAttribute("successMessage", "Notification sent successfully.");
         return "redirect:/admin/notifications";

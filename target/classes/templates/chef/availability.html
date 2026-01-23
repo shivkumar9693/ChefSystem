@@ -6,7 +6,7 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/chef-availability.css}">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.5.1/css/all.min.css}" />
 
     <!-- CSRF Token -->
     <meta name="_csrf" th:content="${_csrf.token}" />
@@ -29,6 +29,8 @@
                 <a href="/chef/dashboard#menu-management" class="nav-link">🍲 Menu Items</a>
                 <a href="/chef/payouts" class="nav-link">💳 Payouts</a>
                 <a href="/chef/reviews" class="nav-link">⭐ Reviews</a>
+                <a href="/chef/notifications" class="nav-link">🔔 Notifications</a>
+                <a href="/chef/security" class="nav-link">🔒 Security</a>
             </div>
 
             <div class="logout-container">

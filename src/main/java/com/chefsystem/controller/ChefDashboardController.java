@@ -18,6 +18,7 @@ public class ChefDashboardController {
 
     private final ChefDashboardService dashboardService;
     private final com.chefsystem.service.ChefPayoutService payoutService;
+    private final com.chefsystem.service.NotificationService notificationService;
 
     @GetMapping("/dashboard")
     public String dashboard(Model model, @AuthenticationPrincipal UserDetails userDetails) {
@@ -27,6 +28,12 @@ public class ChefDashboardController {
         model.addAttribute("upcomingBookings", dashboardService.getUpcomingBookings(email));
         model.addAttribute("pastBookings", dashboardService.getPastBookings(email));
         model.addAttribute("earnings", payoutService.getEarningsSummary(email));
+
+        // Add Notifications for Dashboard Display
+        model.addAttribute("recentNotifications",
+                notificationService.getNotifications(email).stream().limit(3).toList());
+        model.addAttribute("unreadCount", notificationService.getUnreadCount(email));
+
         model.addAttribute("pageTitle", "Chef Dashboard");
 
         // Pass enums for views

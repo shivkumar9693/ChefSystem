@@ -3,7 +3,7 @@ package com.chefsystem.admin.entity;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "user_notifications")
+@Table(name = "admin_user_notifications")
 public class UserNotification extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -12,7 +12,7 @@ public class UserNotification extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "notification_id")
-    private Notification notification;
+    private AdminNotification notification;
 
     @Column(nullable = false)
     private String title;
@@ -24,7 +24,7 @@ public class UserNotification extends BaseEntity {
     private boolean read = false;
 
     @Enumerated(EnumType.STRING)
-    private Notification.NotificationType type;
+    private AdminNotification.NotificationType type;
 
     // Getters and Setters
     public User getUser() {
@@ -35,11 +35,11 @@ public class UserNotification extends BaseEntity {
         this.user = user;
     }
 
-    public Notification getNotification() {
+    public AdminNotification getNotification() {
         return notification;
     }
 
-    public void setNotification(Notification notification) {
+    public void setNotification(AdminNotification notification) {
         this.notification = notification;
     }
 
@@ -67,11 +67,11 @@ public class UserNotification extends BaseEntity {
         this.read = read;
     }
 
-    public Notification.NotificationType getType() {
+    public AdminNotification.NotificationType getType() {
         return type;
     }
 
-    public void setType(Notification.NotificationType type) {
+    public void setType(AdminNotification.NotificationType type) {
         this.type = type;
     }
 }

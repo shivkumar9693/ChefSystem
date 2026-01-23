@@ -59,6 +59,19 @@ public class ChefAccount {
     @Enumerated(EnumType.STRING)
     private AvailabilityStatus availabilityStatus = AvailabilityStatus.OFFLINE;
 
+    // Security & Compliance
+    private boolean isTwoFactorEnabled = false;
+    private String twoFactorSecret; // Encrypted secret for 2FA
+
+    private String resetToken;
+    private LocalDateTime resetTokenExpiry;
+
+    private boolean consentGdpr = false;
+    private LocalDateTime consentDate;
+
+    // Encrypted Documents (flag only, actual docs separate)
+    private boolean idDocumentEncrypted = true;
+
     private LocalDateTime createdAt = LocalDateTime.now();
     private LocalDateTime updatedAt = LocalDateTime.now();
 }

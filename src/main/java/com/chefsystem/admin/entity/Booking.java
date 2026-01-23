@@ -49,7 +49,7 @@ public class Booking extends BaseEntity {
     private LocalDateTime serviceEndTime;
 
     public enum BookingStatus {
-        PENDING, ACCEPTED, CONFIRMED, IN_PROGRESS, COMPLETED, CANCELLED, DISPUTED, REFUNDED
+        PENDING, ACCEPTED, CONFIRMED, IN_PROGRESS, COMPLETED, CANCELLED, DISPUTED, REFUNDED, REJECTED
     }
 
     // Getters and Setters

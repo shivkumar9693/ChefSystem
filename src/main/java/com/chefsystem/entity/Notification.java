@@ -1,0 +1,34 @@
+package com.chefsystem.entity;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "system_notifications")
+@Data
+public class Notification {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "chef_account_id", nullable = false)
+    private ChefAccount recipient;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private NotificationType type;
+
+    @Column(nullable = false)
+    private String title;
+
+    @Column(columnDefinition = "TEXT")
+    private String message;
+
+    private String actionUrl; // Link to redirect (e.g., /chef/booking/123)
+
+    private boolean isRead = false;
+
+    private LocalDateTime createdAt = LocalDateTime.now();
+}

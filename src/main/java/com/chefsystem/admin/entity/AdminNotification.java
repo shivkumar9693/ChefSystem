@@ -4,8 +4,8 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "notifications")
-public class Notification extends BaseEntity {
+@Table(name = "admin_notifications")
+public class AdminNotification extends BaseEntity {
 
     @Column(nullable = false)
     private String title;

@@ -1,5 +1,6 @@
 package com.chefsystem.admin.entity;
 
+import com.chefsystem.admin.entity.AdminNotification;
 import jakarta.persistence.*;
 
 @Entity
@@ -16,7 +17,7 @@ public class NotificationTemplate extends BaseEntity {
     private String content;
 
     @Enumerated(EnumType.STRING)
-    private Notification.NotificationType type;
+    private AdminNotification.NotificationType type;
 
     private boolean active = true;
 
@@ -48,11 +49,11 @@ public class NotificationTemplate extends BaseEntity {
         this.content = content;
     }
 
-    public Notification.NotificationType getType() {
+    public AdminNotification.NotificationType getType() {
         return type;
     }
 
-    public void setType(Notification.NotificationType type) {
+    public void setType(AdminNotification.NotificationType type) {
         this.type = type;
     }
 
