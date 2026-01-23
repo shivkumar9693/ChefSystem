@@ -88,10 +88,13 @@
 
             <div class="sidebar-scroll-area">
                 <a href="/chef/dashboard" class="nav-link active">📊 Dashboard</a>
+                <a href="/chef/dashboard#bookings-card" class="nav-link">📖 Bookings</a>
                 <a href="/chef/profile" class="nav-link">📝 My Profile</a>
-                <a href="#doc-verification" class="nav-link">📑 Verification</a>
-                <a href="#menu-management" class="nav-link">🍲 Menu Items</a>
-                <a href="#payouts" class="nav-link">💳 Payouts</a>
+                <a href="/chef/availability" class="nav-link">📅 Availability</a>
+                <a href="/chef/dashboard#doc-verification" class="nav-link">📑 Verification</a>
+                <a href="/chef/dashboard#menu-management" class="nav-link">🍲 Menu Items</a>
+                <a href="/chef/payouts" class="nav-link">💳 Payouts</a>
+                <a href="/chef/reviews" class="nav-link">⭐ Reviews</a>
             </div>
 
             <div class="logout-container">
@@ -177,22 +180,32 @@
             <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem;">
 
                 <!-- Upcoming Bookings (2.1) -->
-                <div class="glass-card" style="padding: 1.5rem;">
+                <div class="glass-card" style="padding: 1.5rem; position: relative;" id="bookings-card">
                     <div
                         style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                         <h3>📅 Upcoming Bookings</h3>
                         <span class="text-muted" th:text="${upcomingBookings.size() + ' Active'}">0 Active</span>
                     </div>
 
-                    <div style="overflow-x: auto;">
+                    <!-- Scroll Buttons -->
+                    <button class="scroll-btn left" onclick="scrollTable(-1)"
+                        style="position: absolute; left: 10px; top: 60%; z-index: 10; background: white; border: 1px solid #ddd; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); color: #666;">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="scroll-btn right" onclick="scrollTable(1)"
+                        style="position: absolute; right: 10px; top: 60%; z-index: 10; background: white; border: 1px solid #ddd; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); color: #666;">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+
+                    <div id="booking-table-container" style="overflow-x: auto; scroll-behavior: smooth;">
                         <table style="width: 100%; border-collapse: collapse;">
                             <thead>
                                 <tr style="text-align: left; border-bottom: 1px solid #eee;">
-                                    <th style="padding: 0.8rem;">Date/Time</th>
-                                    <th style="padding: 0.8rem;">Customer</th>
-                                    <th style="padding: 0.8rem;">Cuisine</th>
-                                    <th style="padding: 0.8rem;">Status</th>
-                                    <th style="padding: 0.8rem;">Action</th>
+                                    <th style="padding: 0.8rem; white-space: nowrap;">Date/Time</th>
+                                    <th style="padding: 0.8rem; white-space: nowrap;">Customer</th>
+                                    <th style="padding: 0.8rem; white-space: nowrap;">Cuisine</th>
+                                    <th style="padding: 0.8rem; white-space: nowrap;">Status</th>
+                                    <th style="padding: 0.8rem; white-space: nowrap;">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -234,6 +247,11 @@
                                             <input type="hidden" name="status" value="COMPLETED">
                                             <button type="submit" class="btn-action btn-complete">Complete</button>
                                         </form>
+
+                                        <a th:href="@{/chef/booking/{id}(id=${booking.id})}"
+                                            style="margin-left: 5px; color: #666; text-decoration: none; border: 1px solid #ccc; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.8rem;">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
                                     </td>
                                 </tr>
                             </tbody>
@@ -266,6 +284,14 @@
                         </div>
                     </div>
                 </div>
+
+                <script>
+                    function scrollTable(direction) {
+                        const container = document.getElementById('booking-table-container');
+                        const scrollAmount = 250;
+                        container.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+                    }
+                </script>
 
             </div>
 

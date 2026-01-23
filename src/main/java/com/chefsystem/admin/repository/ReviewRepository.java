@@ -22,4 +22,7 @@ public interface ReviewRepository extends JpaRepository<Review, Long>, JpaSpecif
 
     @Query("SELECT AVG(r.rating) FROM Review r WHERE r.chefAccount.email = :email AND r.hidden = false")
     Double calculateAverageRatingForAccount(@Param("email") String email);
+
+    @Query("SELECT r.rating, COUNT(r) FROM Review r WHERE r.chefAccount.email = :email AND r.hidden = false GROUP BY r.rating")
+    List<Object[]> countRatingsByStars(@Param("email") String email);
 }

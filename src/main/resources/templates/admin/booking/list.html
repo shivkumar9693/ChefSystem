@@ -78,7 +78,12 @@
                                 th:text="${#temporals.format(booking.scheduledDate, 'HH:mm')}">Time</small>
                         </td>
                         <td th:text="${booking.customer.fullName}">Customer</td>
-                        <td th:text="${booking.chef.user.fullName}">Chef</td>
+                        <td>
+                            <span th:if="${booking.chef != null}" th:text="${booking.chef.user.fullName}">Chef</span>
+                            <span th:if="${booking.chef == null and booking.chefAccount != null}"
+                                th:text="${booking.chefAccount.fullName}">Chef</span>
+                            <span th:if="${booking.chef == null and booking.chefAccount == null}">Unknown</span>
+                        </td>
                         <td th:text="${booking.amount}">$150</td>
                         <td>
                             <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(booking.status)}"

@@ -34,6 +34,20 @@ public class Booking extends BaseEntity {
     @Column(precision = 10, scale = 2)
     private BigDecimal adminCommission;
 
+    @Column(name = "duration_hours")
+    private Integer durationHours = 2; // Default 2 hours if not specified
+
+    @Column(columnDefinition = "TEXT")
+    private String specialInstructions;
+
+    private String address;
+    private String city;
+    private Double latitude;
+    private Double longitude;
+
+    private LocalDateTime serviceStartTime;
+    private LocalDateTime serviceEndTime;
+
     public enum BookingStatus {
         PENDING, ACCEPTED, CONFIRMED, IN_PROGRESS, COMPLETED, CANCELLED, DISPUTED, REFUNDED
     }
@@ -101,5 +115,69 @@ public class Booking extends BaseEntity {
 
     public void setAdminCommission(BigDecimal adminCommission) {
         this.adminCommission = adminCommission;
+    }
+
+    public Integer getDurationHours() {
+        return durationHours;
+    }
+
+    public void setDurationHours(Integer durationHours) {
+        this.durationHours = durationHours;
+    }
+
+    public String getSpecialInstructions() {
+        return specialInstructions;
+    }
+
+    public void setSpecialInstructions(String specialInstructions) {
+        this.specialInstructions = specialInstructions;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
+    }
+
+    public LocalDateTime getServiceStartTime() {
+        return serviceStartTime;
+    }
+
+    public void setServiceStartTime(LocalDateTime serviceStartTime) {
+        this.serviceStartTime = serviceStartTime;
+    }
+
+    public LocalDateTime getServiceEndTime() {
+        return serviceEndTime;
+    }
+
+    public void setServiceEndTime(LocalDateTime serviceEndTime) {
+        this.serviceEndTime = serviceEndTime;
     }
 }

@@ -50,13 +50,14 @@ public class SecurityConfig {
   @org.springframework.core.annotation.Order(1)
   public SecurityFilterChain chefFilterChain(HttpSecurity http) throws Exception {
     http
-        .securityMatcher("/chef/**")
+        .securityMatcher("/chef/**", "/api/chef/**")
         .csrf(Customizer.withDefaults())
         .userDetailsService(chefUserDetailsService)
         .authorizeHttpRequests(auth -> auth
             .requestMatchers("/chef/register", "/chef/register/**", "/chef/verify-otp", "/chef/login", "/chef/css/**",
                 "/chef/js/**", "/css/**", "/favicon.ico")
             .permitAll()
+            .requestMatchers("/api/chef/**").hasRole("CHEF")
             .anyRequest().hasRole("CHEF"))
         .addFilterAfter(maintenanceFilter, UsernamePasswordAuthenticationFilter.class)
         .formLogin(fl -> fl

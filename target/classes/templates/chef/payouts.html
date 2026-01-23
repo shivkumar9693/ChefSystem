@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Earnings & Payouts - ChefSystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-top: 0.5rem;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .withdraw-btn {
+            background: #16a34a;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .withdraw-btn:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            font-weight: 600;
+            color: #6b7280;
+            cursor: pointer;
+            margin-bottom: -2px;
+        }
+
+        .tab-btn.active {
+            border-bottom-color: #ea580c;
+            color: #ea580c;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Table */
+        .transaction-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .transaction-table th,
+        .transaction-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .transaction-table th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-CREDIT {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .badge-DEBIT {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        .status-COMPLETED {
+            color: #16a34a;
+        }
+
+        .status-PENDING {
+            color: #d97706;
+        }
+
+        .status-FAILED {
+            color: #ef4444;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+
+    <script>
+        function openTab(name) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(name).classList.add('active');
+            event.currentTarget.classList.add('active');
+
+            // Update URL hash
+            window.location.hash = name;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const hash = window.location.hash.replace('#', '');
+            if (hash && document.getElementById(hash)) {
+                // Simulate click on the tab button
+                const btn = document.querySelector(`.tab-btn[onclick="openTab('${hash}')"]`);
+                if (btn) btn.click();
+            }
+        });
+    </script>
+</head>
+
+<body style="background: #fdf2f8;">
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);">
+            <h2 class="brand-logo">👨‍🍳 ChefPortal</h2>
+            <div class="sidebar-scroll-area">
+                <a th:href="@{/chef/dashboard}" class="nav-link">📊 Dashboard</a>
+                <a th:href="@{/chef/dashboard#bookings-card}" class="nav-link">📖 Bookings</a>
+                <a th:href="@{/chef/profile}" class="nav-link">📝 My Profile</a>
+                <a th:href="@{/chef/availability}" class="nav-link">📅 Availability</a>
+                <a th:href="@{/chef/dashboard#doc-verification}" class="nav-link">📑 Verification</a>
+                <a th:href="@{/chef/dashboard#menu-management}" class="nav-link">🍲 Menu Items</a>
+                <a th:href="@{/chef/payouts}" class="nav-link active">💳 Payouts</a>
+                <a th:href="@{/chef/reviews}" class="nav-link">⭐ Reviews</a>
+            </div>
+
+            <div class="logout-container">
+                <form th:action="@{/chef/logout}" method="post">
+                    <button type="submit" class="logout-btn"
+                        style="background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);">
+                        <span>🚪</span> Logout
+                    </button>
+                </form>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <h1>Earnings & Payouts</h1>
+                <div class="user-profile">
+                    <img th:src="${chef.profilePhotoUrl != null ? chef.profilePhotoUrl : 'https://ui-avatars.com/api/?name=' + chef.fullName + '&background=f97316&color=fff'}"
+                        alt="Profile" class="avatar">
+                </div>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"
+                style="background:#dcfce7;color:#16a34a;padding:1rem;margin-bottom:1rem;border-radius:0.5rem;"></div>
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"
+                style="background:#fee2e2;color:#ef4444;padding:1rem;margin-bottom:1rem;border-radius:0.5rem;"></div>
+
+            <!-- Earnings Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Earnings</div>
+                    <div class="stat-value" th:text="${'₹' + #numbers.formatDecimal(earnings.totalRevenue, 1, 2)}">₹0.00
+                    </div>
+                    <small class="text-muted">Lifetime Net Income</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Pending Clearance</div>
+                    <div class="stat-value" style="color: #d97706;"
+                        th:text="${'₹' + #numbers.formatDecimal(earnings.pending, 1, 2)}">₹0.00</div>
+                    <small class="text-muted">From active bookings</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Withdrawable Balance</div>
+                    <div class="stat-value" style="color: #16a34a;"
+                        th:text="${'₹' + #numbers.formatDecimal(earnings.withdrawable, 1, 2)}">₹0.00</div>
+
+                    <button type="button" class="withdraw-btn" th:disabled="${earnings.withdrawable <= 0}"
+                        onclick="document.getElementById('withdraw-modal').style.display='flex'">
+                        Request Payout
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="openTab('history')">Transaction History</button>
+                <button class="tab-btn" onclick="openTab('settings')">Payout Settings</button>
+            </div>
+
+            <!-- Tab Content: History -->
+            <div id="history" class="tab-content active">
+                <div th:if="${transactions.empty}" style="text-align:center; padding: 2rem; color: #9ca3af;">
+                    No transactions found.
+                </div>
+
+                <table class="transaction-table" th:unless="${transactions.empty}">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="txn : ${transactions}">
+                            <td th:text="${#temporals.format(txn.createdAt, 'dd MMM yyyy, HH:mm')}"></td>
+                            <td th:text="${txn.description}">Booking Earnings</td>
+                            <td>
+                                <span th:class="'badge badge-' + ${txn.type}" th:text="${txn.type}">CREDIT</span>
+                            </td>
+                            <td th:text="${'₹' + #numbers.formatDecimal(txn.amount, 1, 2)}" style="font-weight: 600;">
+                                ₹500.00</td>
+                            <td>
+                                <span th:class="'status-' + ${txn.status}">
+                                    <i
+                                        th:class="${txn.status.name() == 'COMPLETED' ? 'fas fa-check-circle' : (txn.status.name() == 'PENDING' ? 'fas fa-clock' : 'fas fa-times-circle')}"></i>
+                                    <span th:text="${txn.status}">COMPLETED</span>
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tab Content: Settings -->
+            <div id="settings" class="tab-content">
+                <div class="glass-card" style="padding: 2rem; max-width: 800px;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h3>Bank Account Details</h3>
+                        <span th:if="${payoutSettings.verified}"
+                            style="color: #16a34a; background: #dcfce7; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">
+                            <i class="fas fa-check-circle"></i> Verified
+                        </span>
+                        <span th:unless="${payoutSettings.verified}"
+                            style="color: #d97706; background: #fef3c7; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">
+                            <i class="fas fa-exclamation-circle"></i> Verification Pending
+                        </span>
+                    </div>
+
+                    <form th:action="@{/chef/payouts/settings}" method="post" th:object="${payoutSettings}">
+                        <div class="form-grid"
+                            style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                            <div class="form-group">
+                                <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Account Holder
+                                    Name</label>
+                                <input type="text" name="accountHolderName" class="form-control"
+                                    th:value="${payoutSettings.accountHolderName}" required />
+                            </div>
+                            <div class="form-group">
+                                <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Bank Name</label>
+                                <input type="text" name="bankName" class="form-control"
+                                    th:value="${payoutSettings.bankName}" required />
+                            </div>
+                        </div>
+
+                        <div class="form-grid"
+                            style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                            <div class="form-group">
+                                <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Account
+                                    Number</label>
+                                <input type="password" name="bankAccountNumber" class="form-control"
+                                    th:value="${payoutSettings.bankAccountNumber}" required />
+                            </div>
+                            <div class="form-group">
+                                <label style="display:block; margin-bottom:0.5rem; font-weight:600;">IFSC Code</label>
+                                <input type="text" name="ifscCode" class="form-control"
+                                    th:value="${payoutSettings.ifscCode}" required style="text-transform: uppercase;" />
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Preferred
+                                Method</label>
+                            <select name="preferredMethod" class="form-control">
+                                <option th:each="method : ${payoutMethods}" th:value="${method}" th:text="${method}"
+                                    th:selected="${method == payoutSettings.preferredMethod}"></option>
+                            </select>
+                        </div>
+
+                        <div style="text-align: right;">
+                            <button type="submit" class="btn-save"
+                                style="background: #0f172a; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 0.5rem; cursor: pointer;">
+                                Save Details
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div id="withdraw-modal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div
+            style="background: white; padding: 2rem; border-radius: 1rem; width: 100%; max-width: 400px; position: relative;">
+            <button onclick="document.getElementById('withdraw-modal').style.display='none'"
+                style="position: absolute; top: 1rem; right: 1rem; border: none; background: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            <h3 style="margin-bottom: 1rem;">Request Withdrawal</h3>
+
+            <form th:action="@{/chef/payouts/withdraw}" method="post">
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label style="display:block; margin-bottom:0.5rem;">Amount (Max: <span
+                            th:text="${'₹' + earnings.withdrawable}">₹0.00</span>)</label>
+                    <input type="number" name="amount" class="form-control" step="0.01" min="1"
+                        th:max="${earnings.withdrawable}" required />
+                </div>
+
+                <button type="submit" class="btn-save"
+                    style="width: 100%; background: #16a34a; color: white; border: none; padding: 0.75rem; border-radius: 0.5rem; cursor: pointer;">
+                    Confirm Withdraw
+                </button>
+            </form>
+        </div>
+    </div>
+
+</body>
+
+</html>

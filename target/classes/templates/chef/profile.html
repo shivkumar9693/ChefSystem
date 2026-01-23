@@ -235,10 +235,13 @@
             <h2 class="brand-logo">👨‍🍳 ChefPortal</h2>
             <div class="sidebar-scroll-area">
                 <a th:href="@{/chef/dashboard}" class="nav-link">📊 Dashboard</a>
+                <a th:href="@{/chef/dashboard#bookings-card}" class="nav-link">📖 Bookings</a>
                 <a th:href="@{/chef/profile}" class="nav-link active">📝 My Profile</a>
+                <a th:href="@{/chef/availability}" class="nav-link">📅 Availability</a>
                 <a th:href="@{/chef/dashboard#doc-verification}" class="nav-link">📑 Verification</a>
                 <a th:href="@{/chef/dashboard#menu-management}" class="nav-link">🍲 Menu Items</a>
-                <a th:href="@{/chef/dashboard#payouts}" class="nav-link">💳 Payouts</a>
+                <a th:href="@{/chef/payouts}" class="nav-link">💳 Payouts</a>
+                <a th:href="@{/chef/reviews}" class="nav-link">⭐ Reviews</a>
             </div>
 
             <div class="logout-container">
@@ -431,8 +434,8 @@
     <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 
     <script th:inline="javascript">
-        var chefLat = [[${ chef.latitude }]];
-        var chefLng = [[${ chef.longitude }]];
+        var chefLat = /*[[${chef.latitude}]]*/ 0;
+        var chefLng = /*[[${chef.longitude}]]*/ 0;
     </script>
 
     <script>

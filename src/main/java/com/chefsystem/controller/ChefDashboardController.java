@@ -17,6 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ChefDashboardController {
 
     private final ChefDashboardService dashboardService;
+    private final com.chefsystem.service.ChefPayoutService payoutService;
 
     @GetMapping("/dashboard")
     public String dashboard(Model model, @AuthenticationPrincipal UserDetails userDetails) {
@@ -25,7 +26,7 @@ public class ChefDashboardController {
         model.addAttribute("chef", dashboardService.getChefProfile(email));
         model.addAttribute("upcomingBookings", dashboardService.getUpcomingBookings(email));
         model.addAttribute("pastBookings", dashboardService.getPastBookings(email));
-        model.addAttribute("earnings", dashboardService.getEarningsSummary(email));
+        model.addAttribute("earnings", payoutService.getEarningsSummary(email));
         model.addAttribute("pageTitle", "Chef Dashboard");
 
         // Pass enums for views
@@ -35,18 +36,9 @@ public class ChefDashboardController {
         return "chef/dashboard";
     }
 
-    @PostMapping("/availability")
-    public String updateAvailability(@RequestParam AvailabilityStatus status,
-            @AuthenticationPrincipal UserDetails userDetails,
-            RedirectAttributes redirectAttributes) {
-        try {
-            dashboardService.toggleAvailability(userDetails.getUsername(), status);
-            redirectAttributes.addFlashAttribute("success", "Availability updated to " + status);
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Failed to update availability");
-        }
-        return "redirect:/chef/dashboard";
-    }
+    // Moved to ChefAvailabilityController to avoid ambiguous mapping
+    // @PostMapping("/availability")
+    // public String updateAvailability(...)
 
     @PostMapping("/booking/{id}/status")
     public String updateBookingStatus(@PathVariable Long id,

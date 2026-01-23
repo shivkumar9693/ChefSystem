@@ -37,8 +37,12 @@
                 <div class="detail-row"><span class="label">Customer:</span> <a
                         th:href="@{'/admin/users/' + ${booking.customer.id}}"
                         th:text="${booking.customer.fullName}"></a></div>
-                <div class="detail-row"><span class="label">Chef:</span> <a
-                        th:href="@{'/admin/chefs/' + ${booking.chef.id}}" th:text="${booking.chef.user.fullName}"></a>
+                <div class="detail-row"><span class="label">Chef:</span>
+                    <a th:if="${booking.chef != null}" th:href="@{'/admin/chefs/' + ${booking.chef.id}}"
+                        th:text="${booking.chef.user.fullName}"></a>
+                    <span th:if="${booking.chef == null and booking.chefAccount != null}"
+                        th:text="${booking.chefAccount.fullName} + ' (New Account)'"></span>
+                    <span th:if="${booking.chef == null and booking.chefAccount == null}">Unknown</span>
                 </div>
             </div>
 
@@ -56,10 +60,11 @@
                             th:selected="${s == booking.status}"></option>
                     </select>
 
-                    <label>Reassign Chef</label>
+                    <label>Reassign Chef (Legacy Chefs Only)</label>
                     <select name="chefId" class="form-input mb-1">
+                        <option value="">Select Chef...</option>
                         <option th:each="c : ${allChefs}" th:value="${c.id}" th:text="${c.user.fullName}"
-                            th:selected="${c.id == booking.chef.id}"></option>
+                            th:selected="${booking.chef != null and c.id == booking.chef.id}"></option>
                     </select>
 
                     <label>Reschedule Date</label>

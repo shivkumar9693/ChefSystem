@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Booking Details - ChefSystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .details-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .map-container {
+            height: 300px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .timeline {
+            border-left: 2px solid #e1e4e8;
+            padding-left: 1.5rem;
+            margin-left: 0.5rem;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -23px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border: 2px solid #3b82f6;
+            border-radius: 50%;
+        }
+
+        .invoice-box {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            padding: 1.5rem;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body style="background: #f1f5f9;">
+
+    <div class="app-container">
+        <nav class="sidebar" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);">
+            <h2 class="brand-logo">👨‍🍳 ChefPortal</h2>
+            <div class="sidebar-scroll-area">
+                <a th:href="@{/chef/dashboard}" class="nav-link">📊 Dashboard</a>
+                <a th:href="@{/chef/dashboard#bookings-card}" class="nav-link active">📖 Bookings</a>
+                <a th:href="@{/chef/profile}" class="nav-link">📝 My Profile</a>
+                <a th:href="@{/chef/availability}" class="nav-link">📅 Availability</a>
+                <a th:href="@{/chef/dashboard#doc-verification}" class="nav-link">📑 Verification</a>
+                <a th:href="@{/chef/dashboard#menu-management}" class="nav-link">🍲 Menu Items</a>
+                <a th:href="@{/chef/payouts}" class="nav-link">💳 Payouts</a>
+                <a th:href="@{/chef/reviews}" class="nav-link">⭐ Reviews</a>
+            </div>
+
+            <div class="logout-container">
+                <form th:action="@{/chef/logout}" method="post">
+                    <button type="submit" class="logout-btn"
+                        style="background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);">
+                        <span>🚪</span> Logout
+                    </button>
+                </form>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <a href="/chef/dashboard" style="text-decoration: none; color: #64748b;">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+                <h1>Booking #<span th:text="${booking.id}"></span></h1>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"
+                style="background:#dcfce7;color:#16a34a;padding:1rem;margin-bottom:1rem;border-radius:8px;"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"
+                style="background:#fee2e2;color:#ef4444;padding:1rem;margin-bottom:1rem;border-radius:8px;"></div>
+
+            <div class="details-container">
+                <!-- Left Column: Details -->
+                <div>
+                    <!-- Status & Actions -->
+                    <div class="info-card" style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <span class="text-muted">Current Status</span>
+                            <h2 th:text="${booking.status}" style="color: #f97316;">PENDING</h2>
+                        </div>
+
+                        <div class="actions">
+                            <!-- PENDING Actions -->
+                            <div th:if="${booking.status.name() == 'PENDING'}" style="display: flex; gap: 1rem;">
+                                <form th:action="@{/chef/booking/{id}/accept(id=${booking.id})}" method="post">
+                                    <button class="btn btn-primary"
+                                        style="background: #16a34a; padding: 0.8rem 1.5rem; border: none; border-radius: 8px; color: white; cursor: pointer;">Accept
+                                        Booking</button>
+                                </form>
+                                <form th:action="@{/chef/booking/{id}/reject(id=${booking.id})}" method="post">
+                                    <button class="btn"
+                                        style="background: #ef4444; padding: 0.8rem 1.5rem; border: none; border-radius: 8px; color: white; cursor: pointer;">Reject</button>
+                                </form>
+                            </div>
+
+                            <!-- ACCEPTED -> IN_PROGRESS -->
+                            <div th:if="${booking.status.name() == 'ACCEPTED' or booking.status.name() == 'CONFIRMED'}">
+                                <form th:action="@{/chef/booking/{id}/start(id=${booking.id})}" method="post">
+                                    <button class="btn"
+                                        style="background: #d97706; padding: 0.8rem 1.5rem; border: none; border-radius: 8px; color: white; cursor: pointer;">
+                                        <i class="fas fa-play"></i> Start Service
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- IN_PROGRESS -> COMPLETED -->
+                            <div th:if="${booking.status.name() == 'IN_PROGRESS'}">
+                                <form th:action="@{/chef/booking/{id}/complete(id=${booking.id})}" method="post">
+                                    <button class="btn"
+                                        style="background: #2563eb; padding: 0.8rem 1.5rem; border: none; border-radius: 8px; color: white; cursor: pointer;">
+                                        <i class="fas fa-check-circle"></i> Complete Service
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customer & Location (5.2.2, 5.2.3) -->
+                    <div class="info-card">
+                        <h3>📍 Service Location</h3>
+                        <p><strong>Customer:</strong> <span th:text="${booking.customer.fullName}">John Doe</span></p>
+                        <p><strong>Address:</strong> <span th:text="${booking.address}">123 Main St</span>, <span
+                                th:text="${booking.city}">New York</span></p>
+                        <p class="text-muted"><small>Coordinates: <span th:text="${booking.latitude}"></span>, <span
+                                    th:text="${booking.longitude}"></span></small></p>
+
+                        <div id="map" class="map-container"></div>
+                    </div>
+
+                    <!-- Special Instructions (5.2.5) -->
+                    <div class="info-card">
+                        <h3>📝 Special Instructions</h3>
+                        <p th:text="${booking.specialInstructions ?: 'No special instructions provided.'}">None</p>
+                    </div>
+                </div>
+
+                <!-- Right Column: Summary & Invoice -->
+                <div>
+                    <!-- Timing (5.2.4) -->
+                    <div class="info-card">
+                        <h3>⏰ Schedule</h3>
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <h4>Scheduled</h4>
+                                <p th:text="${#temporals.format(booking.scheduledDate, 'dd MMM yyyy, HH:mm')}"></p>
+                            </div>
+                            <div class="timeline-item" th:if="${booking.serviceStartTime}">
+                                <h4>Started</h4>
+                                <p th:text="${#temporals.format(booking.serviceStartTime, 'HH:mm')}"></p>
+                            </div>
+                            <div class="timeline-item" th:if="${booking.serviceEndTime}">
+                                <h4>Completed</h4>
+                                <p th:text="${#temporals.format(booking.serviceEndTime, 'HH:mm')}"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Price (5.2.6) & Invoice (5.4.2) -->
+                    <div class="info-card">
+                        <h3>💰 Payment</h3>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Estimated Price</span>
+                            <strong th:text="${'₹' + booking.amount}">₹500</strong>
+                        </div>
+
+                        <div th:if="${invoice}" class="invoice-box" style="margin-top: 1rem;">
+                            <h4 style="color: #16a34a; margin-top: 0;"><i class="fas fa-file-invoice"></i> Invoice
+                                Generated</h4>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                                <span>Base:</span> <span th:text="${'₹' + invoice.baseAmount}"></span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                                <span>Tax (18%):</span> <span th:text="${'₹' + invoice.taxAmount}"></span>
+                            </div>
+                            <div
+                                style="border-top: 1px solid #ddd; margin-top: 0.5rem; padding-top: 0.5rem; display: flex; justify-content: space-between; font-weight: bold;">
+                                <span>Total:</span> <span th:text="${'₹' + invoice.totalAmount}"></span>
+                            </div>
+                            <button
+                                style="width: 100%; margin-top: 1rem; padding: 0.5rem; background: #fff; border: 1px solid #ccc; border-radius: 4px; cursor: pointer;">
+                                Download PDF (Simulated)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Google Maps Script -->
+    <script th:inline="javascript">
+        function initMap() {
+            const lat = /*[[${booking.latitude ?: 28.6139}]]*/ 28.6139;
+            const lng = /*[[${booking.longitude ?: 77.2090}]]*/ 77.2090;
+
+            const map = new google.maps.Map(document.getElementById("map"), {
+                zoom: 15,
+                center: { lat: lat, lng: lng },
+                disableDefaultUI: true
+            });
+
+            new google.maps.Marker({
+                position: { lat: lat, lng: lng },
+                map: map,
+                title: "Service Location"
+            });
+        }
+    </script>
+    <!-- Load Google Maps API (Async) -->
+    <script th:src="'https://maps.googleapis.com/maps/api/js?key=' + ${apiKey} + '&callback=initMap'" async
+        defer></script>
+
+</body>
+
+</html>
