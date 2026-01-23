@@ -56,9 +56,11 @@ public class AdminNotificationController {
                 Map<String, Object> map = new HashMap<>();
                 map.put("id", c.getId());
                 if (c.getUser() != null) {
-                    map.put("user", Map.of("fullName", c.getUser().getFullName()));
+                    map.put("user", Map.of(
+                            "fullName", c.getUser().getFullName() != null ? c.getUser().getFullName() : "",
+                            "email", c.getUser().getEmail() != null ? c.getUser().getEmail() : ""));
                 }
-                map.put("specialty", c.getSpecialty());
+                map.put("specialty", c.getSpecialty() != null ? c.getSpecialty() : "");
                 return map;
             }).collect(Collectors.toList());
 

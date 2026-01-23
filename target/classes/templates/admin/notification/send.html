@@ -17,12 +17,12 @@
 
                 <div class="input-group">
                     <label>Title</label>
-                    <input type="text" th:field="*{title}" class="form-input" required>
+                    <input type="text" th:field="*{title}" id="titleInput" class="form-input" required>
                 </div>
 
                 <div class="input-group">
                     <label>Message</label>
-                    <textarea th:field="*{message}" class="form-input" rows="5" required></textarea>
+                    <textarea th:field="*{message}" id="messageInput" class="form-input" rows="5" required></textarea>
                 </div>
 
                 <!-- Data Store for JS -->
@@ -78,101 +78,113 @@
                 <p id="previewMessage">Message will appear here</p>
             </div>
         </div>
-    </div>
+        <script th:inline="javascript">
+            // Use Thymeleaf inlining directly for safer data passing
+            /*<![CDATA[*/
+            const initialUsers = /*[[${usersJson}]]*/ '[]';
+            const initialChefs = /*[[${chefsJson}]]*/ '[]';
+            /*]]>*/
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            // Read data from DOM attributes (safe from script syntax errors)
-            const dataStore = document.getElementById('notificationData');
-            let users = [], chefs = [];
+            document.addEventListener('DOMContentLoaded', function () {
+                console.log("Notification JS Loaded");
 
-            if (dataStore) {
+                let users = [];
+                let chefs = [];
+
                 try {
-                    users = JSON.parse(dataStore.getAttribute('data-users') || '[]');
-                    chefs = JSON.parse(dataStore.getAttribute('data-chefs') || '[]');
+                    users = JSON.parse(initialUsers || '[]');
+                    chefs = JSON.parse(initialChefs || '[]');
+                    console.log("Data parsed successfully", { userCount: users.length, chefCount: chefs.length });
                 } catch (e) {
-                    console.error("JSON Parse Error", e);
-                }
-            }
-
-            // More robust selection strategy
-            const targetSelect = document.getElementById('targetSelect') || document.querySelector('select[name="target"]');
-            const recipientGroup = document.getElementById('recipientGroup');
-            const recipientSelect = document.getElementById('recipientSelect');
-
-            function updateVisibility() {
-                if (!targetSelect || !recipientGroup) return;
-
-                const val = targetSelect.value;
-                if (val === 'SPECIFIC_USERS' || val === 'SPECIFIC_CHEFS') {
-                    recipientGroup.style.display = 'block';
-                    populateList(val);
-                } else {
-                    recipientGroup.style.display = 'none';
-                }
-            }
-
-            function populateList(targetType) {
-                if (!recipientSelect) return;
-                recipientSelect.innerHTML = '';
-
-                const data = (targetType === 'SPECIFIC_USERS') ? users : chefs;
-
-                if (!data || data.length === 0) {
-                    const opt = document.createElement('option');
-                    opt.text = "No recipients available";
-                    opt.disabled = true;
-                    recipientSelect.appendChild(opt);
-                    return;
+                    console.error("Critical: JSON Parse Error", e);
                 }
 
-                data.forEach(item => {
-                    const opt = document.createElement('option');
-                    opt.value = item.id;
+                // Elements - Using multiple methods to ensure selection
+                const getEl = (id, name) => document.getElementById(id) || document.querySelector(`[name="${name}"]`);
 
-                    let label = item.email || 'Unknown';
-                    // Check logic for Chef vs User
-                    if (targetType === 'SPECIFIC_CHEFS') {
-                        if (item.user && item.user.fullName) {
-                            label = item.user.fullName + (item.specialty ? ` (${item.specialty})` : '');
-                        } else {
-                            label = `Chef #${item.id}`;
-                        }
-                    } else {
-                        label = item.fullName ? `${item.fullName} (${item.email})` : item.email;
+                const targetSelect = getEl('targetSelect', 'target');
+                const recipientGroup = document.getElementById('recipientGroup');
+                const recipientSelect = getEl('recipientSelect', 'recipientIds');
+
+                const titleInput = getEl('titleInput', 'title');
+                const messageInput = getEl('messageInput', 'message');
+
+                const previewTitle = document.getElementById('previewTitle');
+                const previewMessage = document.getElementById('previewMessage');
+
+                function populateList(targetType) {
+                    if (!recipientSelect) return;
+                    recipientSelect.innerHTML = '';
+
+                    const data = (targetType === 'SPECIFIC_USERS') ? users : chefs;
+
+                    if (!data || data.length === 0) {
+                        const opt = document.createElement('option');
+                        opt.text = "No recipients available";
+                        opt.disabled = true;
+                        recipientSelect.appendChild(opt);
+                        return;
                     }
 
-                    opt.text = label;
-                    recipientSelect.appendChild(opt);
-                });
-            }
+                    data.forEach(item => {
+                        const opt = document.createElement('option');
+                        opt.value = item.id;
 
-            if (targetSelect) {
-                targetSelect.addEventListener('change', updateVisibility);
-                // Run once
-                updateVisibility();
-            } else {
-                console.error("Target select not found for listener attachment");
-            }
+                        let label = '';
+                        if (targetType === 'SPECIFIC_CHEFS') {
+                            if (item.user) {
+                                label = (item.user.fullName || 'Unnamed Chef');
+                                if (item.user.email) label += ` (${item.user.email})`;
+                                if (item.specialty) label += ` [${item.specialty}]`;
+                            } else {
+                                label = `Chef #${item.id}`;
+                            }
+                        } else {
+                            label = item.fullName ? `${item.fullName} (${item.email})` : (item.email || 'User #' + item.id);
+                        }
 
-            // Live Preview
-            const titleInput = document.querySelector('input[name="title"]');
-            if (titleInput) {
-                titleInput.addEventListener('input', function () {
-                    const preview = document.getElementById('previewTitle');
-                    if (preview) preview.textContent = this.value || 'Title will appear here';
-                });
-            }
+                        opt.text = label;
+                        recipientSelect.appendChild(opt);
+                    });
+                }
 
-            const msgInput = document.querySelector('textarea[name="message"]');
-            if (msgInput) {
-                msgInput.addEventListener('input', function () {
-                    const preview = document.getElementById('previewMessage');
-                    if (preview) preview.textContent = this.value || 'Message will appear here';
-                });
-            }
-        });
-    </script>
+                function updateVisibility() {
+                    if (!targetSelect || !recipientGroup) {
+                        console.warn("Visibility components not ready");
+                        return;
+                    }
+
+                    const val = targetSelect.value;
+                    console.log("Current target value:", val);
+
+                    if (val === 'SPECIFIC_USERS' || val === 'SPECIFIC_CHEFS') {
+                        recipientGroup.style.display = 'block';
+                        populateList(val);
+                    } else {
+                        recipientGroup.style.display = 'none';
+                    }
+                }
+
+                // Attach Listeners
+                if (targetSelect) {
+                    targetSelect.addEventListener('change', updateVisibility);
+                    updateVisibility(); // Initial run
+                }
+
+                if (titleInput && previewTitle) {
+                    titleInput.addEventListener('input', () => {
+                        previewTitle.textContent = titleInput.value || 'Title will appear here';
+                    });
+                }
+
+                if (messageInput && previewMessage) {
+                    messageInput.addEventListener('input', () => {
+                        previewMessage.textContent = messageInput.value || 'Message will appear here';
+                    });
+                }
+            });
+        </script>
+    </div>
 </body>
 
 </html>
