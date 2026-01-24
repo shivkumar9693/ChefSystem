@@ -39,9 +39,12 @@ public class AdminDashboardController {
         return "redirect:/admin/dashboard";
     }
 
+    @Autowired
+    private com.chefsystem.repository.BookingRepository bookingsRepo;
+
     @GetMapping("/analytics")
     public String viewAnalytics(Model model) {
-        // Here we could load more detailed analysis if separate page needed
+        model.addAttribute("recentBookings", bookingsRepo.findAll());
         return "analytics";
     }
 

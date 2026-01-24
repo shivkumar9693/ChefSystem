@@ -24,14 +24,14 @@
                     <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(booking.status)}"
                         th:text="${booking.status}"></span>
                 </div>
-                <div class="detail-row"><span class="label">Date & Time:</span> <span
-                        th:text="${#temporals.format(booking.scheduledDate, 'EEEE, dd MMM yyyy HH:mm')}"></span></div>
-                <div class="detail-row"><span class="label">Cuisine:</span> <span
-                        th:text="${booking.cuisineType}"></span></div>
+                <div class="detail-row"><span class="label">Date:</span> <span
+                        th:text="${#temporals.format(booking.bookingDate, 'EEEE, dd MMM yyyy')}"></span></div>
+                <div class="detail-row"><span class="label">Time:</span> <span
+                        th:text="${booking.startTime} + ' - ' + ${booking.endTime}"></span></div>
                 <div class="detail-row"><span class="label">Total Amount:</span> <span
-                        th:text="${booking.amount}"></span></div>
-                <div class="detail-row"><span class="label">Admin Commission:</span> <span
-                        th:text="${booking.adminCommission}"></span></div>
+                        th:text="${booking.totalAmount}"></span></div>
+                <div class="detail-row"><span class="label">Service Fee:</span> <span
+                        th:text="${booking.serviceFee}"></span></div>
 
                 <h4 class="mt-4">Parties Involved</h4>
                 <div class="detail-row"><span class="label">Customer:</span> <a
@@ -39,10 +39,8 @@
                         th:text="${booking.customer.fullName}"></a></div>
                 <div class="detail-row"><span class="label">Chef:</span>
                     <a th:if="${booking.chef != null}" th:href="@{'/admin/chefs/' + ${booking.chef.id}}"
-                        th:text="${booking.chef.user.fullName}"></a>
-                    <span th:if="${booking.chef == null and booking.chefAccount != null}"
-                        th:text="${booking.chefAccount.fullName} + ' (New Account)'"></span>
-                    <span th:if="${booking.chef == null and booking.chefAccount == null}">Unknown</span>
+                        th:text="${booking.chef.fullName}"></a>
+                    <span th:if="${booking.chef == null}">Unknown</span>
                 </div>
             </div>
 
@@ -60,16 +58,15 @@
                             th:selected="${s == booking.status}"></option>
                     </select>
 
-                    <label>Reassign Chef (Legacy Chefs Only)</label>
+                    <label>Reassign Chef</label>
                     <select name="chefId" class="form-input mb-1">
                         <option value="">Select Chef...</option>
-                        <option th:each="c : ${allChefs}" th:value="${c.id}" th:text="${c.user.fullName}"
+                        <option th:each="c : ${allChefs}" th:value="${c.id}" th:text="${c.fullName}"
                             th:selected="${booking.chef != null and c.id == booking.chef.id}"></option>
                     </select>
 
-                    <label>Reschedule Date</label>
-                    <input type="datetime-local" name="scheduledDate" th:value="${booking.scheduledDate}"
-                        class="form-input mb-2">
+                    <label>Reschedule Date & Time</label>
+                    <input type="datetime-local" name="scheduledDate" class="form-input mb-2">
 
                     <button class="btn btn-primary w-100">Save Overrides</button>
                 </form>

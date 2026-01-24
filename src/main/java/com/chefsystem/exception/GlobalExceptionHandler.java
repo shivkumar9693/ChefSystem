@@ -47,7 +47,8 @@ public class GlobalExceptionHandler {
         "timestamp", Instant.now().toString(),
         "status", 500,
         "error", "Internal Server Error",
-        "message", "Unexpected error",
+        "message", ex.getMessage() != null ? ex.getMessage() : "Unexpected error",
+        "exception", ex.getClass().getName(),
         "path", req.getRequestURI()));
   }
 }

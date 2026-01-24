@@ -166,10 +166,10 @@
             <div th:each="review : ${reviewsData.reviews}" class="review-card">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
                     <div style="display: flex; gap: 1rem; align-items: center;">
-                        <img th:src="'https://ui-avatars.com/api/?name=' + ${review.user.fullName} + '&background=e5e7eb&color=374151'"
+                        <img th:src="'https://ui-avatars.com/api/?name=' + ${review.customer.fullName} + '&background=e5e7eb&color=374151'"
                             style="width: 48px; height: 48px; border-radius: 50%;" />
                         <div>
-                            <div style="font-weight: 700;" th:text="${review.user.fullName}">Customer Name</div>
+                            <div style="font-weight: 700;" th:text="${review.customer.fullName}">Customer Name</div>
                             <div class="text-muted" style="font-size: 0.85rem;"
                                 th:text="${#temporals.format(review.createdAt, 'dd MMM yyyy')}">2 days ago</div>
                         </div>
@@ -185,10 +185,7 @@
                     recommended.
                 </p>
 
-                <div th:if="${review.booking != null}"
-                    style="margin-top: 1rem; font-size: 0.85rem; color: #6b7280; background: #f9fafb; padding: 0.5rem; border-radius: 0.5rem; display: inline-block;">
-                    Confirmed Booking: <strong th:text="${review.booking.cuisineType}">Italian</strong>
-                </div>
+                <!-- Booking details removed from review as entity was simplified -->
             </div>
 
         </main>

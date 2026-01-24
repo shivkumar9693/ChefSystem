@@ -1,7 +1,7 @@
 package com.chefsystem.admin.service;
 
-import com.chefsystem.admin.entity.Booking;
-import com.chefsystem.admin.repository.BookingRepository;
+import com.chefsystem.entity.Booking;
+import com.chefsystem.repository.BookingRepository;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,9 +46,9 @@ public class ReportService {
                 row.createCell(0).setCellValue(booking.getId());
                 row.createCell(1).setCellValue(booking.getCreatedAt().toString());
                 row.createCell(2).setCellValue(booking.getCustomer().getFullName());
-                row.createCell(3).setCellValue(booking.getChef().getUser().getFullName());
-                row.createCell(4).setCellValue(booking.getCuisineType());
-                row.createCell(5).setCellValue(booking.getAmount().doubleValue());
+                row.createCell(3).setCellValue(booking.getChef().getFullName());
+                row.createCell(4).setCellValue("N/A"); // CuisineType removed from Booking
+                row.createCell(5).setCellValue(booking.getTotalAmount().doubleValue());
                 row.createCell(6).setCellValue(booking.getStatus().name());
             }
 

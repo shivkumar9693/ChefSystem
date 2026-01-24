@@ -1,0 +1,11 @@
+﻿Field	Type	Null	Key	Default	Extra
+id	bigint	NO	PRI	NULL	auto_increment
+amount	decimal(10,2)	YES		NULL	
+created_at	datetime(6)	YES		NULL	
+currency	varchar(255)	YES		NULL	
+razorpay_order_id	varchar(255)	YES		NULL	
+razorpay_payment_id	varchar(255)	YES		NULL	
+razorpay_signature	varchar(255)	YES		NULL	
+status	varchar(255)	YES		NULL	
+updated_at	datetime(6)	YES		NULL	
+booking_id	bigint	NO	UNI	NULL	

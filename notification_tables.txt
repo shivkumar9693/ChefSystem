@@ -1,0 +1,6 @@
+﻿Tables_in_chef_system_db (%notification%)
+admin_notifications
+admin_user_notifications
+notification_preferences
+notification_templates
+system_notifications

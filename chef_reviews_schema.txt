@@ -1,0 +1,9 @@
+﻿Field	Type	Null	Key	Default	Extra
+id	bigint	NO	PRI	NULL	auto_increment
+comment	text	YES		NULL	
+created_at	datetime(6)	YES		NULL	
+rating	int	YES		NULL	
+chef_id	bigint	NO	MUL	NULL	
+customer_id	bigint	NO	MUL	NULL	
+updated_at	datetime(6)	YES		NULL	
+booking_id	bigint	NO	UNI	NULL	

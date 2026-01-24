@@ -1,0 +1,170 @@
+openapi: 3.0.0
+info:
+  title: ChefSystem API Specification
+  description: API documentation for building the ChefSystem React Frontend.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Local Development Server
+
+paths:
+  # --- AUTHENTICATION ---
+  /auth/login:
+    post:
+      summary: Customer Login
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                username: {type: string}
+                password: {type: string}
+      responses:
+        200: {description: Success}
+
+  /chef/login:
+    post:
+      summary: Chef Login
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                email: {type: string}
+                password: {type: string}
+      responses:
+        200: {description: Success}
+
+  /auth/register:
+    post:
+      summary: Customer Registration
+      tags: [Auth]
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                fullName: {type: string}
+                email: {type: string}
+                password: {type: string}
+                city: {type: string}
+  
+  # --- CHEF FLOW ---
+  /chef/dashboard:
+    get:
+      summary: Get Chef Dashboard Stats
+      tags: [Chef]
+      responses:
+        200:
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChefDashboard' }
+
+  /chef/api/availability/slots:
+    get:
+      summary: Get Availability Slots
+      tags: [Chef]
+      parameters:
+        - name: date
+          in: query
+          schema: {type: string, format: date}
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/TimeSlot' }
+
+  /chef/booking/{id}/status:
+    post:
+      summary: Update Booking Status
+      tags: [Chef]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+        - name: status
+          in: query
+          schema: {type: string, enum: [ACCEPTED, REJECTED, IN_PROGRESS, COMPLETED]}
+  
+  # --- CUSTOMER FLOW ---
+  /customer/api/bookings/slots:
+    get:
+      summary: Get Available Slots for a Chef
+      tags: [Customer]
+      parameters:
+        - name: chefId
+          in: query
+          schema: {type: integer}
+        - name: date
+          in: query
+          schema: {type: string, format: date}
+  
+  /customer/book-chef/confirm:
+    post:
+      summary: Confirm Booking
+      tags: [Customer]
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                chefId: {type: integer}
+                date: {type: string, format: date}
+                startTime: {type: string}
+                hours: {type: integer}
+                specialRequests: {type: string}
+
+  # --- LOCATION & SEARCH ---
+  /api/location/nearby:
+    get:
+      summary: Find Chefs Nearby
+      tags: [Search]
+      parameters:
+        - name: lat
+          in: query
+          schema: {type: number}
+        - name: lng
+          in: query
+          schema: {type: number}
+        - name: radius
+          in: query
+          schema: {type: integer}
+
+components:
+  schemas:
+    ChefDashboard:
+      type: object
+      properties:
+        upcomingBookings: { type: array, items: { $ref: '#/components/schemas/Booking' } }
+        earnings: { type: object }
+        unreadCount: { type: integer }
+
+    Booking:
+      type: object
+      properties:
+        id: {type: integer}
+        status: {type: string}
+        bookingDate: {type: string, format: date}
+        startTime: {type: string}
+        totalAmount: {type: number}
+        customer: {type: object}
+        chef: {type: object}
+
+    TimeSlot:
+      type: object
+      properties:
+        startTime: {type: string}
+        endTime: {type: string}
+        available: {type: boolean}

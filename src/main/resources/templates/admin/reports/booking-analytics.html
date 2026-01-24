@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Booking Analytics</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Booking Analytics</h1>
+            <a th:href="@{/admin/reports}" class="btn btn-secondary">← Back to Reports</a>
+        </div>
+
+        <!-- Filters -->
+        <div class="glass-card mb-4">
+            <form th:action="@{/admin/reports/booking-analytics}" method="get" class="flex gap-2">
+                <div>
+                    <label class="text-xs text-muted">Start Date</label>
+                    <input type="date" name="startDate" th:value="${report.startDate}" class="form-input">
+                </div>
+                <div>
+                    <label class="text-xs text-muted">End Date</label>
+                    <input type="date" name="endDate" th:value="${report.endDate}" class="form-input">
+                </div>
+                <div>
+                    <label class="text-xs text-muted">Status</label>
+                    <select name="status" class="form-input">
+                        <option value="">All Statuses</option>
+                        <option th:each="s : ${T(com.chefsystem.admin.entity.Booking.BookingStatus).values()}"
+                            th:value="${s}" th:text="${s}" th:selected="${s == report.status}"></option>
+                    </select>
+                </div>
+                <div style="align-self: flex-end;">
+                    <button type="submit" class="btn btn-primary">Generate Report</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-3 mb-4">
+            <div class="glass-card">
+                <h4 class="text-muted text-sm">Total Bookings</h4>
+                <h2 th:text="${report.totalBookings}">0</h2>
+            </div>
+            <!-- Dynamic Status Distribution -->
+            <div class="glass-card" th:each="entry : ${report.statusDistribution}">
+                <h4 class="text-muted text-sm" th:text="${entry.key} + ' Count'">Status</h4>
+                <h2 th:text="${entry.value}">0</h2>
+            </div>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="glass-card mb-4">
+            <h3>Export Options</h3>
+            <div class="flex gap-2 mt-2">
+                <a th:href="@{/admin/reports/booking-analytics/export/csv(startDate=${report.startDate},endDate=${report.endDate},status=${report.status})}"
+                    class="btn btn-success">📄 Export CSV</a>
+                <a th:href="@{/admin/reports/booking-analytics/export/excel(startDate=${report.startDate},endDate=${report.endDate},status=${report.status})}"
+                    class="btn btn-primary">📊 Export Excel</a>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="glass-card">
+            <h3>Booking Log</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Booking ID</th>
+                        <th>Customer</th>
+                        <th>Chef</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="booking : ${report.bookings}">
+                        <td th:text="${#temporals.format(booking.createdAt, 'dd MMM yyyy')}">Date</td>
+                        <td><a th:href="@{'/admin/bookings/' + ${booking.id}}" th:text="'BK-' + ${booking.id}">BK-1</a>
+                        </td>
+                        <td th:text="${booking.customer != null ? booking.customer.fullName : 'Unknown'}">Customer</td>
+                        <td
+                            th:text="${booking.chef != null and booking.chef.user != null ? booking.chef.user.fullName : 'Unknown'}">
+                            Chef</td>
+                        <td th:text="'₹' + ${booking.amount}">₹0</td>
+                        <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(booking.status)}"
+                                th:text="${booking.status}">PENDING</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,6 +1,7 @@
 package com.chefsystem.admin.controller;
 
-import com.chefsystem.admin.entity.Booking;
+import com.chefsystem.entity.Booking;
+import com.chefsystem.entity.BookingStatus;
 import com.chefsystem.admin.service.AdvancedReportService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -102,7 +103,7 @@ public class AdminReportController {
     public String bookingAnalytics(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
-            @RequestParam(required = false) Booking.BookingStatus status,
+            @RequestParam(required = false) BookingStatus status,
             Model model) {
 
         if (startDate == null)
@@ -122,7 +123,7 @@ public class AdminReportController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
             @RequestParam(required = false) Long chefId,
-            @RequestParam(required = false) Booking.BookingStatus status,
+            @RequestParam(required = false) BookingStatus status,
             HttpServletResponse response) throws IOException {
 
         Map<String, Object> reportData = generateReportData(reportType, startDate, endDate, chefId, status);
@@ -136,7 +137,7 @@ public class AdminReportController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
             @RequestParam(required = false) Long chefId,
-            @RequestParam(required = false) Booking.BookingStatus status,
+            @RequestParam(required = false) BookingStatus status,
             HttpServletResponse response) throws IOException {
 
         Map<String, Object> reportData = generateReportData(reportType, startDate, endDate, chefId, status);
@@ -144,7 +145,7 @@ public class AdminReportController {
     }
 
     private Map<String, Object> generateReportData(String reportType, LocalDate startDate, LocalDate endDate,
-            Long chefId, Booking.BookingStatus status) {
+            Long chefId, BookingStatus status) {
         switch (reportType.toUpperCase()) {
             case "REVENUE":
                 return reportService.generateRevenueReport(startDate, endDate);

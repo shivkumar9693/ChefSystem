@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Register | ChefSystem</title>
+    <link rel="stylesheet" th:href="@{/css/customer-auth.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="background-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="auth-container">
+        <div class="auth-header">
+            <h2>Create Account</h2>
+            <p>Join ChefSystem today</p>
+        </div>
+
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <form th:action="@{/auth/register}" th:object="${customer}" method="post">
+            <div class="form-group">
+                <input type="text" class="form-control" id="fullName" th:field="*{fullName}" placeholder=" " required>
+                <label for="fullName" class="form-label">Full Name</label>
+            </div>
+
+            <div class="form-group">
+                <input type="email" class="form-control" id="email" th:field="*{email}" placeholder=" " required>
+                <label for="email" class="form-label">Email Address</label>
+            </div>
+
+            <div class="form-group">
+                <input type="tel" class="form-control" id="phone" th:field="*{phone}" placeholder=" " required>
+                <label for="phone" class="form-label">Phone Number</label>
+            </div>
+
+            <div class="form-group">
+                <input type="password" class="form-control" id="password" th:field="*{password}" placeholder=" "
+                    required>
+                <label for="password" class="form-label">Password</label>
+            </div>
+
+            <div class="form-group">
+                <input type="text" class="form-control" id="country" th:field="*{country}" placeholder=" " required>
+                <label for="country" class="form-label">Country</label>
+            </div>
+
+            <div class="form-group">
+                <input type="text" class="form-control" id="city" th:field="*{city}" placeholder=" " required>
+                <label for="city" class="form-label">City</label>
+            </div>
+
+            <div class="form-group">
+                <select class="form-control" id="preferredLanguage" th:field="*{preferredLanguage}"
+                    style="color: grey;">
+                    <option value="" disabled selected hidden>Preferred Language</option>
+                    <option value="English" style="color: black;">English</option>
+                    <option value="Spanish" style="color: black;">Spanish</option>
+                    <option value="French" style="color: black;">French</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-primary">Sign Up</button>
+        </form>
+
+        <div class="auth-links">
+            Already have an account? <a th:href="@{/auth/login}">Log In</a>
+        </div>
+    </div>
+</body>
+
+</html>

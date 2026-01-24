@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Data Access & Privacy | ChefSystem</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/customer-auth.css}">
+    <link rel="stylesheet" th:href="@{/css/customer-sidebar.css}">
+    <style>
+        .compliance-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 3rem;
+        }
+
+        .page-header {
+            margin-bottom: 3rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            opacity: 0.8;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section h2 {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section h2 i {
+            color: #6366f1;
+        }
+
+        .request-form {
+            margin-top: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .form-group select option {
+            background: #1e293b;
+            color: white;
+        }
+
+        .btn-primary {
+            padding: 12px 24px;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #5558e3;
+            transform: translateY(-2px);
+        }
+
+        .btn-export {
+            padding: 12px 24px;
+            background: #22c55e;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-export:hover {
+            background: #16a34a;
+            transform: translateY(-2px);
+        }
+
+        .requests-table {
+            width: 100%;
+            margin-top: 1.5rem;
+            border-collapse: collapse;
+        }
+
+        .requests-table th,
+        .requests-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .requests-table th {
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+        }
+
+        .status-in-progress {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        .status-completed {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+
+        .status-rejected {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .alert-success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+
+        .info-box {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            opacity: 0.6;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="app-container">
+        <div th:replace="~{customer/layout/sidebar :: sidebar('privacy')}"></div>
+
+        <main class="main-content" style="flex-grow:1;">
+            <div class="compliance-container">
+                <div class="page-header">
+                    <h1><i class="fa-solid fa-user-shield"></i> Data Access & Privacy</h1>
+                    <p>Manage your personal data and privacy rights under GDPR/CCPA</p>
+                </div>
+
+                <!-- Alerts -->
+                <div th:if="${success}" class="alert alert-success">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span th:text="${success}"></span>
+                </div>
+
+                <div th:if="${error}" class="alert alert-error">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span th:text="${error}"></span>
+                </div>
+
+                <!-- Export Data Section -->
+                <div class="section">
+                    <h2><i class="fa-solid fa-download"></i> Export Your Data</h2>
+                    <div class="info-box">
+                        <p>
+                            You have the right to receive a copy of all personal data we hold about you.
+                            This includes your profile information, bookings, payments, and reviews.
+                        </p>
+                    </div>
+                    <a th:href="@{/customer/compliance/data-export}" class="btn-export">
+                        <i class="fa-solid fa-file-export"></i> Download My Data (JSON)
+                    </a>
+                </div>
+
+                <!-- Submit Request Section -->
+                <div class="section">
+                    <h2><i class="fa-solid fa-file-circle-plus"></i> Submit Data Request</h2>
+                    <div class="info-box">
+                        <p>
+                            You can request access to your data, request modifications, or request deletion of your
+                            account.
+                            All requests will be processed within 30 days as required by law.
+                        </p>
+                    </div>
+
+                    <form th:action="@{/customer/compliance/data-access/request}" method="post"
+                        th:object="${requestDTO}" class="request-form">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                        <div class="form-group">
+                            <label>Request Type</label>
+                            <select th:field="*{requestType}" required>
+                                <option value="">Select request type...</option>
+                                <option value="ACCESS">Access - View all my data</option>
+                                <option value="MODIFICATION">Modification - Update my data</option>
+                                <option value="DELETION">Deletion - Delete my account</option>
+                                <option value="EXPORT">Export - Download my data</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Additional Details (Optional)</label>
+                            <textarea th:field="*{requestDetails}" rows="4"
+                                placeholder="Provide any additional information about your request..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-primary">
+                            <i class="fa-solid fa-paper-plane"></i> Submit Request
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Request History Section -->
+                <div class="section">
+                    <h2><i class="fa-solid fa-clock-rotate-left"></i> Request History</h2>
+
+                    <div th:if="${#lists.isEmpty(requests)}" class="empty-state">
+                        <i class="fa-solid fa-inbox"></i>
+                        <h3>No requests yet</h3>
+                        <p>You haven't submitted any data access requests</p>
+                    </div>
+
+                    <table th:if="${!#lists.isEmpty(requests)}" class="requests-table">
+                        <thead>
+                            <tr>
+                                <th>Request Type</th>
+                                <th>Status</th>
+                                <th>Requested Date</th>
+                                <th>Processed Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="request : ${requests}">
+                                <td th:text="${request.requestType}"></td>
+                                <td>
+                                    <span class="status-badge"
+                                        th:classappend="${'status-' + #strings.toLowerCase(request.status)}"
+                                        th:text="${request.status}"></span>
+                                </td>
+                                <td th:text="${#temporals.format(request.requestedAt, 'MMM dd, yyyy HH:mm')}"></td>
+                                <td>
+                                    <span th:if="${request.processedAt}"
+                                        th:text="${#temporals.format(request.processedAt, 'MMM dd, yyyy HH:mm')}"></span>
+                                    <span th:unless="${request.processedAt}">-</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

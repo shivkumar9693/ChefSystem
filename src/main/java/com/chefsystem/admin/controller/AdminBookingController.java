@@ -1,10 +1,12 @@
 package com.chefsystem.admin.controller;
 
-import com.chefsystem.admin.entity.Booking;
 import com.chefsystem.admin.entity.User;
 import com.chefsystem.admin.service.BookingService;
-import com.chefsystem.admin.service.ChefManagementService;
+
 import com.chefsystem.admin.service.UserManagementService;
+import com.chefsystem.entity.Booking;
+import com.chefsystem.entity.BookingStatus;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -25,14 +27,14 @@ public class AdminBookingController {
     private BookingService bookingService;
 
     @Autowired
-    private ChefManagementService chefService; // To list chefs for filter/override
+    private com.chefsystem.repository.ChefAccountRepository chefAccountRepository;
 
     @Autowired
     private UserManagementService userService; // To list users
 
     // FR-5.1.1 View All + Filtering (FR-5.1.3 - FR-5.1.6)
     @GetMapping
-    public String listBookings(@RequestParam(required = false) Booking.BookingStatus status,
+    public String listBookings(@RequestParam(required = false) BookingStatus status,
             @RequestParam(required = false) Long chefId,
             @RequestParam(required = false) Long userId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
@@ -43,11 +45,11 @@ public class AdminBookingController {
         model.addAttribute("bookings", bookingService.getAllBookings(status, chefId, userId, date));
 
         // Filter options
-        model.addAttribute("chefs", chefService.getAllChefs());
+        model.addAttribute("chefs", chefAccountRepository.findAll());
         // For users, maybe just search or top 50, avoiding load all if many users.
         // Simplified: list all.
         model.addAttribute("users", userService.getAllCustomers());
-        model.addAttribute("statuses", Booking.BookingStatus.values());
+        model.addAttribute("statuses", BookingStatus.values());
 
         // Preserve selection
         model.addAttribute("selectedStatus", status);
@@ -64,15 +66,15 @@ public class AdminBookingController {
         Booking booking = bookingService.getBookingById(id);
         model.addAttribute("booking", booking);
         model.addAttribute("auditLogs", bookingService.getAuditLogs(id));
-        model.addAttribute("allChefs", chefService.getAllChefs()); // For override dropdown
-        model.addAttribute("allStatuses", Booking.BookingStatus.values());
+        model.addAttribute("allChefs", chefAccountRepository.findAll()); // For override dropdown
+        model.addAttribute("allStatuses", BookingStatus.values());
         return "admin/booking/detail";
     }
 
     // FR-5.1.13 Manual Override
     @PostMapping("/{id}/update")
     public String updateBooking(@PathVariable Long id,
-            @RequestParam(required = false) Booking.BookingStatus status,
+            @RequestParam(required = false) BookingStatus status,
             @RequestParam(required = false) Long chefId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime scheduledDate,
             RedirectAttributes redirectAttributes) {

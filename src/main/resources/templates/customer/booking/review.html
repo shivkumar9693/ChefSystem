@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Rate Your Experience | ChefSystem</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/customer-auth.css}">
+    <link rel="stylesheet" th:href="@{/css/customer-sidebar.css}">
+    <style>
+        .review-container {
+            max-width: 600px;
+            margin: 4rem auto;
+            padding: 2rem;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2.5rem;
+            color: white;
+            text-align: center;
+        }
+
+        .chef-profile-mini {
+            margin-bottom: 2rem;
+        }
+
+        .chef-avatar {
+            width: 80px;
+            height: 80px;
+            background: #6366f1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0 auto 1rem;
+        }
+
+        .star-rating {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: center;
+            gap: 10px;
+            margin: 1.5rem 0;
+        }
+
+        .star-rating input {
+            display: none;
+        }
+
+        .star-rating label {
+            font-size: 2.5rem;
+            color: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: color 0.2s, transform 0.2s;
+        }
+
+        .star-rating label:hover,
+        .star-rating label:hover~label,
+        .star-rating input:checked~label {
+            color: #f6ad55;
+            transform: scale(1.1);
+        }
+
+        .review-textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            color: white;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+            margin-bottom: 2rem;
+        }
+
+        .review-textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="app-container">
+        <div th:replace="~{customer/layout/sidebar :: sidebar('')}"></div>
+
+        <main class="main-content" style="flex-grow:1;">
+            <div class="review-container">
+                <div class="glass-card">
+                    <div class="chef-profile-mini">
+                        <div class="chef-avatar" th:text="${#strings.substring(booking.chef.fullName,0,1)}">C</div>
+                        <h2 th:text="'How was your meal with Chef ' + ${booking.chef.fullName} + '?'">How was your meal?
+                        </h2>
+                        <p style="opacity: 0.7;" th:text="${#temporals.format(booking.bookingDate, 'dd MMM yyyy')}">Date
+                        </p>
+                    </div>
+
+                    <form th:action="@{'/customer/bookings/' + ${booking.id} + '/review'}" method="post">
+                        <div class="star-rating">
+                            <input type="radio" id="star5" name="rating" value="5" th:checked="${review.rating == 5}"
+                                required />
+                            <label for="star5" title="5 stars"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="star4" name="rating" value="4" th:checked="${review.rating == 4}" />
+                            <label for="star4" title="4 stars"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="star3" name="rating" value="3" th:checked="${review.rating == 3}" />
+                            <label for="star3" title="3 stars"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="star2" name="rating" value="2" th:checked="${review.rating == 2}" />
+                            <label for="star2" title="2 stars"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="star1" name="rating" value="1" th:checked="${review.rating == 1}" />
+                            <label for="star1" title="1 star"><i class="fa-solid fa-star"></i></label>
+                        </div>
+
+                        <textarea name="comment" class="review-textarea"
+                            placeholder="Share your experience (optional)..." th:text="${review.comment}"></textarea>
+
+                        <button type="submit" class="btn-primary" style="width: 100%; padding: 15px;">
+                            <span th:text="${isEdit ? 'Update Review' : 'Submit Review'}">Submit Review</span>
+                        </button>
+
+                        <a th:href="@{/customer/dashboard}"
+                            style="display: block; margin-top: 1.5rem; color: #aaa; text-decoration: none;">
+                            Skip for now
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

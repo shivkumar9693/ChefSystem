@@ -2,6 +2,9 @@ package com.chefsystem.admin.service;
 
 import com.chefsystem.admin.entity.*;
 import com.chefsystem.admin.repository.*;
+import com.chefsystem.repository.BookingRepository;
+import com.chefsystem.entity.Booking;
+import com.chefsystem.entity.BookingStatus;
 import com.chefsystem.security.AdminUserDetails;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -73,7 +76,7 @@ public class AdvancedReportService {
                 .collect(Collectors.toList());
 
         BigDecimal totalCommission = payouts.stream()
-                .map(p -> p.getBooking().getAmount().subtract(p.getAmount()))
+                .map(p -> p.getBooking().getTotalAmount().subtract(p.getAmount()))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         report.put("totalCommission", totalCommission);
@@ -104,6 +107,7 @@ public class AdvancedReportService {
         report.put("payouts", payouts);
         report.put("startDate", startDate);
         report.put("endDate", endDate);
+        report.put("chefId", chefId);
 
         logReportGeneration("CHEF_EARNINGS", "GENERATE", null, payouts.size());
         return report;
@@ -133,7 +137,7 @@ public class AdvancedReportService {
 
     // FR-11.1.6 Booking Analytics
     public Map<String, Object> generateBookingAnalytics(LocalDate startDate, LocalDate endDate,
-            Booking.BookingStatus status) {
+            BookingStatus status) {
         Map<String, Object> report = new HashMap<>();
 
         List<Booking> bookings = bookingRepository.findAll().stream()
@@ -141,7 +145,7 @@ public class AdvancedReportService {
                 .filter(b -> isWithinDateRange(b.getCreatedAt(), startDate, endDate))
                 .collect(Collectors.toList());
 
-        Map<Booking.BookingStatus, Long> statusDistribution = bookings.stream()
+        Map<BookingStatus, Long> statusDistribution = bookings.stream()
                 .collect(Collectors.groupingBy(Booking::getStatus, Collectors.counting()));
 
         report.put("totalBookings", bookings.size());
@@ -149,6 +153,7 @@ public class AdvancedReportService {
         report.put("bookings", bookings);
         report.put("startDate", startDate);
         report.put("endDate", endDate);
+        report.put("status", status);
 
         logReportGeneration("BOOKING_ANALYTICS", "GENERATE", null, bookings.size());
         return report;
@@ -232,10 +237,10 @@ public class AdvancedReportService {
         @SuppressWarnings("unchecked")
         List<Payout> payouts = (List<Payout>) data.get("payouts");
         for (Payout p : payouts) {
-            BigDecimal commission = p.getBooking().getAmount().subtract(p.getAmount());
+            BigDecimal commission = p.getBooking().getTotalAmount().subtract(p.getAmount());
             writer.println(String.format("%s,%s,%s,%s,%s",
-                    p.getCreatedAt(), p.getChef().getUser().getFullName(),
-                    p.getBooking().getAmount(), p.getAmount(), commission));
+                    p.getCreatedAt(), p.getChef().getFullName(),
+                    p.getBooking().getTotalAmount(), p.getAmount(), commission));
         }
     }
 
@@ -245,8 +250,8 @@ public class AdvancedReportService {
         List<Payout> payouts = (List<Payout>) data.get("payouts");
         for (Payout p : payouts) {
             writer.println(String.format("%s,%s,%s,%s,%s",
-                    p.getCreatedAt(), p.getChef().getUser().getFullName(),
-                    p.getBooking().getAmount(), p.getAmount(), p.getStatus()));
+                    p.getCreatedAt(), p.getChef().getFullName(),
+                    p.getBooking().getTotalAmount(), p.getAmount(), p.getStatus()));
         }
     }
 
@@ -267,7 +272,7 @@ public class AdvancedReportService {
         for (Booking b : bookings) {
             writer.println(String.format("%s,%d,%s,%s,%s,%s",
                     b.getCreatedAt(), b.getId(), b.getCustomer().getFullName(),
-                    b.getChef().getUser().getFullName(), b.getAmount(), b.getStatus()));
+                    b.getChef().getFullName(), b.getTotalAmount(), b.getStatus()));
         }
     }
 
@@ -303,11 +308,11 @@ public class AdvancedReportService {
         List<Payout> payouts = (List<Payout>) data.get("payouts");
         int rowNum = 1;
         for (Payout p : payouts) {
-            BigDecimal commission = p.getBooking().getAmount().subtract(p.getAmount());
+            BigDecimal commission = p.getBooking().getTotalAmount().subtract(p.getAmount());
             Row row = sheet.createRow(rowNum++);
             row.createCell(0).setCellValue(p.getCreatedAt().toString());
-            row.createCell(1).setCellValue(p.getChef().getUser().getFullName());
-            row.createCell(2).setCellValue(p.getBooking().getAmount().doubleValue());
+            row.createCell(1).setCellValue(p.getChef().getFullName());
+            row.createCell(2).setCellValue(p.getBooking().getTotalAmount().doubleValue());
             row.createCell(3).setCellValue(p.getAmount().doubleValue());
             row.createCell(4).setCellValue(commission.doubleValue());
         }
@@ -327,8 +332,8 @@ public class AdvancedReportService {
         for (Payout p : payouts) {
             Row row = sheet.createRow(rowNum++);
             row.createCell(0).setCellValue(p.getCreatedAt().toString());
-            row.createCell(1).setCellValue(p.getChef().getUser().getFullName());
-            row.createCell(2).setCellValue(p.getBooking().getAmount().doubleValue());
+            row.createCell(1).setCellValue(p.getChef().getFullName());
+            row.createCell(2).setCellValue(p.getBooking().getTotalAmount().doubleValue());
             row.createCell(3).setCellValue(p.getAmount().doubleValue());
             row.createCell(4).setCellValue(p.getStatus().toString());
         }
@@ -370,8 +375,8 @@ public class AdvancedReportService {
             row.createCell(0).setCellValue(b.getCreatedAt().toString());
             row.createCell(1).setCellValue(b.getId());
             row.createCell(2).setCellValue(b.getCustomer().getFullName());
-            row.createCell(3).setCellValue(b.getChef().getUser().getFullName());
-            row.createCell(4).setCellValue(b.getAmount().doubleValue());
+            row.createCell(3).setCellValue(b.getChef().getFullName());
+            row.createCell(4).setCellValue(b.getTotalAmount().doubleValue());
             row.createCell(5).setCellValue(b.getStatus().toString());
         }
     }

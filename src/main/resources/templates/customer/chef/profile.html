@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title th:text="'Chef ' + ${chef.fullName} + ' | ChefSystem'">Chef Profile | ChefSystem</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/customer-auth.css}">
+    <link rel="stylesheet" th:href="@{/css/customer-sidebar.css}">
+    <style>
+        .profile-container {
+            padding: 2rem 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .profile-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+
+        .chef-avatar-large {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .chef-info {
+            flex-grow: 1;
+        }
+
+        .chef-name {
+            font-size: 2rem;
+            margin: 0 0 0.5rem 0;
+            color: white;
+        }
+
+        .rating-display {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stars {
+            color: #f6ad55;
+            font-size: 1.2rem;
+        }
+
+        .rating-text {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .chef-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #6366f1;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .book-button {
+            padding: 15px 30px;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .book-button:hover {
+            background: #5558e3;
+            transform: translateY(-2px);
+        }
+
+        .section-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            color: white;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .review-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .reviewer-name {
+            font-weight: 600;
+        }
+
+        .review-date {
+            font-size: 0.85rem;
+            opacity: 0.6;
+        }
+
+        .review-stars {
+            color: #f6ad55;
+        }
+
+        .review-comment {
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .empty-reviews {
+            text-align: center;
+            padding: 3rem;
+            opacity: 0.6;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .info-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(99, 102, 241, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6366f1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="app-container">
+        <div th:replace="~{customer/layout/sidebar :: sidebar('')}"></div>
+
+        <main class="main-content" style="flex-grow:1;">
+            <div class="profile-container">
+                <!-- Chef Header -->
+                <div class="profile-header">
+                    <div class="chef-avatar-large" th:text="${#strings.substring(chef.fullName,0,1)}">C</div>
+                    <div class="chef-info">
+                        <h1 class="chef-name" th:text="'Chef ' + ${chef.fullName}">Chef Name</h1>
+
+                        <div class="rating-display">
+                            <div class="stars">
+                                <i th:each="i : ${#numbers.sequence(1, 5)}"
+                                    th:class="${i <= averageRating ? 'fa-solid fa-star' : 'fa-regular fa-star'}"></i>
+                            </div>
+                            <span class="rating-text">
+                                <strong th:text="${#numbers.formatDecimal(averageRating, 1, 1)}">4.5</strong>
+                                (<span th:text="${reviewCount}">12</span> reviews)
+                            </span>
+                        </div>
+
+                        <div class="chef-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" th:text="'₹' + ${chef.hourlyRate}">₹500</div>
+                                <div class="stat-label">Per Hour</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" th:text="${chef.experienceYears}">5</div>
+                                <div class="stat-label">Years Experience</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" th:text="${reviewCount}">12</div>
+                                <div class="stat-label">Reviews</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <a th:href="@{'/customer/book-chef/' + ${chef.id} + '/create'}" class="book-button">
+                            <i class="fa-solid fa-calendar-plus"></i> Book Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- About Section -->
+                <div class="section-card">
+                    <h2 class="section-title">
+                        <i class="fa-solid fa-user"></i> About
+                    </h2>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fa-solid fa-envelope"></i></div>
+                            <div>
+                                <div style="opacity: 0.7; font-size: 0.85rem;">Email</div>
+                                <div th:text="${chef.email}">chef@example.com</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fa-solid fa-phone"></i></div>
+                            <div>
+                                <div style="opacity: 0.7; font-size: 0.85rem;">Phone</div>
+                                <div th:text="${chef.phone}">+91 1234567890</div>
+                            </div>
+                        </div>
+                        <div class="info-item" th:if="${chef.city}">
+                            <div class="info-icon"><i class="fa-solid fa-location-dot"></i></div>
+                            <div>
+                                <div style="opacity: 0.7; font-size: 0.85rem;">Location</div>
+                                <div th:text="${chef.city}">Mumbai</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fa-solid fa-briefcase"></i></div>
+                            <div>
+                                <div style="opacity: 0.7; font-size: 0.85rem;">Experience</div>
+                                <div th:text="${chef.experienceYears} + ' years'">5 years</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${chef.bio}"
+                        style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                        <h3 style="margin-bottom: 1rem;">Bio</h3>
+                        <p th:text="${chef.bio}" style="line-height: 1.6; opacity: 0.9;">Chef bio goes here...</p>
+                    </div>
+                </div>
+
+                <!-- Reviews Section -->
+                <div class="section-card">
+                    <h2 class="section-title">
+                        <i class="fa-solid fa-star"></i> Customer Reviews
+                    </h2>
+
+                    <div th:if="${#lists.isEmpty(reviews)}" class="empty-reviews">
+                        <i class="fa-solid fa-comment-slash" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <p>No reviews yet. Be the first to book and review!</p>
+                    </div>
+
+                    <div th:each="review : ${reviews}" class="review-item">
+                        <div class="review-header">
+                            <div>
+                                <div class="reviewer-name" th:text="${review.customer.fullName}">Customer Name</div>
+                                <div class="review-stars">
+                                    <i th:each="i : ${#numbers.sequence(1, 5)}"
+                                        th:class="${i <= review.rating ? 'fa-solid fa-star' : 'fa-regular fa-star'}"></i>
+                                </div>
+                            </div>
+                            <div class="review-date" th:text="${#temporals.format(review.createdAt, 'dd MMM yyyy')}">24
+                                Jan 2026</div>
+                        </div>
+                        <div class="review-comment" th:if="${review.comment}" th:text="${review.comment}">
+                            Great chef! Delicious food and professional service.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

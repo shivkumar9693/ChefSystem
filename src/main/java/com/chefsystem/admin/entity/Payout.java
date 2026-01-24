@@ -1,5 +1,7 @@
 package com.chefsystem.admin.entity;
 
+import com.chefsystem.entity.Booking;
+import com.chefsystem.entity.ChefAccount;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -14,7 +16,7 @@ public class Payout {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "chef_id", nullable = false)
-    private Chef chef;
+    private ChefAccount chef;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "booking_id", nullable = false)
@@ -42,11 +44,11 @@ public class Payout {
         this.id = id;
     }
 
-    public Chef getChef() {
+    public ChefAccount getChef() {
         return chef;
     }
 
-    public void setChef(Chef chef) {
+    public void setChef(ChefAccount chef) {
         this.chef = chef;
     }
 

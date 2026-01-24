@@ -1,0 +1,10 @@
+﻿Field	Type	Null	Key	Default	Extra
+id	bigint	NO	PRI	NULL	auto_increment
+email_enabled	bit(1)	NO		NULL	
+in_app_enabled	bit(1)	NO		NULL	
+notify_booking_request	bit(1)	NO		NULL	
+notify_booking_status	bit(1)	NO		NULL	
+notify_payment	bit(1)	NO		NULL	
+notify_reminders	bit(1)	NO		NULL	
+notify_verification	bit(1)	NO		NULL	
+chef_account_id	bigint	NO	UNI	NULL	

@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface DisputeRepository extends JpaRepository<Dispute, Long> {
     List<Dispute> findByStatus(Dispute.DisputeStatus status);
+
+    List<Dispute> findByCustomerId(Long customerId);
 }

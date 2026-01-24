@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Customer Dashboard | ChefSystem</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Common CSS -->
+    <link rel="stylesheet" th:href="@{/css/customer-auth.css}">
+    <link rel="stylesheet" th:href="@{/css/customer-sidebar.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Dashboard specific main content padding */
+        .main-content {
+            padding: 2rem 3rem;
+        }
+
+        /* Dashboard Header & Grid */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .welcome-text h2 {
+            margin: 0;
+            font-size: 2rem;
+        }
+
+        .welcome-text p {
+            margin: 5px 0 0;
+            opacity: 0.7;
+        }
+
+        .user-profile-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 16px;
+            border-radius: 50px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: #6366f1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            padding-bottom: 3rem;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: transform 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 220px;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-desc {
+            opacity: 0.8;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Fragment -->
+        <div th:replace="~{customer/layout/sidebar :: sidebar('dashboard')}"></div>
+
+        <!-- Main Scrollable Content -->
+        <main class="main-content">
+            <header class="dashboard-header">
+                <div class="welcome-text">
+                    <h2>Hello, <span th:text="${user != null ? user.fullName : 'Guest'}">User</span>!</h2>
+                    <p>Ready to discover your next delicious meal?</p>
+                </div>
+
+                <!-- Quick User Profile Snippet in Header -->
+                <div class="user-profile-pill">
+                    <div class="user-avatar">
+                        <span th:text="${user != null ? #strings.substring(user.fullName,0,1) : 'G'}">U</span>
+                    </div>
+                    <span th:text="${user != null ? user.city : 'Location'}" style="font-size: 0.9rem;">City</span>
+                </div>
+            </header>
+
+            <!-- Promo Banners (9.1.9) -->
+            <div th:if="${!#lists.isEmpty(banners)}" class="promo-carousel-container mb-10">
+                <div class="carousel-wrapper">
+                    <div th:each="banner, iter : ${banners}" class="carousel-item"
+                        th:classappend="${iter.index == 0 ? 'active' : ''}">
+                        <a th:href="${banner.linkUrl != null ? banner.linkUrl : '#'}" target="_blank">
+                            <img th:src="${banner.imageUrl}" th:alt="${banner.title}" class="banner-img">
+                            <div class="banner-overlay">
+                                <h1 th:text="${banner.title}" style="color: white; margin: 0; font-size: 1.8rem;">
+                                    Special Promotion</h1>
+                                <p style="color: rgba(255,255,255,0.8); margin-top: 5px;">Click to learn more</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div th:if="${#lists.size(banners) > 1}" class="carousel-indicators">
+                    <span th:each="banner, iter : ${banners}" class="indicator"
+                        th:classappend="${iter.index == 0 ? 'active' : ''}"
+                        th:onclick="'goToSlide(' + ${iter.index} + ')'"></span>
+                </div>
+            </div>
+
+            <style>
+                .promo-carousel-container {
+                    position: relative;
+                    width: 100%;
+                    height: 280px;
+                    border-radius: 24px;
+                    overflow: hidden;
+                    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+                    margin-bottom: 2.5rem;
+                    border: 1px solid rgba(255, 255, 255, 0.1);
+                }
+
+                .carousel-wrapper {
+                    display: flex;
+                    height: 100%;
+                    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+                }
+
+                .carousel-item {
+                    min-width: 100%;
+                    height: 100%;
+                    position: relative;
+                }
+
+                .banner-img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                }
+
+                .banner-overlay {
+                    position: absolute;
+                    bottom: 0;
+                    left: 0;
+                    right: 0;
+                    padding: 2.5rem;
+                    background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+                    color: white;
+                }
+
+                .carousel-indicators {
+                    position: absolute;
+                    bottom: 1.5rem;
+                    right: 2.5rem;
+                    display: flex;
+                    gap: 8px;
+                }
+
+                .indicator {
+                    width: 8px;
+                    height: 8px;
+                    border-radius: 50%;
+                    background: rgba(255, 255, 255, 0.3);
+                    cursor: pointer;
+                    transition: 0.3s;
+                }
+
+                .indicator.active {
+                    width: 24px;
+                    border-radius: 4px;
+                    background: white;
+                }
+
+                .mb-10 {
+                    margin-bottom: 2.5rem;
+                }
+            </style>
+
+            <script>
+                let currentSlide = 0;
+                function moveCarousel(direction) {
+                    const wrapper = document.querySelector('.carousel-wrapper');
+                    const slides = document.querySelectorAll('.carousel-item');
+                    const indicators = document.querySelectorAll('.indicator');
+
+                    if (!wrapper || slides.length === 0) return;
+
+                    currentSlide = (currentSlide + direction + slides.length) % slides.length;
+                    wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+                    indicators.forEach((ind, i) => {
+                        ind.classList.toggle('active', i === currentSlide);
+                    });
+                }
+
+                function goToSlide(index) {
+                    currentSlide = index;
+                    moveCarousel(0);
+                }
+
+                // Auto-advance
+                if (document.querySelectorAll('.carousel-item').length > 1) {
+                    setInterval(() => moveCarousel(1), 6000);
+                }
+            </script>
+
+            <div class="dashboard-grid">
+
+                <!-- Find Chefs Card -->
+                <a th:href="@{/customer/map-search}" class="feature-card">
+                    <div>
+                        <div class="card-icon" style="color: #68d391; background: rgba(104, 211, 145, 0.2);">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                        </div>
+                        <div class="card-title">Find Nearby Chefs</div>
+                        <div class="card-desc">Browse verified chefs in your area, view menus & book instantly.</div>
+                    </div>
+                    <div style="margin-top: 20px; font-weight: 600; color: #68d391;">
+                        Open Map <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </a>
+
+                <!-- Recent Bookings / Tracking Status (FR-6.2.4) -->
+                <div class="feature-card" style="grid-column: span 2; min-height: fit-content; cursor: default;">
+                    <div style="width: 100%;">
+                        <div class="card-icon" style="color: #6366f1; background: rgba(99, 102, 241, 0.2);">
+                            <i class="fa-solid fa-calendar-day"></i>
+                        </div>
+                        <div class="card-title">My Recent Bookings</div>
+
+                        <div th:if="${#lists.isEmpty(recentBookings)}" class="card-desc">
+                            You have no recent bookings. Start by finding a chef!
+                        </div>
+
+                        <div th:unless="${#lists.isEmpty(recentBookings)}" style="margin-top: 1.5rem;">
+                            <div th:each="b : ${recentBookings}"
+                                style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 15px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255,255,255,0.1);">
+                                <div>
+                                    <div style="font-weight: 600;" th:text="${'Chef ' + b.chef.fullName}">Chef Name
+                                    </div>
+                                    <div style="font-size: 0.85rem; opacity: 0.7;"
+                                        th:text="${b.bookingDate + ' at ' + b.startTime}">Date & Time</div>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <span th:class="'status-badge status-' + ${b.status}"
+                                        th:text="${b.status}">PENDING</span>
+
+                                    <!-- FR-6.1.1: Pay & Confirm for Pending -->
+                                    <a th:if="${b.status.name() == 'PENDING'}"
+                                        th:href="@{/customer/bookings/success(id=${b.id})}" class="btn-primary"
+                                        style="padding: 8px 16px; font-size: 0.85rem; border-radius: 8px;">
+                                        Pay & Confirm
+                                    </a>
+
+                                    <!-- FR-7.1.1: Complete Service for Accepted/In-Progress -->
+                                    <form th:if="${b.status.name() == 'ACCEPTED' or b.status.name() == 'IN_PROGRESS'}"
+                                        th:action="@{'/customer/bookings/' + ${b.id} + '/complete'}" method="post"
+                                        style="margin: 0;">
+                                        <input type="hidden" th:name="${_csrf.parameterName}"
+                                            th:value="${_csrf.token}" />
+                                        <button type="submit" class="btn-primary"
+                                            style="padding: 8px 16px; font-size: 0.85rem; border-radius: 8px; background: #68d391; border: none; cursor: pointer; color: white;">
+                                            Mark Completed
+                                        </button>
+                                    </form>
+
+                                    <!-- FR-7.2.1: Rate & Review for Completed -->
+                                    <a th:if="${b.status.name() == 'COMPLETED'}"
+                                        th:href="@{'/customer/bookings/' + ${b.id} + '/review'}" class="btn-outline"
+                                        style="padding: 8px 16px; font-size: 0.85rem; border-radius: 8px; color: white; border: 1px solid rgba(255,255,255,0.3); text-decoration: none;">
+                                        Rate & Review
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wallet / Payments -->
+                <a th:href="@{/customer/payments}" class="feature-card">
+                    <div>
+                        <div class="card-icon" style="color: #f6ad55; background: rgba(246, 173, 85, 0.2);">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+                        <div class="card-title">Payments</div>
+                        <div class="card-desc">Manage your payment methods and view transaction history.</div>
+                    </div>
+                    <div style="margin-top: 20px; font-weight: 600; color: #f6ad55;">
+                        Transaction History <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </a>
+
+                <!-- Profile -->
+                <div class="feature-card">
+                    <div>
+                        <div class="card-icon" style="color: #d53f8c; background: rgba(213, 63, 140, 0.2);">
+                            <i class="fa-solid fa-user-pen"></i>
+                        </div>
+                        <div class="card-title">My Profile</div>
+                        <div class="card-desc">Update your bio, food preferences, and address details.</div>
+                    </div>
+                    <div style="margin-top: 20px; font-weight: 600; opacity: 0.6;">
+                        Edit Profile
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+</body>
+
+</html>

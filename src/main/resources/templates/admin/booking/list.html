@@ -30,7 +30,7 @@
                     <label class="text-xs text-muted">Chef</label>
                     <select name="chefId" class="form-input">
                         <option value="">All Chefs</option>
-                        <option th:each="c : ${chefs}" th:value="${c.id}" th:text="${c.user.fullName}"
+                        <option th:each="c : ${chefs}" th:value="${c.id}" th:text="${c.fullName}"
                             th:selected="${c.id == selectedChef}"></option>
                     </select>
                 </div>
@@ -73,18 +73,15 @@
                     <tr th:each="booking : ${bookings}">
                         <td th:text="'#' + ${booking.id}">#101</td>
                         <td>
-                            <div th:text="${#temporals.format(booking.scheduledDate, 'dd MMM yyyy')}">Date</div>
-                            <small class="text-muted"
-                                th:text="${#temporals.format(booking.scheduledDate, 'HH:mm')}">Time</small>
+                            <div th:text="${#temporals.format(booking.bookingDate, 'dd MMM yyyy')}">Date</div>
+                            <small class="text-muted" th:text="${booking.startTime}">Time</small>
                         </td>
                         <td th:text="${booking.customer.fullName}">Customer</td>
                         <td>
-                            <span th:if="${booking.chef != null}" th:text="${booking.chef.user.fullName}">Chef</span>
-                            <span th:if="${booking.chef == null and booking.chefAccount != null}"
-                                th:text="${booking.chefAccount.fullName}">Chef</span>
-                            <span th:if="${booking.chef == null and booking.chefAccount == null}">Unknown</span>
+                            <span th:if="${booking.chef != null}" th:text="${booking.chef.fullName}">Chef</span>
+                            <span th:if="${booking.chef == null}">Unknown</span>
                         </td>
-                        <td th:text="${booking.amount}">$150</td>
+                        <td th:text="${booking.totalAmount}">$150</td>
                         <td>
                             <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(booking.status)}"
                                 th:text="${booking.status}">PENDING</span>

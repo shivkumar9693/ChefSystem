@@ -142,36 +142,21 @@ public class NotificationService {
         userNotification.setType(notification.getType());
         userNotificationRepository.save(userNotification);
 
-        // 2. Try to bridge to Chef Portal if the user has a linked Chef Account
+        // 2. Bridge logic: Call the universal App notification service
         try {
             if (user != null && chefAppNotificationService != null) {
-                if (chefAccountRepository == null) {
-                    // Log once or ignore
-                } else {
-                    // Check if this user email corresponds to a Chef Account
-                    chefAccountRepository.findByEmail(user.getEmail()).ifPresent(chefAccount -> {
-                        try {
-                            // Map Admin Notification Type to Chef Notification Type
-                            // Use SYSTEM_ALERT for general Admin messages
-                            com.chefsystem.entity.NotificationType chefType = com.chefsystem.entity.NotificationType.SYSTEM_ALERT;
-                            chefAppNotificationService.sendNotification(
-                                    chefAccount.getEmail(),
-                                    chefType,
-                                    notification.getTitle(),
-                                    notification.getMessage(),
-                                    null);
-                            System.out.println(
-                                    "DEBUG: Bridged Admin Notification to Chef Portal for: " + user.getEmail());
-                        } catch (Exception innerEx) {
-                            System.err.println("Error sending notification to chef service: " + innerEx.getMessage());
-                        }
-                    });
-                }
-            }
-        } catch (
+                // Map Admin Notification Type to App Notification Type
+                com.chefsystem.entity.NotificationType appType = com.chefsystem.entity.NotificationType.SYSTEM_ALERT;
 
-        Exception e) {
-            System.err.println("Error bridging notification to chef portal (Global Catch): " + e.getMessage());
+                chefAppNotificationService.sendNotification(
+                        user.getEmail(),
+                        appType,
+                        notification.getTitle(),
+                        notification.getMessage(),
+                        null);
+            }
+        } catch (Exception e) {
+            // Silently fail or log properly if a logger was available
         }
     }
 

@@ -1,7 +1,7 @@
 package com.chefsystem.admin.service;
 
 import com.chefsystem.admin.dto.DashboardStatsDTO;
-import com.chefsystem.admin.repository.BookingRepository;
+import com.chefsystem.repository.BookingRepository;
 import com.chefsystem.admin.repository.ChefRepository;
 import com.chefsystem.admin.repository.PayoutRepository;
 import com.chefsystem.admin.repository.UserRepository;
@@ -47,13 +47,12 @@ public class DashboardService {
     }
 
     private Map<String, Long> getCuisineDemandData() {
-        List<Object[]> results = bookingRepository.findCuisineDemand();
+        // Note: Logic disabled during migration as cuisine type moved to Chef entity
+        // from Booking.
+        // List<Object[]> results = bookingRepository.findCuisineDemand();
         Map<String, Long> demandMap = new HashMap<>();
-        for (Object[] row : results) {
-            String cuisine = (String) row[0];
-            Long count = (Long) row[1];
-            demandMap.put(cuisine, count);
-        }
+        // Mock or Future implementation:
+        // demandMap.put("Italian", 10L);
         return demandMap;
     }
 }

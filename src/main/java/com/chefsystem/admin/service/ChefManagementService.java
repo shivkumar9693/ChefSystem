@@ -1,9 +1,10 @@
 package com.chefsystem.admin.service;
 
 import com.chefsystem.admin.entity.*;
-import com.chefsystem.admin.repository.BookingRepository;
+import com.chefsystem.repository.BookingRepository;
 import com.chefsystem.admin.repository.ChefRepository;
 import com.chefsystem.admin.repository.ComplaintRepository;
+import com.chefsystem.entity.BookingStatus;
 import com.chefsystem.exception.NotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -125,16 +126,16 @@ public class ChefManagementService {
     public void updateMetrics(Long id) {
         Chef chef = getChefById(id);
         long total = bookingRepository.countByChefId(id);
-        long completed = bookingRepository.countByChefIdAndStatus(id, Booking.BookingStatus.COMPLETED);
-        long cancelled = bookingRepository.countByChefIdAndStatus(id, Booking.BookingStatus.CANCELLED);
-        long confirmed = bookingRepository.countByChefIdAndStatus(id, Booking.BookingStatus.CONFIRMED);
+        long completed = bookingRepository.countByChefIdAndStatus(id, BookingStatus.COMPLETED);
+        long cancelled = bookingRepository.countByChefIdAndStatus(id, BookingStatus.CANCELLED);
+        long accepted = bookingRepository.countByChefIdAndStatus(id, BookingStatus.ACCEPTED);
 
         // Acceptance Rate: (Confirmed + Completed) / (Total - CancelledByCustomer?)
         // Simplifying: (Confirmed + Completed + Cancelled) usually = Total.
         // Logic: (Confirmed + Completed) / Total Requests.
         // Assuming all bookings start as Pending.
 
-        double acceptance = (total == 0) ? 0.0 : ((double) (confirmed + completed) / total) * 100.0;
+        double acceptance = (total == 0) ? 0.0 : ((double) (accepted + completed) / total) * 100.0;
         double cancellation = (total == 0) ? 0.0 : ((double) cancelled / total) * 100.0;
 
         chef.setAcceptanceRate(acceptance);

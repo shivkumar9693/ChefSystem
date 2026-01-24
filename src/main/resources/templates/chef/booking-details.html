@@ -159,18 +159,17 @@
                     <div class="info-card">
                         <h3>📍 Service Location</h3>
                         <p><strong>Customer:</strong> <span th:text="${booking.customer.fullName}">John Doe</span></p>
-                        <p><strong>Address:</strong> <span th:text="${booking.address}">123 Main St</span>, <span
-                                th:text="${booking.city}">New York</span></p>
-                        <p class="text-muted"><small>Coordinates: <span th:text="${booking.latitude}"></span>, <span
-                                    th:text="${booking.longitude}"></span></small></p>
+                        <p><strong>Address:</strong> <span th:text="${booking.customer.currentAddress}">123 Main
+                                St</span>, <span th:text="${booking.customer.city}">New York</span></p>
+                        <p class="text-muted"><small>Coordinates: <span th:text="${booking.customer.latitude}"></span>,
+                                <span th:text="${booking.customer.longitude}"></span></small></p>
 
                         <div id="map" class="map-container"></div>
                     </div>
 
                     <!-- Special Instructions (5.2.5) -->
                     <div class="info-card">
-                        <h3>📝 Special Instructions</h3>
-                        <p th:text="${booking.specialInstructions ?: 'No special instructions provided.'}">None</p>
+                        <p th:text="${booking.specialRequests ?: 'No special requests provided.'}">None</p>
                     </div>
                 </div>
 
@@ -182,15 +181,9 @@
                         <div class="timeline">
                             <div class="timeline-item">
                                 <h4>Scheduled</h4>
-                                <p th:text="${#temporals.format(booking.scheduledDate, 'dd MMM yyyy, HH:mm')}"></p>
-                            </div>
-                            <div class="timeline-item" th:if="${booking.serviceStartTime}">
-                                <h4>Started</h4>
-                                <p th:text="${#temporals.format(booking.serviceStartTime, 'HH:mm')}"></p>
-                            </div>
-                            <div class="timeline-item" th:if="${booking.serviceEndTime}">
-                                <h4>Completed</h4>
-                                <p th:text="${#temporals.format(booking.serviceEndTime, 'HH:mm')}"></p>
+                                <p
+                                    th:text="${#temporals.format(booking.bookingDate, 'dd MMM yyyy')} + ', ' + ${booking.startTime}">
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -199,8 +192,8 @@
                     <div class="info-card">
                         <h3>💰 Payment</h3>
                         <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
-                            <span>Estimated Price</span>
-                            <strong th:text="${'₹' + booking.amount}">₹500</strong>
+                            <span>Total Price</span>
+                            <strong th:text="${'₹' + booking.totalAmount}">₹500</strong>
                         </div>
 
                         <div th:if="${invoice}" class="invoice-box" style="margin-top: 1rem;">
@@ -230,8 +223,8 @@
     <!-- Google Maps Script -->
     <script th:inline="javascript">
         function initMap() {
-            const lat = /*[[${booking.latitude ?: 28.6139}]]*/ 28.6139;
-            const lng = /*[[${booking.longitude ?: 77.2090}]]*/ 77.2090;
+            const lat = /*[[${booking.customer.latitude ?: 28.6139}]]*/ 28.6139;
+            const lng = /*[[${booking.customer.longitude ?: 77.2090}]]*/ 77.2090;
 
             const map = new google.maps.Map(document.getElementById("map"), {
                 zoom: 15,

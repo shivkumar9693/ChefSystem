@@ -1,13 +1,9 @@
 package com.chefsystem.controller;
 
-import com.chefsystem.admin.entity.AccountStatus;
-import com.chefsystem.admin.entity.Booking;
-import com.chefsystem.admin.entity.User;
-import com.chefsystem.admin.entity.VerificationStatus;
-import com.chefsystem.entity.ChefAccount;
-import com.chefsystem.admin.repository.BookingRepository;
-import com.chefsystem.admin.repository.UserRepository;
+import com.chefsystem.entity.*;
+import com.chefsystem.repository.BookingRepository;
 import com.chefsystem.repository.ChefAccountRepository;
+import com.chefsystem.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,7 +13,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 @RestController
 @RequestMapping("/chef/test")
@@ -26,7 +24,7 @@ public class SeederController {
 
     private final BookingRepository bookingRepository;
     private final ChefAccountRepository chefAccountRepository;
-    private final UserRepository userRepository;
+    private final CustomerRepository customerRepository;
     private final PasswordEncoder passwordEncoder;
 
     @GetMapping("/seed-booking")
@@ -47,36 +45,31 @@ public class SeederController {
             }
 
             // 2. Fetch or Create Client (Alice)
-            User user = userRepository.findByEmail("alice@test.com")
+            Customer customer = customerRepository.findByEmail("alice@test.com")
                     .orElseGet(() -> {
-                        User u = new User();
-                        u.setEmail("alice@test.com");
-                        u.setFullName("Alice Smith");
-                        u.setPassword(passwordEncoder.encode("password"));
-                        u.setRole(User.Role.CUSTOMER);
-                        u.setEnabled(true);
-                        u.setStatus(AccountStatus.ACTIVE);
-                        u.setVerificationStatus(VerificationStatus.VERIFIED);
-                        u.setCreatedAt(LocalDateTime.now());
-                        u.setUpdatedAt(LocalDateTime.now());
-                        return userRepository.save(u);
+                        Customer c = new Customer();
+                        c.setEmail("alice@test.com");
+                        c.setFullName("Alice Smith");
+                        c.setPasswordHash(passwordEncoder.encode("password"));
+                        c.setPhone("1234567890");
+                        c.setStatus(CustomerStatus.ACTIVE);
+                        return customerRepository.save(c);
                     });
 
             // 3. Create Booking
             Booking b = new Booking();
-            b.setCustomer(user);
-            b.setChefAccount(chef);
-            b.setStatus(Booking.BookingStatus.PENDING);
-            b.setCuisineType("Thai");
-            b.setScheduledDate(LocalDateTime.now().plusDays(1));
-            b.setAmount(new BigDecimal("1500.00"));
-            b.setAdminCommission(new BigDecimal("150.00"));
+            b.setCustomer(customer);
+            b.setChef(chef);
+            b.setStatus(BookingStatus.PENDING);
+            b.setBookingDate(LocalDate.now().plusDays(1));
+            b.setStartTime(LocalTime.of(18, 0));
+            b.setEndTime(LocalTime.of(20, 0));
             b.setDurationHours(2);
-            b.setAddress("123 Curry Street");
-            b.setCity("Mumbai");
-            b.setLatitude(19.0760);
-            b.setLongitude(72.8777);
-            b.setSpecialInstructions("No peanuts please.");
+            b.setHourlyRate(new BigDecimal("500.00"));
+            b.setServiceFee(new BigDecimal("150.00"));
+            b.setTaxAmount(new BigDecimal("50.00"));
+            b.setTotalAmount(new BigDecimal("1200.00"));
+            b.setSpecialRequests("No peanuts please.");
 
             bookingRepository.save(b);
 

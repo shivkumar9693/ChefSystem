@@ -1,0 +1,9 @@
+﻿Field	Type	Null	Key	Default	Extra
+id	bigint	NO	PRI	NULL	auto_increment
+action_url	varchar(255)	YES		NULL	
+created_at	datetime(6)	YES		NULL	
+is_read	bit(1)	NO		NULL	
+message	text	YES		NULL	
+title	varchar(255)	NO		NULL	
+type	enum('BOOKING_REQUEST','BOOKING_ACCEPTED','BOOKING_REJECTED','BOOKING_REMINDER','PAYMENT_RECEIVED','VERIFICATION_UPDATE','SYSTEM_ALERT')	NO		NULL	
+chef_account_id	bigint	NO	MUL	NULL	

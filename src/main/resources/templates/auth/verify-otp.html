@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Verify OTP | ChefSystem</title>
+    <link rel="stylesheet" th:href="@{/css/customer-auth.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="background-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="auth-container">
+        <div class="auth-header">
+            <h2>Verify Account</h2>
+            <p>Enter the OTP sent to your email</p>
+        </div>
+
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+
+        <form th:action="@{/auth/verify}" method="post">
+            <!-- Hidden email field to persist state -->
+            <input type="hidden" name="email" th:value="${email}">
+
+            <div class="form-group">
+                <input type="text" class="form-control" id="otp" name="otp" placeholder=" " required maxlength="6"
+                    pattern="\d{6}">
+                <label for="otp" class="form-label">6-Digit OTP</label>
+            </div>
+
+            <button type="submit" class="btn-primary">Verify</button>
+        </form>
+
+        <div class="auth-links">
+            <a th:href="@{/auth/register}">Back to Register</a>
+        </div>
+    </div>
+</body>
+
+</html>

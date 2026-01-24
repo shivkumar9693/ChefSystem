@@ -1,11 +1,10 @@
 package com.chefsystem.service.impl;
 
-import com.chefsystem.admin.entity.Review;
-import com.chefsystem.admin.repository.ReviewRepository;
+import com.chefsystem.entity.ChefReview;
+import com.chefsystem.repository.ChefReviewRepository;
 import com.chefsystem.dto.ChefReviewsDTO;
 import com.chefsystem.service.ChefReviewService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -16,28 +15,20 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class ChefReviewServiceImpl implements ChefReviewService {
 
-    private final ReviewRepository reviewRepository;
+    private final ChefReviewRepository reviewRepository;
 
     @Override
     public ChefReviewsDTO getChefReviews(String chefEmail) {
         // 1. Fetch Reviews (Sorted by Date DESC)
-        List<Review> reviews = reviewRepository.findByChefAccountEmail(
-                chefEmail, Sort.by(Sort.Direction.DESC, "createdAt"));
+        List<ChefReview> reviews = reviewRepository.findByChef_EmailOrderByCreatedAtDesc(chefEmail);
 
-        // 2. Filter hidden reviews manually if needed, or rely on repository query if
-        // updated
-        // Here we filter in memory just to be safe if repository returns hidden ones
-        List<Review> visibleReviews = reviews.stream()
-                .filter(r -> !r.isHidden())
-                .toList();
-
-        // 3. Calc Average
-        Double avg = reviewRepository.calculateAverageRatingForAccount(chefEmail);
+        // 2. Calc Average
+        Double avg = reviewRepository.calculateAverageRatingByEmail(chefEmail);
         if (avg == null)
             avg = 0.0;
 
-        // 4. Calc Distribution (1-5 stars)
-        List<Object[]> distRaw = reviewRepository.countRatingsByStars(chefEmail);
+        // 3. Calc Distribution (1-5 stars)
+        List<Object[]> distRaw = reviewRepository.countRatingsByStarsByEmail(chefEmail);
         Map<Integer, Long> distribution = new HashMap<>();
         // Initialize 1-5 with 0
         for (int i = 1; i <= 5; i++)
@@ -52,9 +43,9 @@ public class ChefReviewServiceImpl implements ChefReviewService {
 
         return ChefReviewsDTO.builder()
                 .averageRating(avg)
-                .totalReviews(visibleReviews.size())
+                .totalReviews(reviews.size())
                 .ratingDistribution(distribution)
-                .reviews(visibleReviews)
+                .reviews(reviews)
                 .build();
     }
 }

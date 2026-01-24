@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>ChefSystem | Book Personal Chefs</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/landing.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="hero-section">
+        <!-- Animated Blobs -->
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+
+        <div class="content-wrapper">
+            <h1 class="main-title">Culinary Excellence<br>At Your Doorstep</h1>
+            <p class="subtitle">Experience fine dining in the comfort of your home. Connect with verified professional
+                chefs for any occasion.</p>
+
+            <div class="cards-container">
+
+                <!-- Customer Card -->
+                <div class="role-card customer">
+                    <div class="role-icon" style="color: #FF8E53;">
+                        <i class="fa-solid fa-utensils"></i>
+                    </div>
+                    <div class="card-title">I want a Chef</div>
+                    <div class="card-desc">
+                        Browse menus, read reviews, and book a private chef for your next meal or event.
+                    </div>
+                    <div class="btn-group">
+                        <a th:href="@{/auth/register}" class="btn btn-primary">Sign Up</a>
+                        <a th:href="@{/auth/login}" class="btn btn-outline">Log In</a>
+                    </div>
+                </div>
+
+                <!-- Chef Card -->
+                <div class="role-card chef">
+                    <div class="role-icon" style="color: #4facfe;">
+                        <i class="fa-solid fa-hat-chef"></i>
+                    </div>
+                    <div class="card-title">I am a Chef</div>
+                    <div class="card-desc">
+                        Manage bookings, set your rates, and grow your culinary business with us.
+                    </div>
+                    <div class="btn-group">
+                        <a th:href="@{/chef/register}" class="btn btn-primary">Join as Chef</a>
+                        <a th:href="@{/chef/login}" class="btn btn-outline">Chef Login</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>My Payments | ChefSystem</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/customer-auth.css}">
+    <link rel="stylesheet" th:href="@{/css/customer-sidebar.css}">
+    <style>
+        .payments-container {
+            padding: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            font-weight: 500;
+        }
+
+        td {
+            padding: 15px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-PAID {
+            background: rgba(104, 211, 145, 0.2);
+            color: #68d391;
+            border: 1px solid #68d391;
+        }
+
+        .status-CREATED {
+            background: rgba(246, 173, 85, 0.2);
+            color: #f6ad55;
+            border: 1px solid #f6ad55;
+        }
+
+        .status-FAILED {
+            background: rgba(252, 129, 129, 0.2);
+            color: #fc8181;
+            border: 1px solid #fc8181;
+        }
+
+        .status-REFUNDED {
+            background: rgba(99, 102, 241, 0.2);
+            color: #6366f1;
+            border: 1px solid #6366f1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="app-container">
+        <div th:replace="~{customer/layout/sidebar :: sidebar('payments')}"></div>
+
+        <main class="main-content" style="flex-grow:1;">
+            <div class="payments-container">
+                <div class="glass-card">
+                    <h2 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-receipt"></i> Payment History</h2>
+                    <div class="table-container">
+                        <table th:if="${not #lists.isEmpty(payments)}">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Booking ID</th>
+                                    <th>Amount</th>
+                                    <th>Method</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="p : ${payments}">
+                                    <td th:text="${#temporals.format(p.createdAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+                                    <td th:text="'#' + ${p.booking.id}">#123</td>
+                                    <td th:text="${p.currency} + ' ' + ${p.amount}">INR 500</td>
+                                    <td>Razorpay</td>
+                                    <td>
+                                        <span th:class="'status-badge status-' + ${p.status}"
+                                            th:text="${p.status}">PAID</span>
+                                    </td>
+                                    <td>
+                                        <a th:if="${p.status == 'CREATED'}"
+                                            th:href="@{/customer/bookings/success(id=${p.booking.id})}"
+                                            class="btn-primary" style="padding: 5px 12px; font-size: 0.8rem;">Pay
+                                            Now</a>
+                                        <span th:unless="${p.status == 'CREATED'}">-</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div th:if="${#lists.isEmpty(payments)}" class="empty-state">
+                            <i class="fa-solid fa-wallet" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                            <p>No payment history found. Book a chef to get started!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

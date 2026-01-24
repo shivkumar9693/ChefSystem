@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>User Growth Report</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>User Growth Report</h1>
+            <a th:href="@{/admin/reports}" class="btn btn-secondary">← Back to Reports</a>
+        </div>
+
+        <!-- Filters -->
+        <div class="glass-card mb-4">
+            <form th:action="@{/admin/reports/user-growth}" method="get" class="flex gap-2">
+                <div>
+                    <label class="text-xs text-muted">Start Date</label>
+                    <input type="date" name="startDate" th:value="${report.startDate}" class="form-input">
+                </div>
+                <div>
+                    <label class="text-xs text-muted">End Date</label>
+                    <input type="date" name="endDate" th:value="${report.endDate}" class="form-input">
+                </div>
+                <div style="align-self: flex-end;">
+                    <button type="submit" class="btn btn-primary">Generate Report</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-3 mb-4">
+            <div class="glass-card">
+                <h4 class="text-muted text-sm">Total New Users</h4>
+                <h2 class="text-primary" th:text="${report.totalUsers}">0</h2>
+            </div>
+            <div class="glass-card">
+                <h4 class="text-muted text-sm">Customers</h4>
+                <h2 th:text="${report.customerCount}">0</h2>
+            </div>
+            <div class="glass-card">
+                <h4 class="text-muted text-sm">Chefs</h4>
+                <h2 th:text="${report.chefCount}">0</h2>
+            </div>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="glass-card mb-4">
+            <h3>Export Options</h3>
+            <div class="flex gap-2 mt-2">
+                <a th:href="@{/admin/reports/user-growth/export/csv(startDate=${report.startDate},endDate=${report.endDate})}"
+                    class="btn btn-success">📄 Export CSV</a>
+                <a th:href="@{/admin/reports/user-growth/export/excel(startDate=${report.startDate},endDate=${report.endDate})}"
+                    class="btn btn-primary">📊 Export Excel</a>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="glass-card">
+            <h3>New Registrations</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Service returns 'users' list as report.users -->
+                    <tr th:each="user : ${report.users}">
+                        <td th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}">Date</td>
+                        <td th:text="${user.fullName}">Name</td>
+                        <td th:text="${user.email}">Email</td>
+                        <td th:text="${user.role}">Role</td>
+                        <td>
+                            <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(user.status)}"
+                                th:text="${user.status}">ACTIVE</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

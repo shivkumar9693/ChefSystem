@@ -31,6 +31,9 @@ public class SecurityConfig {
   private final ChefUserDetailsService chefUserDetailsService;
   private final AdminUserDetailsService adminUserDetailsService;
   private final ChefAuthSuccessHandler chefAuthSuccessHandler;
+  private final ChefAccountStatusFilter chefAccountStatusFilter;
+  private final CustomerUserDetailsService customerUserDetailsService;
+  private final CustomerAccountStatusFilter customerAccountStatusFilter;
 
   @Bean
   public PasswordEncoder passwordEncoder() {
@@ -48,6 +51,31 @@ public class SecurityConfig {
   }
 
   @Bean
+  @org.springframework.core.annotation.Order(0)
+  public SecurityFilterChain customerFilterChain(HttpSecurity http) throws Exception {
+    http
+        .securityMatcher("/auth/**", "/customer/**", "/api/customer/**", "/password-reset/**")
+        .csrf(Customizer.withDefaults())
+        .userDetailsService(customerUserDetailsService)
+        .authorizeHttpRequests(auth -> auth
+            .requestMatchers("/auth/**", "/css/**", "/js/**", "/webjars/**", "/password-reset/**").permitAll()
+            .requestMatchers("/customer/**", "/api/customer/**").hasRole("CUSTOMER")
+            .anyRequest().authenticated())
+        .formLogin(fl -> fl
+            .loginPage("/auth/login")
+            .loginProcessingUrl("/auth/login")
+            .defaultSuccessUrl("/customer/dashboard", true)
+            .permitAll())
+        .logout(lo -> lo
+            .logoutUrl("/auth/logout")
+            .logoutSuccessUrl("/auth/login?logout")
+            .invalidateHttpSession(true)
+            .deleteCookies("JSESSIONID"))
+        .addFilterAfter(customerAccountStatusFilter, UsernamePasswordAuthenticationFilter.class);
+    return http.build();
+  }
+
+  @Bean
   @org.springframework.core.annotation.Order(1)
   public SecurityFilterChain chefFilterChain(HttpSecurity http) throws Exception {
     http
@@ -55,11 +83,13 @@ public class SecurityConfig {
         .csrf(Customizer.withDefaults())
         .userDetailsService(chefUserDetailsService)
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/chef/register", "/chef/register/**", "/chef/verify-otp", "/chef/login", "/chef/css/**",
+            .requestMatchers("/chef/register", "/chef/register/**", "/chef/verify-otp", "/chef/login",
+                "/chef/suspended", "/chef/css/**",
                 "/chef/js/**", "/css/**", "/favicon.ico")
             .permitAll()
             .requestMatchers("/api/chef/**").hasRole("CHEF")
             .anyRequest().hasRole("CHEF"))
+        .addFilterBefore(chefAccountStatusFilter, UsernamePasswordAuthenticationFilter.class)
         .addFilterAfter(maintenanceFilter, UsernamePasswordAuthenticationFilter.class)
         .formLogin(fl -> fl
             .loginPage("/chef/login")

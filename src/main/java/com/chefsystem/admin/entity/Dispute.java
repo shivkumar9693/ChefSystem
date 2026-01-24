@@ -1,5 +1,6 @@
 package com.chefsystem.admin.entity;
 
+import com.chefsystem.entity.Booking;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -12,8 +13,12 @@ public class Dispute extends BaseEntity {
     private Booking booking;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "raised_by_user_id", nullable = false)
+    @JoinColumn(name = "raised_by_user_id", nullable = true)
     private User raisedBy;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = true)
+    private com.chefsystem.entity.Customer customer;
 
     @Column(columnDefinition = "TEXT", nullable = false)
     private String reason;
@@ -89,5 +94,13 @@ public class Dispute extends BaseEntity {
 
     public void setReopened(boolean reopened) {
         this.reopened = reopened;
+    }
+
+    public com.chefsystem.entity.Customer getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(com.chefsystem.entity.Customer customer) {
+        this.customer = customer;
     }
 }

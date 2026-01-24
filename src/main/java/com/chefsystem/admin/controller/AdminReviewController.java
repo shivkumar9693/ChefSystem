@@ -3,7 +3,7 @@ package com.chefsystem.admin.controller;
 import com.chefsystem.admin.entity.Review;
 import com.chefsystem.admin.service.ChefManagementService;
 import com.chefsystem.admin.service.ReviewService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,13 +13,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/admin/reviews")
 @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+@RequiredArgsConstructor
 public class AdminReviewController {
 
-    @Autowired
-    private ReviewService reviewService;
-
-    @Autowired
-    private ChefManagementService chefService;
+    private final ReviewService reviewService;
+    private final ChefManagementService chefService;
 
     @GetMapping
     public String listReviews(@RequestParam(required = false) Long chefId,

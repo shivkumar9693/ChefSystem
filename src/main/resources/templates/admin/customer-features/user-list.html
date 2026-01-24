@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Customers | Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin-customer-module.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="module-container">
+        <div class="module-header">
+            <h1 class="module-title">Customer Management</h1>
+            <div class="user-info">
+                <span class="badge badge-info">Admin Access</span>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="nav-pills">
+            <a th:href="@{/admin/customer-features/users}" class="nav-link active">Users</a>
+            <a th:href="@{/admin/customer-features/transactions}" class="nav-link">Transactions</a>
+            <a th:href="@{/admin/customer-features/disputes}" class="nav-link">Disputes</a>
+        </nav>
+
+        <!-- Flash Messages -->
+        <div th:if="${successMessage}" class="card" style="border-left: 4px solid var(--success-color); padding: 1rem;">
+            <i class="fas fa-check-circle" style="color: var(--success-color)"></i>
+            <span th:text="${successMessage}"></span>
+        </div>
+        <div th:if="${errorMessage}" class="card" style="border-left: 4px solid var(--danger-color); padding: 1rem;">
+            <i class="fas fa-exclamation-circle" style="color: var(--danger-color)"></i>
+            <span th:text="${errorMessage}"></span>
+        </div>
+
+        <!-- Data Table -->
+        <div class="card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Location</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="customer : ${customers}">
+                            <td th:text="${customer.id}">#1</td>
+                            <td>
+                                <div style="font-weight: 500;" th:text="${customer.fullName}">John Doe</div>
+                                <div style="font-size: 0.75rem; color: #6b7280;"
+                                    th:text="'Joined: ' + ${#temporals.format(customer.createdAt, 'dd MMM yyyy')}">
+                                </div>
+                            </td>
+                            <td th:text="${customer.email}">john@example.com</td>
+                            <td th:text="${customer.phone}">+123456789</td>
+                            <td>
+                                <span th:text="${customer.status}"
+                                    th:class="'badge ' + (${customer.status == T(com.chefsystem.entity.CustomerStatus).ACTIVE} ? 'badge-success' : 
+                                  (${customer.status == T(com.chefsystem.entity.CustomerStatus).SUSPENDED} ? 'badge-danger' : 'badge-warning'))">
+                                    TYPE
+                                </span>
+                            </td>
+                            <td>
+                                <span th:if="${customer.city}"
+                                    th:text="${customer.city} + ', ' + ${customer.country}">NY, USA</span>
+                                <span th:unless="${customer.city}">-</span>
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <form th:if="${customer.status == T(com.chefsystem.entity.CustomerStatus).ACTIVE}"
+                                        th:action="@{'/admin/customer-features/users/' + ${customer.id} + '/block'}"
+                                        method="post"
+                                        onsubmit="return confirm('Are you sure you want to BLOCK this user?');">
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <i class="fas fa-ban" style="margin-right: 0.25rem;"></i> Block
+                                        </button>
+                                    </form>
+
+                                    <form
+                                        th:if="${customer.status == T(com.chefsystem.entity.CustomerStatus).SUSPENDED}"
+                                        th:action="@{'/admin/customer-features/users/' + ${customer.id} + '/unblock'}"
+                                        method="post"
+                                        onsubmit="return confirm('Are you sure you want to UNBLOCK this user?');">
+                                        <button type="submit" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-check" style="margin-right: 0.25rem;"></i> Unblock
+                                        </button>
+                                    </form>
+
+                                    <button class="btn btn-outline btn-sm"
+                                        onclick="alert('View Logs Implemented in Detail Page')">
+                                        <i class="fas fa-history"></i> Logs
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

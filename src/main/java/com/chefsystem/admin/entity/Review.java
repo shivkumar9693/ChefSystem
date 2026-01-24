@@ -1,5 +1,6 @@
 package com.chefsystem.admin.entity;
 
+import com.chefsystem.entity.Booking;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 

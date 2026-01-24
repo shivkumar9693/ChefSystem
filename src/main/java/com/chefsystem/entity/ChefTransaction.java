@@ -1,6 +1,5 @@
 package com.chefsystem.entity;
 
-import com.chefsystem.admin.entity.Booking;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.math.BigDecimal;

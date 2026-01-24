@@ -1,12 +1,7 @@
 package com.chefsystem.service.impl;
 
-import com.chefsystem.entity.ChefAccount;
-import com.chefsystem.entity.Notification;
-import com.chefsystem.entity.NotificationPreference;
-import com.chefsystem.entity.NotificationType;
-import com.chefsystem.repository.ChefAccountRepository;
-import com.chefsystem.repository.NotificationPreferenceRepository;
-import com.chefsystem.repository.NotificationRepository;
+import com.chefsystem.entity.*;
+import com.chefsystem.repository.*;
 import com.chefsystem.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,62 +16,50 @@ public class NotificationServiceImpl implements NotificationService {
     private final NotificationRepository notificationRepository;
     private final NotificationPreferenceRepository preferenceRepository;
     private final ChefAccountRepository chefAccountRepository;
+    private final CustomerRepository customerRepository;
 
     @Override
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public void sendNotification(String recipientEmail, NotificationType type, String title, String message,
             String actionUrl) {
+        String email = recipientEmail.toLowerCase().trim();
 
-        System.out.println("DEBUG: sendNotification called for " + recipientEmail + " type=" + type);
+        ChefAccount chef = chefAccountRepository.findByEmail(email).orElse(null);
+        Customer customer = (chef == null) ? customerRepository.findAllByEmail(email).stream().findFirst().orElse(null)
+                : null;
 
-        ChefAccount chef = chefAccountRepository.findByEmail(recipientEmail).orElse(null);
-        if (chef == null) {
-            System.err.println("ERROR: Recipient not found for email: " + recipientEmail);
-            // Let it throw exception so we catch it in the caller or just return
-            throw new RuntimeException("Recipient not found: " + recipientEmail);
+        if (chef == null && customer == null) {
+            return;
         }
 
-        NotificationPreference prefs = preferenceRepository.findByChef_Email(recipientEmail)
-                .orElseGet(() -> createDefaultPreferences(chef));
+        Notification notification = new Notification();
+        notification.setType(type);
+        notification.setTitle(title);
+        notification.setMessage(message);
+        notification.setActionUrl(actionUrl);
 
-        System.out.println(
-                "DEBUG: Prefs found. inApp=" + prefs.isInAppEnabled() + " shouldNotify=" + shouldNotify(prefs, type));
-
-        if (shouldNotify(prefs, type)) {
-            // In-App Notification
-            System.out.println("DEBUG: Attempting to save notification...");
-            // Force save for SYSTEM_ALERT or VERIFICATION_UPDATE (Admin generic)
-            if (prefs.isInAppEnabled() || type == NotificationType.SYSTEM_ALERT
-                    || type == NotificationType.VERIFICATION_UPDATE) {
-                Notification notification = new Notification();
-                notification.setRecipient(chef);
-                notification.setType(type);
-                notification.setTitle(title);
-                notification.setMessage(message);
-                notification.setActionUrl(actionUrl);
-                notificationRepository.save(notification);
-                System.out.println("DEBUG: Notification SAVED successfully to DB for " + recipientEmail);
-            } else {
-                System.out.println("DEBUG: Notification SKIPPED due to preferences (and not SYSTEM_ALERT)");
-            }
-
-            // Email Notification (Simulation)
-            if (prefs.isEmailEnabled()) {
-                System.out.println("Sending Email to " + recipientEmail + ": " + title + " - " + message);
-            }
+        if (chef != null) {
+            notification.setRecipient(chef);
         } else {
-            System.out.println("DEBUG: shouldNotify returned FALSE");
+            notification.setCustomer(customer);
         }
+
+        notificationRepository.save(notification);
     }
 
     @Override
     public List<Notification> getNotifications(String email) {
-        return notificationRepository.findByRecipient_EmailOrderByCreatedAtDesc(email);
+        List<Notification> chefNotes = notificationRepository.findByRecipient_EmailOrderByCreatedAtDesc(email);
+        List<Notification> custNotes = notificationRepository.findByCustomer_EmailOrderByCreatedAtDesc(email);
+        chefNotes.addAll(custNotes);
+        chefNotes.sort((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()));
+        return chefNotes;
     }
 
     @Override
     public long getUnreadCount(String email) {
-        return notificationRepository.countByRecipient_EmailAndIsReadFalse(email);
+        return notificationRepository.countByRecipient_EmailAndIsReadFalse(email) +
+                notificationRepository.countByCustomer_EmailAndIsReadFalse(email);
     }
 
     @Override

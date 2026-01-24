@@ -43,30 +43,26 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Mock Data for Visual Confirmation -->
-                        <tr>
-                            <td>#1001</td>
-                            <td>2024-03-20</td>
-                            <td>John Doe</td>
-                            <td>Chef Mario</td>
-                            <td>₹2,500.00</td>
-                            <td><span class="badge badge-success">CONFIRMED</span></td>
+                        <tr th:each="b : ${recentBookings}">
+                            <td th:text="'#' + ${b.id}">#1001</td>
+                            <td
+                                th:text="${b.bookingDate != null ? b.bookingDate : #temporals.format(b.createdAt, 'yyyy-MM-dd')}">
+                                2024-03-20</td>
+                            <td
+                                th:text="${b.customer != null ? b.customer.fullName : (b.user != null ? b.user.fullName : 'N/A')}">
+                                Customer Name</td>
+                            <td th:text="${b.chef != null ? b.chef.fullName : 'N/A'}">Chef Name</td>
+                            <td th:text="'₹' + ${#numbers.formatDecimal(b.totalAmount, 1, 'COMMA', 2, 'POINT')}">₹0.00
+                            </td>
+                            <td>
+                                <span class="badge"
+                                    th:classappend="${b.status.name() == 'COMPLETED' ? 'badge-success' : (b.status.name() == 'CANCELLED' ? 'badge-danger' : 'badge-warning')}"
+                                    th:text="${b.status}">PENDING</span>
+                            </td>
                         </tr>
-                        <tr>
-                            <td>#1002</td>
-                            <td>2024-03-19</td>
-                            <td>Jane Smith</td>
-                            <td>Chef Luigi</td>
-                            <td>₹1,800.00</td>
-                            <td><span class="badge badge-success">COMPLETED</span></td>
-                        </tr>
-                        <tr>
-                            <td>#1003</td>
-                            <td>2024-03-18</td>
-                            <td>Alice Kay</td>
-                            <td>Chef Peach</td>
-                            <td>₹3,200.00</td>
-                            <td><span class="badge badge-danger">CANCELLED</span></td>
+                        <tr th:if="${#lists.isEmpty(recentBookings)}">
+                            <td colspan="6" style="text-align: center; padding: 2rem; color: #666;">No dynamic data
+                                found in database.</td>
                         </tr>
                     </tbody>
                 </table>

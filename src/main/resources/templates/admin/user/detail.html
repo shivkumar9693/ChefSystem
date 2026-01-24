@@ -3,232 +3,227 @@
     layout:decorate="~{layout/admin-layout}">
 
 <head>
-    <title>User Details</title>
-    <!-- Ensure CSS is loaded if not in layout -->
-    <style>
-        .tabs {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 2rem;
-            border-bottom: 2px solid #e5e7eb;
-        }
-
-        .tab-btn {
-            background: none;
-            border: none;
-            padding: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            color: #6b7280;
-            border-bottom: 2px solid transparent;
-            margin-bottom: -2px;
-        }
-
-        .tab-btn.active {
-            color: #ea580c;
-            border-bottom-color: #ea580c;
-        }
-
-        .tab-content {
-            display: none;
-            animation: fadeIn 0.3s ease;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-    </style>
+    <title>User Details - ChefSystem</title>
 </head>
 
 <body>
     <div layout:fragment="content">
-        <div class="page-header">
-            <h1>User Profile</h1>
-            <p th:text="${user.fullName}">User Name</p>
+        <div class="page-header mb-4">
+            <h1>User Details</h1>
+            <p>Detailed profile and history for <span th:text="${user.fullName}" class="font-bold">User Name</span></p>
         </div>
 
-        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
-
-        <div class="grid-2-col">
-            <!-- Profile Info -->
-            <div class="glass-card">
-                <h3>Account Details</h3>
-                <div class="detail-row"><span class="label">Full Name:</span> <span th:text="${user.fullName}"></span>
+        <!-- User Overview Cards -->
+        <div class="stats-grid mb-4">
+            <div class="glass-card stat-card">
+                <div class="text-muted text-sm">Full Name</div>
+                <div class="stat-value" th:text="${user.fullName}">John Doe</div>
+            </div>
+            <div class="glass-card stat-card">
+                <div class="text-muted text-sm">Email Address</div>
+                <div class="stat-value" th:text="${user.email}" style="font-size: 1.25rem;">john@example.com</div>
+            </div>
+            <div class="glass-card stat-card">
+                <div class="text-muted text-sm">Account Status</div>
+                <div class="stat-value">
+                    <span class="status" th:classappend="'status-' + ${user.status}"
+                        th:text="${user.status}">ACTIVE</span>
                 </div>
-                <div class="detail-row"><span class="label">Email:</span> <span th:text="${user.email}"></span></div>
-                <div class="detail-row"><span class="label">Phone:</span> <span
-                        th:text="${user.phoneNumber ?: 'Not Provided'}"></span></div>
-                <div class="detail-row"><span class="label">Status:</span>
-                    <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(user.status)}"
-                        th:text="${user.status}"></span>
-                </div>
-                <div class="detail-row"><span class="label">Verification:</span>
+            </div>
+            <div class="glass-card stat-card">
+                <div class="text-muted text-sm">Verification</div>
+                <div class="stat-value">
                     <span class="badge"
                         th:classappend="${user.verificationStatus.name() == 'VERIFIED' ? 'badge-success' : 'badge-warning'}"
-                        th:text="${user.verificationStatus}"></span>
-                </div>
-                <div class="detail-row"><span class="label">Joined On:</span> <span
-                        th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy HH:mm')}"></span></div>
-
-                <div th:if="${user.status.name() == 'SUSPENDED'}" class="alert alert-danger mt-4">
-                    <strong>Suspended:</strong> <span th:text="${user.suspensionReason}"></span><br />
-                    <small>Until: <span th:text="${user.suspensionEndDate}"></span></small>
-                </div>
-                <div th:if="${user.status.name() == 'BLOCKED'}" class="alert alert-danger mt-4">
-                    <strong>Blocked:</strong> <span th:text="${user.suspensionReason}"></span>
-                </div>
-            </div>
-
-            <!-- Actions -->
-            <div class="glass-card">
-                <h3>Actions</h3>
-
-                <div th:if="${user.verificationStatus.name() != 'VERIFIED'}" class="mb-4">
-                    <form th:action="@{'/admin/users/' + ${user.id} + '/verify'}" method="post">
-                        <button class="btn btn-success w-100">Manually Verify Account</button>
-                        <small class="text-muted d-block mt-1">Override automatic verification failures.</small>
-                    </form>
-                </div>
-
-                <div th:if="${user.status.name() == 'ACTIVE'}">
-                    <button type="button" class="btn btn-warning w-100 mb-2"
-                        onclick="document.getElementById('suspendForm').style.display='block'">Suspend Account</button>
-                    <form id="suspendForm" th:action="@{'/admin/users/' + ${user.id} + '/suspend'}" method="post"
-                        style="display:none;" class="glass-card inner-card p-2 mb-2">
-                        <label>Reason</label>
-                        <input type="text" name="reason" class="form-input mb-1" required="required" />
-                        <button class="btn btn-warning w-100">Confirm Suspension</button>
-                    </form>
-
-                    <button type="button" class="btn btn-danger w-100"
-                        onclick="document.getElementById('blockForm').style.display='block'">Block Account</button>
-                    <form id="blockForm" th:action="@{'/admin/users/' + ${user.id} + '/block'}" method="post"
-                        style="display:none;" class="glass-card inner-card p-2 mt-2">
-                        <label>Reason (Permanent)</label>
-                        <input type="text" name="reason" class="form-input mb-1" required="required" />
-                        <button class="btn btn-danger w-100">Confirm Block</button>
-                    </form>
-                </div>
-
-                <div th:if="${user.status.name() != 'ACTIVE'}">
-                    <form th:action="@{'/admin/users/' + ${user.id} + '/reactivate'}" method="post">
-                        <button class="btn btn-success w-100">Reactivate Account</button>
-                    </form>
+                        th:text="${user.verificationStatus}">PENDING</span>
                 </div>
             </div>
         </div>
 
-        <!-- Tabs for History -->
-        <div class="glass-card mt-4">
-            <h3>History & Logs</h3>
+        <div class="grid-2-col">
+            <!-- Details & Actions -->
+            <div>
+                <div class="glass-card mb-4" style="padding: 1.5rem;">
+                    <h3>Account Information</h3>
+                    <hr class="my-3" style="border: 0; border-top: 1px solid #eee;">
+                    <div style="display: grid; gap: 1rem;">
+                        <div class="flex justify-between">
+                            <span class="text-muted">User ID:</span>
+                            <span th:text="${user.id}">101</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-muted">Phone Number:</span>
+                            <span th:text="${user.phoneNumber ?: 'Not provided'}">No Phone</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-muted">Role:</span>
+                            <span th:text="${user.role}">CUSTOMER</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-muted">Joined On:</span>
+                            <span th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy, HH:mm')}">Date</span>
+                        </div>
+                    </div>
 
-            <div class="tabs">
-                <button type="button" class="tab-btn active" onclick="openTab(event, 'Bookings')">Bookings</button>
-                <button type="button" class="tab-btn" onclick="openTab(event, 'Payments')">Payments</button>
-                <button type="button" class="tab-btn" onclick="openTab(event, 'Audit')">Audit Logs</button>
+                    <div class="mt-4 flex" style="gap: 1rem;">
+                        <!-- Actions -->
+                        <form th:if="${user.verificationStatus.name() != 'VERIFIED'}"
+                            th:action="@{'/admin/users/' + ${user.id} + '/verify'}" method="post">
+                            <button type="submit" class="btn btn-primary btn-sm">Verify Account</button>
+                        </form>
+
+                        <form th:if="${user.status.name() == 'ACTIVE'}"
+                            th:action="@{'/admin/users/' + ${user.id} + '/suspend'}" method="post"
+                            style="display: flex; gap: 0.5rem; flex: 1;">
+                            <input type="text" name="reason" placeholder="Suspension reason..." class="form-input"
+                                style="flex: 1;" required>
+                            <button type="submit" class="btn btn-warning btn-sm">Suspend</button>
+                        </form>
+
+                        <form th:if="${user.status.name() == 'ACTIVE'}"
+                            th:action="@{'/admin/users/' + ${user.id} + '/block'}" method="post"
+                            style="display: flex; gap: 0.5rem; flex: 1;">
+                            <input type="text" name="reason" placeholder="Block reason..." class="form-input"
+                                style="flex: 1;" required>
+                            <button type="submit" class="btn btn-danger btn-sm">Block</button>
+                        </form>
+
+                        <form th:if="${user.status.name() != 'ACTIVE'}"
+                            th:action="@{'/admin/users/' + ${user.id} + '/reactivate'}" method="post">
+                            <button type="submit" class="btn btn-success btn-sm">Reactivate</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Booking History -->
+                <div class="glass-card" style="padding: 1.5rem;">
+                    <h3>Recent Bookings</h3>
+                    <div class="table-container mt-3">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Chef</th>
+                                    <th>Cuisine</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="b : ${bookings}">
+                                    <td th:text="${#temporals.format(b.createdAt, 'dd MMM yyyy')}">Date</td>
+                                    <td th:text="${b.chef != null ? b.chef.fullName : 'N/A'}">
+                                        Chef</td>
+                                    <td>Service</td>
+                                    <td th:text="'₹' + ${b.totalAmount}">Price</td>
+                                    <td><span class="status" th:classappend="'status-' + ${b.status}"
+                                            th:text="${b.status}">PENDING</span></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(bookings)}">
+                                    <td colspan="5" class="text-center py-4">No bookings found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
-            <div id="Bookings" class="tab-content" style="display:block;">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Chef</th>
-                            <th>Cuisine</th>
-                            <th>Amount</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="b : ${bookings}">
-                            <td th:text="${#temporals.format(b.createdAt, 'dd MMM yyyy')}"></td>
-                            <td th:text="${b.chef != null && b.chef.user != null ? b.chef.user.fullName : 'Unknown'}">
-                            </td>
-                            <td th:text="${b.cuisineType}"></td>
-                            <td th:text="${b.amount}"></td>
-                            <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(b.status)}"
-                                    th:text="${b.status}"></span></td>
-                        </tr>
-                        <tr th:if="${#lists.isEmpty(bookings)}">
-                            <td colspan="5" class="text-center">No bookings found.</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+            <!-- Financials & Audit -->
+            <div>
+                <div class="glass-card mb-4" style="padding: 1.5rem;">
+                    <h3>Financial History</h3>
+                    <div class="table-container mt-3">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="p : ${payments}">
+                                    <td th:text="${#temporals.format(p.createdAt, 'dd MMM yyyy')}">Date</td>
+                                    <td th:text="'₹' + ${p.amount}">Sum</td>
+                                    <td><span class="status"
+                                            th:classappend="${p.status == 'PAID' ? 'status-CONFIRMED' : 'status-CANCELLED'}"
+                                            th:text="${p.status}">STATUS</span></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(payments)}">
+                                    <td colspan="3" class="text-center py-4">No transactions found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
 
-            <div id="Payments" class="tab-content" style="display:none;">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Booking ID</th>
-                            <th>Amount</th>
-                            <th>Method</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="p : ${payments}">
-                            <td th:text="${#temporals.format(p.createdAt, 'dd MMM yyyy')}"></td>
-                            <td th:text="${p.booking != null ? p.booking.id : 'N/A'}"></td>
-                            <td th:text="${p.amount} + ' ' + ${p.currency}"></td>
-                            <td>Razorpay</td>
-                            <td><span class="badge"
-                                    th:classappend="${p.status == 'PAID' ? 'badge-success' : 'badge-warning'}"
-                                    th:text="${p.status}"></span></td>
-                        </tr>
-                        <tr th:if="${#lists.isEmpty(payments)}">
-                            <td colspan="5" class="text-center">No payments found.</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div id="Audit" class="tab-content" style="display:none;">
-                <ul class="timeline">
-                    <li th:each="log : ${auditLogs}">
-                        <strong th:text="${log.action}">ACTION</strong>
-                        by <span th:text="${log.performedBy != null ? log.performedBy.email : 'System'}">Admin</span>
-                        at <span th:text="${#temporals.format(log.createdAt, 'dd MMM HH:mm')}">Date</span>
-                        <p th:text="${log.details}" class="text-muted text-sm"></p>
-                    </li>
-                    <li th:if="${#lists.isEmpty(auditLogs)}">No audit logs available.</li>
-                </ul>
+                <div class="glass-card" style="padding: 1.5rem;">
+                    <h3>Security Audit</h3>
+                    <div class="timeline mt-3">
+                        <li th:each="log : ${auditLogs}">
+                            <div class="flex justify-between">
+                                <strong th:text="${log.action}">Action</strong>
+                                <span class="text-muted text-sm"
+                                    th:text="${#temporals.format(log.createdAt, 'dd MMM, HH:mm')}">Time</span>
+                            </div>
+                            <p class="text-sm mt-1" th:text="${log.details}">Details...</p>
+                        </li>
+                        <p th:if="${#lists.isEmpty(auditLogs)}" class="text-center py-4 text-muted">No audit logs found.
+                        </p>
+                    </div>
+                </div>
             </div>
         </div>
-
-        <!-- Script must be INSIDE fragment to be included in layout -->
-        <script th:inline="javascript">
-            /*<![CDATA[*/
-            function openTab(evt, tabName) {
-                var i, tabcontent, tablinks;
-                tabcontent = document.getElementsByClassName("tab-content");
-                for (i = 0; i < tabcontent.length; i++) {
-                    tabcontent[i].style.display = "none";
-                }
-                tablinks = document.getElementsByClassName("tab-btn");
-                for (i = 0; i < tablinks.length; i++) {
-                    tablinks[i].className = tablinks[i].className.replace(" active", "");
-                }
-                var target = document.getElementById(tabName);
-                if (target) target.style.display = "block";
-
-                if (evt && evt.currentTarget) {
-                    evt.currentTarget.className += " active";
-                }
-            }
-            /*]]>*/
-        </script>
     </div>
+
+    <style layout:fragment="page-style">
+        .flex {
+            display: flex;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .mt-1 {
+            margin-top: 0.25rem;
+        }
+
+        .mt-3 {
+            margin-top: 0.75rem;
+        }
+
+        .mt-4 {
+            margin-top: 1rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .my-3 {
+            margin-top: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .py-4 {
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+
+        .font-bold {
+            font-weight: 700;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+    </style>
 </body>
 
 </html>

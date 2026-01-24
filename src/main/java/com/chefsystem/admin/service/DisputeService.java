@@ -2,6 +2,7 @@ package com.chefsystem.admin.service;
 
 import com.chefsystem.admin.entity.*;
 import com.chefsystem.admin.repository.*;
+import com.chefsystem.entity.Booking;
 import com.chefsystem.security.AdminUserDetails;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -57,7 +58,7 @@ public class DisputeService {
         dispute.setResolutionNotes(notes);
 
         // Execute Refund
-        paymentService.processRefund(dispute.getBooking(), dispute.getBooking().getAmount(),
+        paymentService.processRefund(dispute.getBooking(), dispute.getBooking().getTotalAmount(),
                 "Dispute Resolution - Full Refund");
 
         disputeRepository.save(dispute);

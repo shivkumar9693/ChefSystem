@@ -140,6 +140,10 @@ public class ContentService {
         return bannerRepository.findAll();
     }
 
+    public List<Banner> getActiveBanners() {
+        return bannerRepository.findByActiveTrue();
+    }
+
     public Banner getBannerById(Long id) {
         return bannerRepository.findById(id).orElseThrow(() -> new RuntimeException("Banner not found"));
     }

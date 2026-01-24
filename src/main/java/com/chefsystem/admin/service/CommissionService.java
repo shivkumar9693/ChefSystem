@@ -1,6 +1,6 @@
 package com.chefsystem.admin.service;
 
-import com.chefsystem.admin.entity.Booking;
+import com.chefsystem.entity.Booking;
 import com.chefsystem.admin.entity.CommissionRule;
 import com.chefsystem.admin.repository.CommissionRuleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +18,7 @@ public class CommissionService {
 
     public BigDecimal calculateCommission(Booking booking) {
         BigDecimal rate = getApplicableRate(booking);
-        return booking.getAmount().multiply(rate).divide(new BigDecimal("100"));
+        return booking.getTotalAmount().multiply(rate).divide(new BigDecimal("100"));
     }
 
     public BigDecimal getApplicableRate(Booking booking) {

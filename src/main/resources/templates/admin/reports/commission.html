@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Commission Report</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Commission Report</h1>
+            <a th:href="@{/admin/reports}" class="btn btn-secondary">← Back to Reports</a>
+        </div>
+
+        <!-- Filters -->
+        <div class="glass-card mb-4">
+            <form th:action="@{/admin/reports/commission}" method="get" class="flex gap-2">
+                <div>
+                    <label class="text-xs text-muted">Start Date</label>
+                    <input type="date" name="startDate" th:value="${report.startDate}" class="form-input">
+                </div>
+                <div>
+                    <label class="text-xs text-muted">End Date</label>
+                    <input type="date" name="endDate" th:value="${report.endDate}" class="form-input">
+                </div>
+                <div style="align-self: flex-end;">
+                    <button type="submit" class="btn btn-primary">Generate Report</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-3 mb-4">
+            <div class="glass-card">
+                <h4 class="text-muted text-sm">Total Commission</h4>
+                <h2 class="text-success" th:text="'₹' + ${report.totalCommission}">₹0</h2>
+            </div>
+            <div class="glass-card">
+                <h4 class="text-muted text-sm">Payouts Processed</h4>
+                <h2 th:text="${report.payoutCount}">0</h2>
+            </div>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="glass-card mb-4">
+            <h3>Export Options</h3>
+            <div class="flex gap-2 mt-2">
+                <a th:href="@{/admin/reports/commission/export/csv(startDate=${report.startDate},endDate=${report.endDate})}"
+                    class="btn btn-success">📄 Export CSV</a>
+                <a th:href="@{/admin/reports/commission/export/excel(startDate=${report.startDate},endDate=${report.endDate})}"
+                    class="btn btn-primary">📊 Export Excel</a>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="glass-card">
+            <h3>Commission Details</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Booking ID</th>
+                        <th>Total Amount</th>
+                        <th>Payout Amount</th>
+                        <th>Commission</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Service returns 'payouts' list -->
+                    <tr th:each="p : ${report.payouts}">
+                        <td th:text="${#temporals.format(p.createdAt, 'dd MMM yyyy')}">Date</td>
+                        <td>
+                            <a th:href="@{'/admin/bookings/' + ${p.booking.id}}"
+                                th:text="'BK-' + ${p.booking.id}">BK-1</a>
+                        </td>
+                        <td th:text="'₹' + ${p.booking.amount}">₹0</td>
+                        <td th:text="'₹' + ${p.amount}">₹0</td>
+                        <!-- Commission = Booking Amount - Payout Amount -->
+                        <td class="text-success" th:text="'₹' + ${p.booking.amount - p.amount}">₹0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

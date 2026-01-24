@@ -48,6 +48,7 @@
 
                 <div class="nav-section-title">System</div>
                 <a th:href="@{/admin/system/settings}" class="nav-link">⚙️ Settings</a>
+                <a th:href="@{/admin/security}" class="nav-link">🔒 Security</a>
             </div>
 
             <div class="logout-container">
@@ -59,8 +60,10 @@
             </div>
         </nav>
 
-        <main class="main-content" layout:fragment="content">
-            <!-- Content goes here -->
+        <main class="main-content">
+            <div layout:fragment="content">
+                <!-- Fragment content injected here -->
+            </div>
         </main>
     </div>
 </body>

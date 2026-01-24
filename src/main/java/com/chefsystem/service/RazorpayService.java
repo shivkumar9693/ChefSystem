@@ -37,4 +37,13 @@ public class RazorpayService {
 
         return Utils.verifyPaymentSignature(options, keySecret);
     }
+
+    public com.razorpay.Refund refund(String paymentId, double amount) throws RazorpayException {
+        RazorpayClient client = new RazorpayClient(keyId, keySecret);
+        JSONObject refundRequest = new JSONObject();
+        refundRequest.put("amount", (int) (amount * 100)); // amount in paise
+        // refundRequest.put("speed", "normal"); // Optional
+
+        return client.payments.refund(paymentId, refundRequest);
+    }
 }

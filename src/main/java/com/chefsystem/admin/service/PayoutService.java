@@ -2,6 +2,7 @@ package com.chefsystem.admin.service;
 
 import com.chefsystem.admin.entity.*;
 import com.chefsystem.admin.repository.*;
+import com.chefsystem.entity.Booking;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,10 +27,10 @@ public class PayoutService {
     public void createPendingPayout(Booking booking) {
         // Calculate Commission
         var commission = commissionService.calculateCommission(booking);
-        var netAmount = booking.getAmount().subtract(commission);
+        var netAmount = booking.getTotalAmount().subtract(commission);
 
         // Update Booking
-        booking.setAdminCommission(commission);
+        booking.setServiceFee(commission);
 
         Payout payout = new Payout();
         payout.setBooking(booking);

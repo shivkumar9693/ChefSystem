@@ -170,6 +170,104 @@
                 <span th:text="${error}"></span>
             </div>
 
+            <!-- Promo Banners (9.1.9) -->
+            <div th:if="${!#lists.isEmpty(banners)}" class="promo-carousel-container mb-8">
+                <div class="carousel-wrapper">
+                    <div th:each="banner, iter : ${banners}" class="carousel-item"
+                        th:classappend="${iter.index == 0 ? 'active' : ''}">
+                        <a th:href="${banner.linkUrl != null ? banner.linkUrl : '#'}" target="_blank">
+                            <img th:src="${banner.imageUrl}" th:alt="${banner.title}" class="banner-img">
+                            <div class="banner-overlay">
+                                <h2 th:text="${banner.title}">Special Promotion</h2>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div th:if="${#lists.size(banners) > 1}" class="carousel-controls">
+                    <button class="carousel-btn prev" onclick="moveCarousel(-1)">❮</button>
+                    <button class="carousel-btn next" onclick="moveCarousel(1)">❯</button>
+                </div>
+            </div>
+
+            <style>
+                .promo-carousel-container {
+                    position: relative;
+                    width: 100%;
+                    height: 250px;
+                    border-radius: 16px;
+                    overflow: hidden;
+                    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+                    margin-bottom: 2rem;
+                }
+
+                .carousel-wrapper {
+                    display: flex;
+                    height: 100%;
+                    transition: transform 0.5s ease-in-out;
+                }
+
+                .carousel-item {
+                    min-width: 100%;
+                    height: 100%;
+                    position: relative;
+                }
+
+                .banner-img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                }
+
+                .banner-overlay {
+                    position: absolute;
+                    bottom: 0;
+                    left: 0;
+                    right: 0;
+                    padding: 2rem;
+                    background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+                    color: white;
+                }
+
+                .carousel-controls {
+                    position: absolute;
+                    top: 50%;
+                    width: 100%;
+                    display: flex;
+                    justify-content: space-between;
+                    transform: translateY(-50%);
+                    padding: 0 1rem;
+                    pointer-events: none;
+                }
+
+                .carousel-btn {
+                    background: rgba(255, 255, 255, 0.3);
+                    border: none;
+                    color: white;
+                    padding: 1rem;
+                    border-radius: 50%;
+                    cursor: pointer;
+                    pointer-events: auto;
+                    backdrop-filter: blur(5px);
+                    transition: 0.2s;
+                }
+
+                .carousel-btn:hover {
+                    background: rgba(255, 255, 255, 0.5);
+                }
+            </style>
+
+            <script>
+                let currentSlide = 0;
+                function moveCarousel(direction) {
+                    const wrapper = document.querySelector('.carousel-wrapper');
+                    const slides = document.querySelectorAll('.carousel-item');
+                    currentSlide = (currentSlide + direction + slides.length) % slides.length;
+                    wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+                }
+                // Auto-advance
+                setInterval(() => moveCarousel(1), 5000);
+            </script>
+
             <!-- Earnings Overview (2.3) -->
             <div class="dashboard-stats">
                 <div class="stat-card glass-card">
@@ -268,12 +366,13 @@
                                 <tr th:each="booking : ${upcomingBookings}" style="border-bottom: 1px solid #f9fafb;">
                                     <td style="padding: 0.8rem;">
                                         <div style="font-weight: 600;"
-                                            th:text="${#temporals.format(booking.scheduledDate, 'dd MMM')}">12 Oct</div>
-                                        <div style="font-size: 0.85rem; color: #666;"
-                                            th:text="${#temporals.format(booking.scheduledDate, 'HH:mm')}">14:00</div>
+                                            th:text="${#temporals.format(booking.bookingDate, 'dd MMM')}">12 Oct</div>
+                                        <div style="font-size: 0.85rem; color: #666;" th:text="${booking.startTime}">
+                                            14:00</div>
                                     </td>
-                                    <td style="padding: 0.8rem;" th:text="${booking.customer.fullName}">John Doe</td>
-                                    <td style="padding: 0.8rem;" th:text="${booking.cuisineType}">Italian</td>
+                                    <td style="padding: 0.8rem;" th:text="${booking.customer.fullName}">Customer Name
+                                    </td>
+                                    <td style="padding: 0.8rem;">Booking</td>
                                     <td style="padding: 0.8rem;">
                                         <span th:class="'status-badge ' + 'status-' + ${booking.status}"
                                             th:text="${booking.status}">PENDING</span>
@@ -320,14 +419,14 @@
                         <div th:each="booking : ${pastBookings}"
                             style="padding: 1rem; border-bottom: 1px solid #eee; margin-bottom: 0.5rem;">
                             <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
-                                <strong th:text="${booking.cuisineType}">Cuisine</strong>
+                                <strong>Booking</strong>
                                 <span class="text-muted"
-                                    th:text="${#temporals.format(booking.scheduledDate, 'dd MMM yyyy')}">Date</span>
+                                    th:text="${#temporals.format(booking.bookingDate, 'dd MMM yyyy')}">Date</span>
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center;">
                                 <span>
                                     Earnings: <strong style="color: #16a34a;"
-                                        th:text="${'₹' + (booking.amount.subtract(booking.adminCommission != null ? booking.adminCommission : 0))}">₹500</strong>
+                                        th:text="${'₹' + (booking.totalAmount.subtract(booking.serviceFee != null ? booking.serviceFee : 0))}">₹500</strong>
                                 </span>
                                 <span class="status-badge status-COMPLETED">Completed</span>
                             </div>

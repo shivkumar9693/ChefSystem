@@ -1,0 +1,8 @@
+﻿Field	Type	Null	Key	Default	Extra
+id	bigint	NO	PRI	NULL	auto_increment
+amount	decimal(10,2)	NO		NULL	
+description	text	YES		NULL	
+reference_id	varchar(255)	YES		NULL	
+timestamp	datetime(6)	NO		NULL	
+type	enum('PAYMENT_IN','PAYOUT_OUT','REFUND')	NO		NULL	
+booking_id	bigint	NO	MUL	NULL	

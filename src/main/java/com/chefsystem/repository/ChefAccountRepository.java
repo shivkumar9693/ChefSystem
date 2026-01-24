@@ -7,12 +7,24 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
-public interface ChefAccountRepository extends JpaRepository<ChefAccount, Long> {
-    Optional<ChefAccount> findByEmail(String email);
+public interface ChefAccountRepository extends JpaRepository<ChefAccount, Long>,
+                org.springframework.data.jpa.repository.JpaSpecificationExecutor<ChefAccount> {
+        Optional<ChefAccount> findByEmail(String email);
 
-    Optional<ChefAccount> findByPhone(String phone);
+        Optional<ChefAccount> findByPhone(String phone);
 
-    boolean existsByEmail(String email);
+        boolean existsByEmail(String email);
 
-    Page<ChefAccount> findByAccountStatus(ChefStatus status, Pageable pageable);
+        @org.springframework.data.jpa.repository.Query(value = "SELECT ca.*, " +
+                        "(6371 * acos(least(1.0, cos(radians(:lat)) * cos(radians(ca.latitude)) * cos(radians(ca.longitude) - radians(:lng)) + sin(radians(:lat)) * sin(radians(ca.latitude))))) AS distance "
+                        +
+                        "FROM chef_accounts ca " +
+                        "WHERE ca.latitude IS NOT NULL AND ca.longitude IS NOT NULL " +
+                        "HAVING distance < :radius " +
+                        "ORDER BY distance", nativeQuery = true)
+        java.util.List<ChefAccount> findNearbyChefs(@org.springframework.data.repository.query.Param("lat") Double lat,
+                        @org.springframework.data.repository.query.Param("lng") Double lng,
+                        @org.springframework.data.repository.query.Param("radius") Double radius);
+
+        Page<ChefAccount> findByAccountStatus(ChefStatus status, Pageable pageable);
 }

@@ -1,6 +1,6 @@
 package com.chefsystem.service.impl;
 
-import com.chefsystem.admin.repository.BookingRepository;
+import com.chefsystem.repository.BookingRepository;
 import com.chefsystem.dto.ChefEarningsDTO;
 import com.chefsystem.entity.ChefAccount;
 import com.chefsystem.entity.ChefPayoutSettings;

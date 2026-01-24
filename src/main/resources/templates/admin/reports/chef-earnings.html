@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Chef Earnings Report</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <h1>Chef Earnings Report</h1>
+            <a th:href="@{/admin/reports}" class="btn btn-secondary">← Back to Reports</a>
+        </div>
+
+        <!-- Filters -->
+        <div class="glass-card mb-4">
+            <form th:action="@{/admin/reports/chef-earnings}" method="get" class="flex gap-2">
+                <div>
+                    <label class="text-xs text-muted">Start Date</label>
+                    <input type="date" name="startDate" th:value="${report.startDate}" class="form-input">
+                </div>
+                <div>
+                    <label class="text-xs text-muted">End Date</label>
+                    <input type="date" name="endDate" th:value="${report.endDate}" class="form-input">
+                </div>
+                <div>
+                    <label class="text-xs text-muted">Chef ID (Optional)</label>
+                    <input type="number" name="chefId" th:value="${report.chefId}" class="form-input"
+                        placeholder="Chef ID">
+                </div>
+                <div style="align-self: flex-end;">
+                    <button type="submit" class="btn btn-primary">Generate Report</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-3 mb-4">
+            <div class="glass-card">
+                <h4 class="text-muted text-sm">Total Earnings (Payouts)</h4>
+                <h2 class="text-success" th:text="'₹' + ${report.totalEarnings}">₹0</h2>
+            </div>
+            <div class="glass-card">
+                <h4 class="text-muted text-sm">Payout Transactions</h4>
+                <h2 th:text="${report.payoutCount}">0</h2>
+            </div>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="glass-card mb-4">
+            <h3>Export Options</h3>
+            <div class="flex gap-2 mt-2">
+                <a th:href="@{/admin/reports/chef-earnings/export/csv(startDate=${report.startDate},endDate=${report.endDate},chefId=${report.chefId})}"
+                    class="btn btn-success">📄 Export CSV</a>
+                <a th:href="@{/admin/reports/chef-earnings/export/excel(startDate=${report.startDate},endDate=${report.endDate},chefId=${report.chefId})}"
+                    class="btn btn-primary">📊 Export Excel</a>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="glass-card">
+            <h3>Payout History</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Chef Name</th>
+                        <th>Booking ID</th>
+                        <th>Gross Booking</th>
+                        <th>Net Payout</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Service returns 'payouts' list -->
+                    <tr th:each="p : ${report.payouts}">
+                        <td th:text="${#temporals.format(p.createdAt, 'dd MMM yyyy')}">Date</td>
+                        <!-- Check for nulls before accessing nested properties -->
+                        <td th:text="${p.chef != null and p.chef.user != null ? p.chef.user.fullName : 'Unknown Chef'}">
+                            Chef Name</td>
+                        <td th:text="${p.booking != null ? 'BK-' + p.booking.id : 'N/A'}">BK-00</td>
+                        <td th:text="${p.booking != null ? '₹' + p.booking.amount : '-'}">₹0</td>
+                        <td class="text-success" th:text="'₹' + ${p.amount}">₹0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

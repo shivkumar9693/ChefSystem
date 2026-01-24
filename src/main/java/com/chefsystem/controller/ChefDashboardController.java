@@ -2,7 +2,8 @@ package com.chefsystem.controller;
 
 import com.chefsystem.service.ChefDashboardService;
 import com.chefsystem.entity.AvailabilityStatus;
-import com.chefsystem.admin.entity.Booking;
+import com.chefsystem.entity.Booking;
+import com.chefsystem.entity.BookingStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -19,6 +20,7 @@ public class ChefDashboardController {
     private final ChefDashboardService dashboardService;
     private final com.chefsystem.service.ChefPayoutService payoutService;
     private final com.chefsystem.service.NotificationService notificationService;
+    private final com.chefsystem.admin.service.ContentService contentService;
 
     @GetMapping("/dashboard")
     public String dashboard(Model model, @AuthenticationPrincipal UserDetails userDetails) {
@@ -28,6 +30,7 @@ public class ChefDashboardController {
         model.addAttribute("upcomingBookings", dashboardService.getUpcomingBookings(email));
         model.addAttribute("pastBookings", dashboardService.getPastBookings(email));
         model.addAttribute("earnings", payoutService.getEarningsSummary(email));
+        model.addAttribute("banners", contentService.getActiveBanners());
 
         // Add Notifications for Dashboard Display
         model.addAttribute("recentNotifications",
@@ -38,7 +41,7 @@ public class ChefDashboardController {
 
         // Pass enums for views
         model.addAttribute("availabilityStatuses", AvailabilityStatus.values());
-        model.addAttribute("bookingStatuses", Booking.BookingStatus.values());
+        model.addAttribute("bookingStatuses", BookingStatus.values());
 
         return "chef/dashboard";
     }
@@ -49,7 +52,7 @@ public class ChefDashboardController {
 
     @PostMapping("/booking/{id}/status")
     public String updateBookingStatus(@PathVariable Long id,
-            @RequestParam Booking.BookingStatus status,
+            @RequestParam BookingStatus status,
             @AuthenticationPrincipal UserDetails userDetails,
             RedirectAttributes redirectAttributes) {
         try {

@@ -13,8 +13,12 @@ public class Notification {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "chef_account_id", nullable = false)
+    @JoinColumn(name = "chef_account_id", nullable = true)
     private ChefAccount recipient;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = true)
+    private Customer customer;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

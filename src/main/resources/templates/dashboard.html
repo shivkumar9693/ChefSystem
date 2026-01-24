@@ -10,7 +10,7 @@
 
 <body>
     <!-- Main Content Fragment -->
-    <main class="main-content" layout:fragment="content">
+    <div layout:fragment="content">
         <div class="top-nav">
             <div>
                 <h1 th:text="${pageTitle} ?: 'Dashboard'">Dashboard</h1>
@@ -87,7 +87,7 @@
             /*]]>*/
         </script>
         <script th:src="@{/js/dashboard.js}"></script>
-    </main>
+        </main>
 </body>
 
 </html>

@@ -2,8 +2,8 @@ package com.chefsystem.service.impl;
 
 import com.chefsystem.dto.AvailabilitySlotDto;
 import com.chefsystem.entity.*;
-import com.chefsystem.admin.entity.Booking;
-import com.chefsystem.admin.repository.BookingRepository;
+import com.chefsystem.entity.Booking;
+import com.chefsystem.repository.BookingRepository;
 import com.chefsystem.repository.ChefAvailabilitySlotRepository;
 import com.chefsystem.repository.ChefAccountRepository;
 import com.chefsystem.service.ChefAvailabilityService;
@@ -89,19 +89,19 @@ public class ChefAvailabilityServiceImpl implements ChefAvailabilityService {
                 .orElseThrow(() -> new RuntimeException("Booking not found"));
 
         // Find the slot that matches this booking
-        LocalDate date = booking.getScheduledDate().toLocalDate();
-        java.time.LocalTime start = booking.getScheduledDate().toLocalTime();
+        LocalDate date = booking.getBookingDate();
+        java.time.LocalTime start = booking.getStartTime();
         java.time.LocalTime end = start.plusHours(booking.getDurationHours());
 
         // Find overlapping slots to mark as busy
         List<ChefAvailabilitySlot> slots = slotRepository.findOverlappingSlots(
-                booking.getChefAccount().getId(), date, start, end);
+                booking.getChef().getId(), date, start, end);
 
         if (slots.isEmpty()) {
             // Ideally should match a slot if the booking was based on availability.
             // If not found, we might need to CREATE a busy slot to represent this block.
             // For robustness, let's create a BLOCKING slot.
-            ChefAccount chef = booking.getChefAccount();
+            ChefAccount chef = booking.getChef();
             ChefAvailabilitySlot blockSlot = new ChefAvailabilitySlot();
             blockSlot.setChef(chef);
             blockSlot.setDate(date);

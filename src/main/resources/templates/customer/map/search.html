@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Find Chefs Nearby | ChefSystem</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/customer-auth.css}"> <!-- Reuse base styles -->
+    <link rel="stylesheet" th:href="@{/css/customer-sidebar.css}"> <!-- Reuse sidebar styles -->
+    <link rel="stylesheet" th:href="@{/css/map-style.css}">
+    <style>
+        /* Specific overrides for Map Page */
+        .map-layout-content {
+            flex-grow: 1;
+            padding: 20px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .map-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        /* Adjust map container to take remaining height */
+        .map-container-full {
+            flex-grow: 1;
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            min-height: 500px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="background-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Fragment -->
+        <div th:replace="~{customer/layout/sidebar :: sidebar('map')}"></div>
+
+        <!-- Main Content -->
+        <div class="map-layout-content">
+            <!-- Header inside main content -->
+            <div class="map-header">
+                <h3>Find Nearby Chefs</h3>
+                <div style="font-size: 0.9rem; opacity: 0.8;">
+                    <i class="fa-solid fa-location-dot"></i> <span
+                        th:text="${customer.city != null ? customer.city : 'Unknown Location'}">City</span>
+                </div>
+            </div>
+
+            <!-- Map Container -->
+            <div class="map-container-full">
+
+                <div class="map-controls">
+                    <h4>Location</h4>
+                    <input id="pac-input" class="map-search-box" type="text" placeholder="Search address or city...">
+
+                    <button class="action-btn" onclick="useCurrentLocation()">
+                        <i class="fa-solid fa-location-crosshairs"></i> Use My Location
+                    </button>
+
+                    <button class="action-btn secondary" onclick="searchNearbyChefs()">
+                        <i class="fa-solid fa-magnifying-glass"></i> Search Nearby Chefs
+                    </button>
+
+                    <div style="margin-top: 15px; font-size: 0.85rem; color: #a0aec0;">
+                        Radius: 20km
+                    </div>
+                </div>
+
+                <div id="loader" class="loader-overlay" style="display: none;">
+                    <div style="color: white; font-size: 1.2rem;">
+                        <i class="fa-solid fa-spinner fa-spin"></i> Finding Chefs...
+                    </div>
+                </div>
+
+                <!-- Fallback List View (Visible even if map fails) -->
+                <div id="chef-results-panel" class="chef-results-panel" style="display:none;">
+                    <div class="panel-header">
+                        <h4>Nearby Chefs (<span id="result-count">0</span>)</h4>
+                        <button onclick="toggleResultsPanel()"
+                            style="background:none; border:none; color:white; cursor:pointer;"><i
+                                class="fa-solid fa-times"></i></button>
+                    </div>
+                    <div id="chef-list-container" class="chef-list-scroll">
+                        <!-- Dynamic Content Here -->
+                    </div>
+                </div>
+
+                <div id="google-map"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pass backend simple variables to JS -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const CURRENT_USER_LAT = /*[[${customer.latitude}]]*/ 0;
+        const CURRENT_USER_LNG = /*[[${customer.longitude}]]*/ 0;
+        const CSRF_TOKEN = /*[[${_csrf.token}]]*/ '';
+        const CSRF_HEADER = /*[[${_csrf.headerName}]]*/ '';
+        /*]]>*/
+    </script>
+
+    <!-- Google Maps JS -->
+    <script
+        th:src="@{'https://maps.googleapis.com/maps/api/js?key=' + ${googleMapsApiKey} + '&libraries=places&callback=initMap'}"
+        async defer></script>
+    <script th:src="@{/js/map/map-logic.js}"></script>
+
+</body>
+
+</html>

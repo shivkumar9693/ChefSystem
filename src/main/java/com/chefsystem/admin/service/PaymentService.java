@@ -1,9 +1,10 @@
 package com.chefsystem.admin.service;
 
-import com.chefsystem.admin.entity.Booking;
+import com.chefsystem.entity.Booking;
+import com.chefsystem.entity.BookingStatus;
 import com.chefsystem.admin.entity.Payment;
 import com.chefsystem.admin.entity.Transaction;
-import com.chefsystem.admin.repository.BookingRepository;
+import com.chefsystem.repository.BookingRepository;
 import com.chefsystem.admin.repository.PaymentRepository;
 import com.chefsystem.admin.repository.TransactionRepository;
 import com.chefsystem.service.RazorpayService;
@@ -33,11 +34,11 @@ public class PaymentService {
     // FR-6.1.1 Initiate Escrow (Create Order)
     public Payment initiatePayment(Booking booking) {
         try {
-            Order order = razorpayService.createOrder(booking.getAmount().doubleValue(), "bk_" + booking.getId());
+            Order order = razorpayService.createOrder(booking.getTotalAmount().doubleValue(), "bk_" + booking.getId());
 
             Payment payment = new Payment();
             payment.setBooking(booking);
-            payment.setAmount(booking.getAmount());
+            payment.setAmount(booking.getTotalAmount());
             payment.setRazorpayOrderId(order.get("id"));
             payment.setStatus("CREATED");
 
@@ -50,7 +51,7 @@ public class PaymentService {
     // FR-6.1.5 Track Status (Callback/Verify)
     public void verifyAndCompletePayment(Long bookingId, String paymentId, String signature) {
         Booking booking = bookingRepository.findById(bookingId).orElseThrow();
-        Payment payment = paymentRepository.findByBookingId(bookingId) // Need to add this method to repo
+        Payment payment = paymentRepository.findByBookingId(bookingId)
                 .orElseThrow(() -> new RuntimeException("Payment not found"));
 
         try {
@@ -66,7 +67,7 @@ public class PaymentService {
                         "User payment via Razorpay");
 
                 // Update Booking Status
-                booking.setStatus(Booking.BookingStatus.CONFIRMED);
+                booking.setStatus(BookingStatus.ACCEPTED); // Using ACCEPTED as CONFIRMED equivalent in new Enum
                 bookingRepository.save(booking);
             } else {
                 payment.setStatus("FAILED");
@@ -82,11 +83,15 @@ public class PaymentService {
 
     // FR-6.1.7 Refund
     public void processRefund(Booking booking, BigDecimal amount, String reason) {
-        // Logic to call Razorpay Refund would go here
-        // For now, record the transaction change
+        Payment payment = paymentRepository.findByBookingId(booking.getId()).orElse(null);
+        if (payment != null && "PAID".equals(payment.getStatus())) {
+            // Logic to call Razorpay Refund would go here
+            payment.setStatus("REFUNDED");
+            paymentRepository.save(payment);
 
-        Transaction t = logTransaction(booking, Transaction.TransactionType.REFUND, amount,
-                "REF_" + System.currentTimeMillis(), reason);
+            logTransaction(booking, Transaction.TransactionType.REFUND, amount,
+                    "REF_" + System.currentTimeMillis(), reason);
+        }
     }
 
     private Transaction logTransaction(Booking b, Transaction.TransactionType type, BigDecimal amt, String ref,

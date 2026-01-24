@@ -1,6 +1,6 @@
 package com.chefsystem.controller;
 
-import com.chefsystem.admin.entity.Booking;
+import com.chefsystem.entity.Booking;
 import com.chefsystem.entity.Invoice;
 import com.chefsystem.service.ChefBookingService;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +29,7 @@ public class ChefBookingController {
         Booking booking = bookingService.getBookingDetails(id);
 
         // Security check
-        if (!booking.getChefAccount().getEmail().equals(userDetails.getUsername())) {
+        if (!booking.getChef().getEmail().equals(userDetails.getUsername())) {
             return "redirect:/chef/dashboard";
         }
 
@@ -41,9 +41,11 @@ public class ChefBookingController {
     }
 
     @PostMapping("/{id}/accept")
-    public String acceptBooking(@PathVariable Long id, RedirectAttributes attrs) {
+    public String acceptBooking(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails,
+            RedirectAttributes attrs) {
         try {
-            bookingService.acceptBooking(id);
+            bookingService.updateBookingStatus(id, com.chefsystem.entity.BookingStatus.ACCEPTED,
+                    userDetails.getUsername());
             attrs.addFlashAttribute("success", "Booking accepted.");
         } catch (Exception e) {
             attrs.addFlashAttribute("error", "Error: " + e.getMessage());
@@ -52,9 +54,11 @@ public class ChefBookingController {
     }
 
     @PostMapping("/{id}/reject")
-    public String rejectBooking(@PathVariable Long id, RedirectAttributes attrs) {
+    public String rejectBooking(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails,
+            RedirectAttributes attrs) {
         try {
-            bookingService.rejectBooking(id);
+            bookingService.updateBookingStatus(id, com.chefsystem.entity.BookingStatus.REJECTED,
+                    userDetails.getUsername());
             attrs.addFlashAttribute("success", "Booking rejected.");
         } catch (Exception e) {
             attrs.addFlashAttribute("error", "Error: " + e.getMessage());
@@ -63,9 +67,11 @@ public class ChefBookingController {
     }
 
     @PostMapping("/{id}/start")
-    public String startService(@PathVariable Long id, RedirectAttributes attrs) {
+    public String startService(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails,
+            RedirectAttributes attrs) {
         try {
-            bookingService.startService(id);
+            bookingService.updateBookingStatus(id, com.chefsystem.entity.BookingStatus.IN_PROGRESS,
+                    userDetails.getUsername());
             attrs.addFlashAttribute("success", "Service started.");
         } catch (Exception e) {
             attrs.addFlashAttribute("error", "Error: " + e.getMessage());
@@ -74,9 +80,11 @@ public class ChefBookingController {
     }
 
     @PostMapping("/{id}/complete")
-    public String completeService(@PathVariable Long id, RedirectAttributes attrs) {
+    public String completeService(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails,
+            RedirectAttributes attrs) {
         try {
-            bookingService.completeService(id);
+            bookingService.updateBookingStatus(id, com.chefsystem.entity.BookingStatus.COMPLETED,
+                    userDetails.getUsername());
             attrs.addFlashAttribute("success", "Service completed & invoice generated.");
         } catch (Exception e) {
             attrs.addFlashAttribute("error", "Error: " + e.getMessage());

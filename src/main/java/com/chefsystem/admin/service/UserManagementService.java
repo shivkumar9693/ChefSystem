@@ -1,12 +1,16 @@
 package com.chefsystem.admin.service;
 
 import com.chefsystem.admin.entity.User;
-import com.chefsystem.admin.entity.Booking;
+import com.chefsystem.entity.Booking;
 import com.chefsystem.admin.entity.Payment;
 import com.chefsystem.admin.entity.UserAuditLog;
 import com.chefsystem.admin.entity.AccountStatus;
 import com.chefsystem.admin.entity.VerificationStatus;
 import com.chefsystem.admin.repository.*;
+import com.chefsystem.repository.BookingRepository;
+import com.chefsystem.repository.CustomerRepository;
+import com.chefsystem.entity.Customer;
+import com.chefsystem.entity.CustomerStatus;
 import com.chefsystem.exception.NotFoundException;
 import com.chefsystem.security.AdminUserDetails;
 import jakarta.transaction.Transactional;
@@ -25,10 +29,13 @@ public class UserManagementService {
     private UserRepository userRepository;
 
     @Autowired
-    private UserBookingRepository userBookingRepository; // Specialized or reuse BookingRepository
+    private BookingRepository bookingRepository;
 
     @Autowired
     private PaymentRepository paymentRepository;
+
+    @Autowired
+    private CustomerRepository customerRepository;
 
     @Autowired
     private UserAuditLogRepository auditLogRepository;
@@ -55,7 +62,7 @@ public class UserManagementService {
 
     // FR-4.1.4 View Known Booking History
     public List<Booking> getUserBookings(Long userId) {
-        return userBookingRepository.findByCustomerIdOrderByCreatedAtDesc(userId);
+        return bookingRepository.findByCustomerId(userId);
     }
 
     // FR-4.1.5 View Payment History
@@ -67,13 +74,12 @@ public class UserManagementService {
     public void suspendUser(Long userId, String reason) {
         User user = getUserById(userId);
         user.setStatus(AccountStatus.SUSPENDED);
-        // Default suspension often has a reviewing period, let's say 30 days or
-        // indefinite until manual review
-        // Detailed implementation would allow setting date via UI, simplifying here to
-        // Indefinite/Review Required
         user.setSuspensionEndDate(LocalDateTime.now().plusDays(30));
         user.setSuspensionReason(reason);
         userRepository.save(user);
+
+        // Sync to Customer Table
+        syncCustomerStatus(user.getEmail(), CustomerStatus.SUSPENDED);
 
         logAction("SUSPEND", user.getEmail(), "Reason: " + reason);
     }
@@ -86,6 +92,9 @@ public class UserManagementService {
         user.setSuspensionEndDate(null); // Permanent
         userRepository.save(user);
 
+        // Sync to Customer Table
+        syncCustomerStatus(user.getEmail(), CustomerStatus.BANNED);
+
         logAction("BLOCK", user.getEmail(), "Reason: " + reason);
     }
 
@@ -96,6 +105,9 @@ public class UserManagementService {
         user.setSuspensionReason(null);
         user.setSuspensionEndDate(null);
         userRepository.save(user);
+
+        // Sync to Customer Table
+        syncCustomerStatus(user.getEmail(), CustomerStatus.ACTIVE);
 
         logAction("REACTIVATE", user.getEmail(), "Account reactivated manually.");
     }
@@ -132,5 +144,17 @@ public class UserManagementService {
         }
 
         auditLogRepository.save(log);
+    }
+
+    private void syncCustomerStatus(String email, CustomerStatus status) {
+        try {
+            List<Customer> customers = customerRepository.findAllByEmail(email);
+            for (Customer c : customers) {
+                c.setStatus(status);
+                customerRepository.save(c);
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to sync customer status: " + e.getMessage());
+        }
     }
 }

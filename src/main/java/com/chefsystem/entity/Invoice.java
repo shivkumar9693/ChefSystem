@@ -1,6 +1,6 @@
 package com.chefsystem.entity;
 
-import com.chefsystem.admin.entity.Booking;
+import com.chefsystem.entity.Booking;
 import com.chefsystem.admin.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.Data;

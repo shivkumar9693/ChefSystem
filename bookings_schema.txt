@@ -1,0 +1,30 @@
+﻿Field	Type	Null	Key	Default	Extra
+id	bigint	NO	PRI	NULL	auto_increment
+created_at	datetime(6)	YES		NULL	
+updated_at	datetime(6)	YES		NULL	
+address	varchar(255)	YES		NULL	
+admin_commission	decimal(10,2)	YES		NULL	
+city	varchar(255)	YES		NULL	
+cuisine_type	varchar(255)	NO		NULL	
+duration_hours	int	YES		NULL	
+latitude	double	YES		NULL	
+longitude	double	YES		NULL	
+scheduled_date	datetime(6)	YES		NULL	
+service_end_time	datetime(6)	YES		NULL	
+service_start_time	datetime(6)	YES		NULL	
+special_instructions	text	YES		NULL	
+status	varchar(50)	YES	MUL	PENDING	
+chef_id	bigint	YES	MUL	NULL	
+chef_account_id	bigint	YES	MUL	NULL	
+user_id	bigint	NO	MUL	NULL	
+booking_date	date	NO	MUL	NULL	
+currency	varchar(255)	YES		NULL	
+end_time	time(6)	NO		NULL	
+hourly_rate	decimal(38,2)	NO		NULL	
+rejection_reason	text	YES		NULL	
+service_fee	decimal(38,2)	NO		NULL	
+special_requests	text	YES		NULL	
+start_time	time(6)	NO		NULL	
+tax_amount	decimal(38,2)	NO		NULL	
+total_amount	decimal(38,2)	NO		NULL	
+customer_id	bigint	NO	MUL	NULL	

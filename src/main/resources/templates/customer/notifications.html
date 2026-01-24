@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Notifications | ChefSystem</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/customer-auth.css}">
+    <link rel="stylesheet" th:href="@{/css/customer-sidebar.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .main-content {
+            padding: 2rem 3rem;
+            color: white;
+        }
+
+        .notification-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 15px;
+            transition: all 0.2s;
+        }
+
+        .notification-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .notification-item.unread {
+            background: rgba(255, 255, 255, 0.08);
+            border-left: 4px solid #6366f1;
+        }
+
+        .notification-content {
+            flex-grow: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .notification-message {
+            font-size: 0.95rem;
+            opacity: 0.8;
+            line-height: 1.5;
+        }
+
+        .notification-time {
+            font-size: 0.8rem;
+            opacity: 0.5;
+            margin-top: 8px;
+        }
+
+        .mark-read-btn {
+            background: none;
+            border: none;
+            color: #6366f1;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .mark-read-btn:hover {
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin: 0;
+        }
+
+        .btn-primary {
+            background: #6366f1;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #5558e6;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="app-container">
+        <div th:replace="~{customer/layout/sidebar :: sidebar('notifications')}"></div>
+
+        <main class="main-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <h2>Notifications</h2>
+                    <span th:if="${unreadCount > 0}" th:text="${unreadCount + ' New'}"
+                        style="background: #e53e3e; color: white; font-size: 0.8rem; padding: 4px 12px; border-radius: 20px; font-weight: 600;">
+                    </span>
+                </div>
+
+                <form th:action="@{/customer/notifications/read-all}" method="post" th:if="${unreadCount > 0}">
+                    <button type="submit" class="btn-primary"
+                        style="padding: 10px 20px; border-radius: 10px; font-weight: 500; display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-check-double"></i> Mark All as Read
+                    </button>
+                </form>
+            </div>
+
+            <div th:if="${#lists.isEmpty(notifications)}"
+                style="text-align: center; opacity: 0.6; margin-top: 5rem; display: flex; flex-direction: column; align-items: center;">
+                <div
+                    style="width: 80px; height: 80px; background: rgba(255,255,255,0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                    <i class="fa-solid fa-bell-slash" style="font-size: 2.5rem;"></i>
+                </div>
+                <p style="font-size: 1.1rem;">You're all caught up!</p>
+                <p style="font-size: 0.9rem; opacity: 0.7;">No new notifications at the moment.</p>
+            </div>
+
+            <div th:each="n : ${notifications}" th:classappend="${!n.read ? 'unread' : ''}" class="notification-item">
+                <div style="font-size: 1.5rem; color: #6366f1; padding-top: 2px;">
+                    <i class="fa-solid"
+                        th:classappend="${n.type.name() == 'SYSTEM_ALERT' ? 'fa-triangle-exclamation' : (n.type.name() == 'BOOKING_UPDATE' ? 'fa-calendar-check' : 'fa-info-circle')}"></i>
+                </div>
+                <div class="notification-content">
+                    <div class="notification-title" th:text="${n.title}">Notification Title</div>
+                    <div class="notification-message" th:text="${n.message}">Notification message content details go
+                        here...</div>
+                    <div class="notification-time">
+                        <i class="fa-regular fa-clock" style="font-size: 0.75rem; margin-right: 5px;"></i>
+                        <span th:text="${#temporals.format(n.createdAt, 'dd MMM yyyy, h:mm a')}">Time</span>
+                    </div>
+                </div>
+                <form th:if="${!n.read}" th:action="@{'/customer/notifications/' + ${n.id} + '/read'}" method="post">
+                    <button type="submit" class="mark-read-btn" title="Mark as Read"><i
+                            class="fa-solid fa-check"></i></button>
+                </form>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

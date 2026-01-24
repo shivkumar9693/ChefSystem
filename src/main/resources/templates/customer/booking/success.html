@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Booking Confirmed | ChefSystem</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/customer-auth.css}">
+    <link rel="stylesheet" th:href="@{/css/customer-sidebar.css}">
+    <style>
+        .success-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 600px;
+            margin: 5rem auto;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .icon-circle {
+            width: 80px;
+            height: 80px;
+            background: rgba(104, 211, 145, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            font-size: 2.5rem;
+            color: #68d391;
+            border: 1px solid #68d391;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="app-container">
+        <div th:replace="~{customer/layout/sidebar :: sidebar('')}"></div>
+
+        <div style="flex-grow:1;">
+            <div id="paymentSection">
+                <h2>Booking Request Sent!</h2>
+                <p style="color:#ccc; margin-bottom:2rem; line-height:1.6;">
+                    Your booking request has been successfully created. <br>
+                    <strong>To confirm and hold your slot in escrow, please complete the payment.</strong>
+                </p>
+                <div style="display:flex; gap:10px; justify-content:center;">
+                    <button id="payButton" onclick="initiatePayment()" class="btn-primary"
+                        style="padding:15px 30px; font-size:1.1rem;">
+                        <i class="fa-solid fa-credit-card"></i> Pay to Confirm
+                    </button>
+                </div>
+            </div>
+
+            <div id="successSection" style="display:none;">
+                <div class="icon-circle">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h2>Payment Successful!</h2>
+                <p style="color:#ccc; margin-bottom:2rem; line-height:1.6;">
+                    Your payment is held securely in escrow. <br>
+                    The chef has been notified to prepare for your meal.
+                </p>
+                <div style="display:flex; gap:10px; justify-content:center;">
+                    <a th:href="@{/customer/dashboard}" class="btn-outline"
+                        style="color:white; border:1px solid rgba(255,255,255,0.2); padding:10px 20px; border-radius:8px; text-decoration:none;">Go
+                        to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Razorpay SDK -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script th:inline="javascript">
+        const bookingId = /*[[${bookingId}]]*/ null;
+
+        function initiatePayment() {
+            const btn = document.getElementById('payButton');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+
+            fetch(`/api/payments/initiate?bookingId=${bookingId}`, {
+                method: 'POST'
+            })
+                .then(res => res.json())
+                .then(data => {
+                    const options = {
+                        "key": data.razorpayKey,
+                        "amount": data.amount * 100, // paise
+                        "currency": data.currency,
+                        "name": "ChefSystem Escrow",
+                        "description": "Booking Confirmation",
+                        "order_id": data.orderId,
+                        "handler": function (response) {
+                            verifyPayment(response);
+                        },
+                        "prefill": {
+                            "name": data.customerName,
+                            "email": data.customerEmail,
+                            "contact": data.customerPhone
+                        },
+                        "theme": {
+                            "color": "#6366f1"
+                        },
+                        "modal": {
+                            "ondismiss": function () {
+                                btn.disabled = false;
+                                btn.innerHTML = '<i class="fa-solid fa-credit-card"></i> Pay to Confirm';
+                            }
+                        }
+                    };
+                    const rzp = new Razorpay(options);
+                    rzp.open();
+                    rzp.on('payment.failed', function (response) {
+                        alert("Payment Failed: " + response.error.description);
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fa-solid fa-credit-card"></i> Pay to Confirm';
+                    });
+                })
+                .catch(err => {
+                    alert("Error initiating payment. Please try again.");
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-credit-card"></i> Pay to Confirm';
+                });
+        }
+
+        function verifyPayment(rzpResponse) {
+            fetch('/api/payments/verify', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    razorpayOrderId: rzpResponse.razorpay_order_id,
+                    razorpayPaymentId: rzpResponse.razorpay_payment_id,
+                    razorpaySignature: rzpResponse.razorpay_signature,
+                    bookingId: bookingId
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        document.getElementById('paymentSection').style.display = 'none';
+                        document.getElementById('successSection').style.display = 'block';
+                    } else {
+                        alert("Verification Failed: " + data.message);
+                    }
+                });
+        }
+    </script>
+</body>
+
+</html>

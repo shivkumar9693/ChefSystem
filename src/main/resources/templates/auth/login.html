@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Login | ChefSystem</title>
+    <link rel="stylesheet" th:href="@{/css/customer-auth.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="background-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="auth-container">
+        <div class="auth-header">
+            <h2>Welcome Back</h2>
+            <p>Login to your account</p>
+        </div>
+
+        <div th:if="${param.error}" class="alert alert-error">
+            Invalid credentials. Please try again.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success">
+            You have been logged out.
+        </div>
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+
+        <form th:action="@{/auth/login}" method="post">
+            <div class="form-group">
+                <input type="text" class="form-control" id="username" name="username" placeholder=" " required>
+                <label for="username" class="form-label">Email or Phone</label>
+            </div>
+
+            <div class="form-group">
+                <input type="password" class="form-control" id="password" name="password" placeholder=" " required>
+                <label for="password" class="form-label">Password</label>
+            </div>
+
+            <button type="submit" class="btn-primary">Log In</button>
+        </form>
+
+        <div class="auth-links">
+            <a th:href="@{/auth/forgot-password}">Forgot Password?</a>
+            <br><br>
+            Don't have an account? <a th:href="@{/auth/register}">Sign Up</a>
+        </div>
+    </div>
+</body>
+
+</html>
