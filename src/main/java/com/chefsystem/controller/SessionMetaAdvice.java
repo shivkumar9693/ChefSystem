@@ -24,10 +24,15 @@ public class SessionMetaAdvice {
 
   @ModelAttribute("sessionTimeoutAtEpochMs")
   public Long sessionTimeoutAtEpochMs(Authentication auth, HttpSession session) {
-    if (auth == null || session == null) return null;
+    if (auth == null || session == null)
+      return null;
     int max = session.getMaxInactiveInterval(); // seconds
     long lastAccessed = session.getLastAccessedTime(); // ms epoch
     return lastAccessed + (max * 1000L);
   }
-}
 
+  @ModelAttribute("supportEmail")
+  public String supportEmail() {
+    return props.getSeed().getSuperAdminEmail();
+  }
+}

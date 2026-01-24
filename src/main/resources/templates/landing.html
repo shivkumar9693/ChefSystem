@@ -58,6 +58,128 @@
         </div>
     </div>
 
+    <!-- Modern Sticky Footer -->
+    <footer class="landing-footer">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a th:href="@{/legal/TERMS}" class="footer-link">Terms of Service</a>
+                <span class="footer-dot">•</span>
+                <a th:href="@{/legal/PRIVACY}" class="footer-link">Privacy Policy</a>
+                <span class="footer-dot">•</span>
+                <a th:href="@{/legal/SERVICE_RULES}" class="footer-link">Service Rules</a>
+                <span class="footer-dot">•</span>
+                <a th:href="@{/legal/CANCELLATION}" class="footer-link">Cancellation Policy</a>
+                <span class="footer-dot">•</span>
+                <a th:href="@{/legal/faq}" class="footer-link">FAQs</a>
+                <span class="footer-dot">•</span>
+                <a th:href="'mailto:' + ${supportEmail}" class="footer-link">Contact Us</a>
+            </div>
+            <div class="footer-copyright">
+                &copy;2026 ChefSystem 👨‍🍳 — Culinary Excellence Delivered
+                Built with ❤️ by Shiv Kumar Thakur. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .hero-section {
+            flex-grow: 1;
+            /* Pushes the footer down */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .landing-footer {
+            background: rgba(26, 26, 46, 0.8);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem 0;
+            width: 100%;
+            z-index: 10;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+            padding: 0 2rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-link {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .footer-link:hover {
+            color: #FF8E53;
+            transform: translateY(-2px);
+        }
+
+        .footer-dot {
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 0.8rem;
+        }
+
+        .footer-copyright {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 768px) {
+            .footer-links {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .footer-dot {
+                display: none;
+            }
+        }
+    </style>
+
+    <script>
+        // Disable Right Click
+        document.addEventListener('contextmenu', event => event.preventDefault());
+
+        // Disable keyboard shortcuts for inspecting
+        document.onkeydown = function (e) {
+            if (e.keyCode == 123) { // F12
+                return false;
+            }
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) { // Ctrl+Shift+I
+                return false;
+            }
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) { // Ctrl+Shift+C
+                return false;
+            }
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) { // Ctrl+Shift+J
+                return false;
+            }
+            if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) { // Ctrl+U
+                return false;
+            }
+        }
+    </script>
 </body>
 
 </html>

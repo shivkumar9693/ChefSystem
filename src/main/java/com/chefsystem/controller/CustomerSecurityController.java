@@ -10,7 +10,7 @@ import com.chefsystem.service.TwoFactorAuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -20,7 +20,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.chefsystem.admin.repository.UserRepository;
 import com.chefsystem.security.CustomerUserDetails;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import com.chefsystem.admin.entity.User.Role;
 import java.time.LocalDateTime;
 
@@ -32,7 +31,6 @@ public class CustomerSecurityController {
     private final TwoFactorAuthService twoFactorAuthService;
     private final AuditLogService auditLogService;
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
 
     private User getAuthenticatedUser(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {

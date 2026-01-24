@@ -92,7 +92,7 @@
         </p>
         <a th:href="@{/auth/logout}" class="btn">Logout</a>
 
-        <a href="mailto:support@chefsystem.com" class="support-link">Contact Support</a>
+        <a th:href="'mailto:' + ${supportEmail}" class="support-link">Contact Support</a>
     </div>
 </body>
 

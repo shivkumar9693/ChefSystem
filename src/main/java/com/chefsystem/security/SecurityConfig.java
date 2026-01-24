@@ -58,7 +58,9 @@ public class SecurityConfig {
         .csrf(Customizer.withDefaults())
         .userDetailsService(customerUserDetailsService)
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/auth/**", "/css/**", "/js/**", "/webjars/**", "/password-reset/**").permitAll()
+            .requestMatchers("/auth/**", "/css/**", "/js/**", "/webjars/**", "/password-reset/**",
+                "/customer/support/faq")
+            .permitAll()
             .requestMatchers("/customer/**", "/api/customer/**").hasRole("CUSTOMER")
             .anyRequest().authenticated())
         .formLogin(fl -> fl
@@ -120,7 +122,8 @@ public class SecurityConfig {
             .maxSessionsPreventsLogin(!props.getSecurity().getSession().isExpireOldSessionOnNewLogin())
             .sessionRegistry(sessionRegistry()))
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/", "/assets/**", "/css/**", "/js/**", "/images/**", "/webfonts/**", "/uploads/**",
+            .requestMatchers("/", "/legal/**", "/assets/**", "/css/**", "/js/**", "/images/**", "/webfonts/**",
+                "/uploads/**",
                 "/webjars/**",
                 "/error",
                 "/favicon.ico")
@@ -130,7 +133,7 @@ public class SecurityConfig {
             .requestMatchers("/admin/super/**").hasRole("SUPER_ADMIN") // FR-ADM-AUTH-11
             .requestMatchers("/admin/api/**").hasAnyRole("ADMIN", "SUPER_ADMIN") // FR-ADM-AUTH-15
             .requestMatchers("/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN") // FR-ADM-AUTH-11
-            .anyRequest().denyAll())
+            .anyRequest().permitAll())
         .addFilterBefore(captchaValidationFilter, UsernamePasswordAuthenticationFilter.class)
         .addFilterAfter(twoFactorEnforcementFilter, UsernamePasswordAuthenticationFilter.class)
         .addFilterAfter(maintenanceFilter, TwoFactorEnforcementFilter.class)
