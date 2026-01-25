@@ -7,145 +7,137 @@
 </head>
 
 <body>
-    <main layout:fragment="content" class="main-content">
-        <div class="top-nav">
-            <div>
-                <h1>System Configuration</h1>
-                <p class="text-muted">Manage global platform settings, finance, and maintenance.</p>
-            </div>
+    <div layout:fragment="content">
+        <div class="page-header mb-6">
+            <h1>System Configuration</h1>
+            <p>Manage global platform settings, finance, and maintenance.</p>
         </div>
 
         <!-- Alert Notifications -->
-        <div th:if="${success}" class="glass-card"
-            style="background: rgba(16, 185, 129, 0.1); border-color: #10b981; padding: 1rem; margin-bottom: 2rem; color: #10b981;">
-            <p th:text="${success}"></p>
+        <div th:if="${success}" class="glass-card mb-4"
+            style="background: rgba(16, 185, 129, 0.1); border-color: #10b981; color: #064e3b; padding: 1rem;">
+            <div class="flex gap-2">
+                <span>✅</span>
+                <span th:text="${success}">Success message</span>
+            </div>
         </div>
-        <div th:if="${error}" class="glass-card"
-            style="background: rgba(239, 68, 68, 0.1); border-color: #ef4444; padding: 1rem; margin-bottom: 2rem; color: #ef4444;">
-            <p th:text="${error}"></p>
+        <div th:if="${error}" class="glass-card mb-4"
+            style="background: rgba(239, 68, 68, 0.1); border-color: #ef4444; color: #7f1d1d; padding: 1rem;">
+            <div class="flex gap-2">
+                <span>⚠️</span>
+                <span th:text="${error}">Error message</span>
+            </div>
         </div>
 
-        <div class="settings-grid">
+        <div class="grid-2-col">
             <!-- Left Column: Settings Form -->
-            <div class="glass-card" style="padding: 2rem;">
-                <form th:action="@{/admin/system/settings/update}" th:object="${settings}" method="post">
-                    <input type="hidden" th:field="*{id}" />
-                    <input type="hidden" th:field="*{maintenanceModeActive}" />
+            <div class="flex-col gap-4">
+                <div class="glass-card">
+                    <form th:action="@{/admin/system/settings/update}" th:object="${settings}" method="post">
+                        <input type="hidden" th:field="*{id}" />
+                        <input type="hidden" th:field="*{maintenanceModeActive}" />
 
-                    <!-- Section: Operational Settings -->
-                    <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
-                        <span>⚙️</span> Operational Settings
-                    </h3>
+                        <!-- Section: Operational Settings -->
+                        <h3 class="mb-4 text-muted uppercase text-sm font-bold">⚙️ Operational Settings</h3>
+                        <div class="grid-2-col mb-6" style="gap: 1.5rem;">
+                            <div class="form-group">
+                                <label>Service Radius (km)</label>
+                                <input type="number" step="0.1" th:field="*{serviceRadiusKm}" required
+                                    class="form-input" />
+                                <small class="text-muted mt-2">Default radius for chef availability search.</small>
+                            </div>
+                            <div class="form-group">
+                                <label>Max Booking Hours</label>
+                                <input type="number" th:field="*{maxBookingHours}" required class="form-input" />
+                                <small class="text-muted mt-2">Maximum duration allowed per booking.</small>
+                            </div>
+                            <div class="form-group">
+                                <label>Cancellation Window (Hours)</label>
+                                <input type="number" th:field="*{cancellationWindowHours}" required
+                                    class="form-input" />
+                                <small class="text-muted mt-2">Free cancellation allowed before this time.</small>
+                            </div>
+                        </div>
 
-                    <div class="form-grid"
-                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
-                        <div class="form-group">
-                            <label>Service Radius (km)</label>
-                            <input type="number" step="0.1" th:field="*{serviceRadiusKm}" required
-                                class="form-control" />
-                            <small class="text-muted">Default radius for chef availability search.</small>
+                        <!-- Section: Financial Settings -->
+                        <div class="mb-6" style="border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                            <h3 class="mb-4 text-muted uppercase text-sm font-bold">💰 Financial Configuration</h3>
+                            <div class="grid-2-col" style="gap: 1.5rem;">
+                                <div class="form-group">
+                                    <label>Tax Type</label>
+                                    <input type="text" th:field="*{taxType}" required class="form-input" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Tax Rate (%)</label>
+                                    <input type="number" step="0.01" th:field="*{taxRate}" required
+                                        class="form-input" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Default Currency</label>
+                                    <select th:field="*{defaultCurrency}" class="form-input">
+                                        <option value="INR">Indian Rupee (INR)</option>
+                                        <option value="USD">US Dollar (USD)</option>
+                                        <option value="EUR">Euro (EUR)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Supported Currencies</label>
+                                    <input type="text" th:field="*{supportedCurrencies}" required class="form-input" />
+                                </div>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label>Max Booking Hours</label>
-                            <input type="number" th:field="*{maxBookingHours}" required class="form-control" />
-                            <small class="text-muted">Maximum duration allowed per booking.</small>
+
+                        <!-- Section: Maintenance Control -->
+                        <div class="mb-6" style="border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                            <h3 class="mb-4 text-muted uppercase text-sm font-bold">🛠️ Maintenance Control</h3>
+                            <div class="form-group">
+                                <label>Maintenance Message</label>
+                                <textarea th:field="*{maintenanceMessage}" rows="3" class="form-input"></textarea>
+                                <small class="text-muted mt-2">Message displayed to users during maintenance.</small>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label>Cancellation Window (Hours)</label>
-                            <input type="number" th:field="*{cancellationWindowHours}" required class="form-control" />
-                            <small class="text-muted">Window before booking to allow free cancellation.</small>
+
+                        <div class="text-right mt-4">
+                            <button type="submit" class="btn btn-primary">Save Configuration</button>
                         </div>
+                    </form>
+                </div>
+
+                <!-- Maintenance Toggle Card -->
+                <div class="glass-card flex" style="justify-content: space-between; align-items: center;">
+                    <div>
+                        <h3 class="font-bold">Maintenance Mode</h3>
+                        <p class="text-muted text-sm">Restrict app access for all users instantly.</p>
                     </div>
-
-                    <!-- Section: Financial Settings -->
-                    <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
-                        <span>💰</span> Financial Configuration
-                    </h3>
-
-                    <div class="form-grid"
-                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
-                        <div class="form-group">
-                            <label>Tax Type</label>
-                            <input type="text" th:field="*{taxType}" required class="form-control" />
-                            <small class="text-muted">e.g., GST, VAT, Service Tax.</small>
-                        </div>
-                        <div class="form-group">
-                            <label>Tax Rate (%)</label>
-                            <input type="number" step="0.01" th:field="*{taxRate}" required class="form-control" />
-                        </div>
-                        <div class="form-group">
-                            <label>Default Currency</label>
-                            <select th:field="*{defaultCurrency}" class="form-control">
-                                <option value="INR">Indian Rupee (INR)</option>
-                                <option value="USD">US Dollar (USD)</option>
-                                <option value="EUR">Euro (EUR)</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Supported Currencies (Comma separated)</label>
-                            <input type="text" th:field="*{supportedCurrencies}" required class="form-control" />
-                        </div>
-                    </div>
-
-                    <!-- Section: Maintenance Mode -->
-                    <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
-                        <span>🛠️</span> Maintenance Control
-                    </h3>
-
-                    <div class="form-group" style="margin-bottom: 2rem;">
-                        <label>Maintenance Message</label>
-                        <textarea th:field="*{maintenanceMessage}" rows="3" class="form-control"></textarea>
-                        <small class="text-muted">Displayed to users when maintenance is active.</small>
-                    </div>
-
-                    <div style="text-align: right;">
-                        <button type="submit" class="btn" style="padding: 0.8rem 2rem; font-weight: 600;">Apply
-                            Configuration</button>
-                    </div>
-                </form>
-
-                <!-- Section: Maintenance Control (Independent) -->
-                <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(0,0,0,0.1);">
-                    <h3
-                        style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem;">
-                        <span>🛠️</span> Maintenance Status
-                    </h3>
-                    <div
-                        style="display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.05); padding: 1rem; border-radius: 8px;">
-                        <div>
-                            <strong>Maintenance Mode</strong>
-                            <p class="text-muted" style="font-size: 0.8rem; margin: 0;">Restricts app access for
-                                users and chefs.</p>
-                        </div>
-                        <!-- Isolated form for toggle -->
-                        <form th:action="@{/admin/system/settings/maintenance/toggle}" method="post" style="margin: 0;">
-                            <label class="switch">
-                                <input type="checkbox" th:checked="${settings.maintenanceModeActive}"
-                                    onchange="this.form.submit()">
-                                <span class="slider round"></span>
-                            </label>
-                        </form>
-                    </div>
+                    <form th:action="@{/admin/system/settings/maintenance/toggle}" method="post" style="margin: 0;">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <label class="switch">
+                            <input type="checkbox" th:checked="${settings.maintenanceModeActive}"
+                                onchange="this.form.submit()">
+                            <span class="slider round"></span>
+                        </label>
+                    </form>
                 </div>
             </div>
 
             <!-- Right Column: Versions & Logs -->
-            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <div class="flex-col gap-4">
                 <!-- Version History -->
-                <div class="glass-card" style="padding: 1.5rem;">
-                    <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">⏳ Settings Versioning</h3>
+                <div class="glass-card">
+                    <h3 class="mb-4 font-bold">Settings Versioning</h3>
                     <div style="max-height: 300px; overflow-y: auto;">
-                        <table style="width: 100%; font-size: 0.85rem;">
+                        <table class="data-table">
                             <thead>
                                 <tr>
-                                    <th>Version</th>
+                                    <th>Ver</th>
                                     <th>Date</th>
                                     <th>By</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr th:each="v : ${versions}">
-                                    <td th:text="'v' + ${v.versionNumber}">v1</td>
+                                    <td><span class="badge badge-secondary" th:text="'v' + ${v.versionNumber}">v1</span>
+                                    </td>
                                     <td th:text="${#temporals.format(v.changedAt, 'dd MMM HH:mm')}">Date</td>
                                     <td th:text="${v.changedBy}">Admin</td>
                                 </tr>
@@ -154,71 +146,33 @@
                     </div>
                 </div>
 
-                <!-- Audit Logs Summary -->
-                <div class="glass-card" style="padding: 1.5rem;">
-                    <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">📜 Audit Trail (Recent)</h3>
+                <!-- Audit Logs -->
+                <div class="glass-card">
+                    <h3 class="mb-4 font-bold">Recent Activity</h3>
                     <div style="max-height: 400px; overflow-y: auto;">
                         <div th:each="log : ${auditLogs}"
-                            style="padding: 0.75rem 0; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 0.8rem;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.2rem;">
-                                <strong th:text="${log.action}" style="color: var(--primary);">ACTION</strong>
-                                <span class="text-muted"
-                                    th:text="${#temporals.format(log.timestamp, 'dd MMM HH:mm')}">Timestamp</span>
+                            style="padding: 0.75rem 0; border-bottom: 1px solid var(--border-color);">
+                            <div class="flex" style="justify-content: space-between; margin-bottom: 0.25rem;">
+                                <strong class="text-sm" th:text="${log.action}">ACTION</strong>
+                                <span class="text-xs text-muted"
+                                    th:text="${#temporals.format(log.timestamp, 'dd MMM HH:mm')}">Time</span>
                             </div>
-                            <p style="margin: 0;">Changed by: <span th:text="${log.performedBy}">Admin</span></p>
-                            <p style="margin: 0;">IP: <span th:text="${log.ipAddress}">0.0.0.0</span></p>
+                            <p class="text-sm text-muted" style="margin: 0;">
+                                <span th:text="${log.performedBy}">Admin</span> • <span
+                                    th:text="${log.ipAddress}">IP</span>
+                            </p>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Custom styles for this page -->
+        <!-- Toggle Switch CSS (if not in global) -->
         <style>
-            .settings-grid {
-                display: grid;
-                grid-template-columns: 2fr 1fr;
-                gap: 2rem;
-            }
-
-            @media (max-width: 1024px) {
-                .settings-grid {
-                    grid-template-columns: 1fr;
-                }
-            }
-
-            .form-group {
-                margin-bottom: 1rem;
-            }
-
-            .form-group label {
-                display: block;
-                margin-bottom: 0.5rem;
-                font-weight: 600;
-                font-size: 0.9rem;
-            }
-
-            .form-control {
-                width: 100%;
-                padding: 0.75rem;
-                border: 1px solid rgba(0, 0, 0, 0.1);
-                border-radius: 8px;
-                background: rgba(255, 255, 255, 0.5);
-                transition: all 0.3s;
-            }
-
-            .form-control:focus {
-                outline: none;
-                border-color: var(--primary);
-                background: #fff;
-                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
-            }
-
-            /* Toggle Switch Style */
             .switch {
                 position: relative;
                 display: inline-block;
-                width: 50px;
+                width: 44px;
                 height: 24px;
             }
 
@@ -235,8 +189,9 @@
                 left: 0;
                 right: 0;
                 bottom: 0;
-                background-color: #ccc;
-                transition: .4s;
+                background-color: #cbd5e1;
+                transition: .3s;
+                border-radius: 34px;
             }
 
             .slider:before {
@@ -247,7 +202,8 @@
                 left: 3px;
                 bottom: 3px;
                 background-color: white;
-                transition: .4s;
+                transition: .3s;
+                border-radius: 50%;
             }
 
             input:checked+.slider {
@@ -255,18 +211,10 @@
             }
 
             input:checked+.slider:before {
-                transform: translateX(26px);
-            }
-
-            .slider.round {
-                border-radius: 34px;
-            }
-
-            .slider.round:before {
-                border-radius: 50%;
+                transform: translateX(20px);
             }
         </style>
-    </main>
+    </div>
 </body>
 
 </html>

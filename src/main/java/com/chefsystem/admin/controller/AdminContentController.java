@@ -83,4 +83,41 @@ public class AdminContentController {
         redirectAttributes.addFlashAttribute("successMessage", "Banner deleted.");
         return "redirect:/admin/content/banners";
     }
+
+    // Content Pages Management (FR-9.1.3 - FR-9.1.5)
+    @GetMapping("/pages")
+    public String listContentPages(Model model) {
+        model.addAttribute("pages", contentService.getAllContentPages());
+        return "admin/content/pages";
+    }
+
+    @GetMapping("/pages/{key}/edit")
+    public String editContentPage(@PathVariable String key, Model model) {
+        model.addAttribute("page", contentService.getContentPageByKey(key));
+        model.addAttribute("history", contentService.getVersionHistory(key));
+        return "admin/content/page-form";
+    }
+
+    @PostMapping("/pages/save")
+    public String saveContentPage(@ModelAttribute com.chefsystem.admin.entity.ContentPage page,
+            RedirectAttributes redirectAttributes) {
+        contentService.saveContentPage(page);
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Content page '" + page.getPageKey() + "' saved successfully.");
+        return "redirect:/admin/content/pages";
+    }
+
+    @PostMapping("/pages/{id}/publish")
+    public String publishPage(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        contentService.publishContentPage(id);
+        redirectAttributes.addFlashAttribute("successMessage", "Page published.");
+        return "redirect:/admin/content/pages";
+    }
+
+    @PostMapping("/pages/{id}/unpublish")
+    public String unpublishPage(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        contentService.unpublishContentPage(id);
+        redirectAttributes.addFlashAttribute("successMessage", "Page unpublished.");
+        return "redirect:/admin/content/pages";
+    }
 }

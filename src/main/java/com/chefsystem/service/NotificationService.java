@@ -20,4 +20,6 @@ public interface NotificationService {
     NotificationPreference getPreferences(String email);
 
     void updatePreferences(String email, NotificationPreference preferences);
+
+    void sendEmail(String to, String subject, String content);
 }

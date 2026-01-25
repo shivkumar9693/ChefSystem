@@ -41,18 +41,54 @@ public class DashboardService {
 
         // Load Chart Data
         stats.setCuisineDemand(getCuisineDemandData());
-        // Trends logic would need date manipulation, keeping simple for DTO population
+        stats.setBookingTrends(getBookingTrendsData());
 
         return stats;
     }
 
     private Map<String, Long> getCuisineDemandData() {
-        // Note: Logic disabled during migration as cuisine type moved to Chef entity
-        // from Booking.
-        // List<Object[]> results = bookingRepository.findCuisineDemand();
         Map<String, Long> demandMap = new HashMap<>();
-        // Mock or Future implementation:
-        // demandMap.put("Italian", 10L);
-        return demandMap;
+        List<com.chefsystem.entity.Booking> bookings = bookingRepository.findAllCompletedWithChef();
+
+        for (com.chefsystem.entity.Booking booking : bookings) {
+            if (booking.getChef() != null && booking.getChef().getSpecialties() != null) {
+                String[] specialties = booking.getChef().getSpecialties().split(",");
+                for (String s : specialties) {
+                    String cuisine = s.trim();
+                    if (!cuisine.isEmpty()) {
+                        demandMap.put(cuisine, demandMap.getOrDefault(cuisine, 0L) + 1);
+                    }
+                }
+            }
+        }
+
+        // Return top 5 for cleaner chart
+        return demandMap.entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                .limit(5)
+                .collect(java.util.stream.Collectors.toMap(
+                        Map.Entry::getKey,
+                        Map.Entry::getValue,
+                        (e1, e2) -> e1,
+                        java.util.LinkedHashMap::new));
+    }
+
+    private Map<String, Long> getBookingTrendsData() {
+        Map<String, Long> trends = new java.util.LinkedHashMap<>();
+        // Last 7 days
+        java.time.LocalDateTime sevenDaysAgo = java.time.LocalDateTime.now().minusDays(7);
+        try {
+            List<Object[]> results = bookingRepository.findBookingTrends(sevenDaysAgo);
+            for (Object[] row : results) {
+                // row[0] is Date, row[1] is Count
+                String dateStr = row[0].toString();
+                Long count = ((Number) row[1]).longValue();
+                trends.put(dateStr, count);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            // Fallback empty
+        }
+        return trends;
     }
 }

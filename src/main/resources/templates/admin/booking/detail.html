@@ -8,7 +8,7 @@
 
 <body>
     <div layout:fragment="content">
-        <div class="page-header">
+        <div class="page-header mb-6">
             <h1>Booking Details</h1>
             <p th:text="'Reference ID: #' + ${booking.id}"></p>
         </div>
@@ -16,113 +16,170 @@
         <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
         <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
-        <div class="grid-2-col">
+        <div class="grid-2-col my-4">
             <!-- Main Details -->
-            <div class="glass-card">
-                <h3>Reservation Info</h3>
-                <div class="detail-row"><span class="label">Status:</span>
-                    <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(booking.status)}"
-                        th:text="${booking.status}"></span>
+            <div class="glass-card" style="padding: 0; overflow: hidden;">
+                <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid #e2e8f0; background: #f8fafc;">
+                    <h3 style="margin: 0; font-size: 1.125rem; color: #0f172a; font-weight: 600;">Reservation Info</h3>
                 </div>
-                <div class="detail-row"><span class="label">Date:</span> <span
-                        th:text="${#temporals.format(booking.bookingDate, 'EEEE, dd MMM yyyy')}"></span></div>
-                <div class="detail-row"><span class="label">Time:</span> <span
-                        th:text="${booking.startTime} + ' - ' + ${booking.endTime}"></span></div>
-                <div class="detail-row"><span class="label">Total Amount:</span> <span
-                        th:text="${booking.totalAmount}"></span></div>
-                <div class="detail-row"><span class="label">Service Fee:</span> <span
-                        th:text="${booking.serviceFee}"></span></div>
+                <div style="padding: 1.5rem;">
+                    <!-- Status Banner -->
+                    <div style="margin-bottom: 2rem;">
+                        <div class="text-muted text-sm font-bold mb-1">Current Status</div>
+                        <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(booking.status)}"
+                            th:text="${booking.status}" style="font-size: 0.9rem; padding: 0.35rem 0.75rem;"></span>
+                    </div>
 
-                <h4 class="mt-4">Parties Involved</h4>
-                <div class="detail-row"><span class="label">Customer:</span> <a
-                        th:href="@{'/admin/users/' + ${booking.customer.id}}"
-                        th:text="${booking.customer.fullName}"></a></div>
-                <div class="detail-row"><span class="label">Chef:</span>
-                    <a th:if="${booking.chef != null}" th:href="@{'/admin/chefs/' + ${booking.chef.id}}"
-                        th:text="${booking.chef.fullName}"></a>
-                    <span th:if="${booking.chef == null}">Unknown</span>
+                    <!-- Grid Stats -->
+                    <div style="display: grid; grid-template-columns: 140px 1fr; gap: 1.25rem; align-items: start;">
+                        <!-- Date -->
+                        <div class="text-muted text-sm font-bold">Booking Date</div>
+                        <div class="text-main font-bold"
+                            th:text="${#temporals.format(booking.bookingDate, 'EEEE, dd MMM yyyy')}"></div>
+
+                        <!-- Time -->
+                        <div class="text-muted text-sm font-bold">Time Slot</div>
+                        <div class="text-main" th:text="${booking.startTime} + ' - ' + ${booking.endTime}"></div>
+
+                        <!-- Cost -->
+                        <div class="text-muted text-sm font-bold">Total Amount</div>
+                        <div class="text-main font-bold" style="color: #4f46e5; font-size: 1.1rem;"
+                            th:text="${booking.totalAmount}"></div>
+
+                        <div class="text-muted text-sm font-bold">Service Fee</div>
+                        <div class="text-main" th:text="${booking.serviceFee}"></div>
+                    </div>
+                </div>
+
+                <!-- Parties Involved -->
+                <div style="border-top: 1px solid #e2e8f0; padding: 1.5rem;">
+                    <h4
+                        style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin-bottom: 0.75rem; font-weight: 700;">
+                        Parties Involved
+                    </h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div
+                            style="background: #f8fafc; padding: 1rem; border-radius: 0.5rem; border: 1px solid #e2e8f0;">
+                            <div class="text-muted text-sm" style="margin-bottom: 0.25rem;">Customer</div>
+                            <a th:href="@{'/admin/users/' + ${booking.customer.id}}" class="font-bold text-main"
+                                style="text-decoration: none; color: #6366f1;">
+                                <i class="fa-solid fa-user" style="margin-right: 0.5rem;"></i>
+                                <span th:text="${booking.customer.fullName}"></span>
+                            </a>
+                        </div>
+                        <div
+                            style="background: #f8fafc; padding: 1rem; border-radius: 0.5rem; border: 1px solid #e2e8f0;">
+                            <div class="text-muted text-sm" style="margin-bottom: 0.25rem;">Assigned Chef</div>
+                            <a th:if="${booking.chef != null}" th:href="@{'/admin/chefs/' + ${booking.chef.id}}"
+                                class="font-bold text-main" style="text-decoration: none; color: #6366f1;">
+                                <i class="fa-solid fa-fire-burner" style="margin-right: 0.5rem;"></i>
+                                <span th:text="${booking.chef.fullName}"></span>
+                            </a>
+                            <span th:if="${booking.chef == null}" class="text-muted italic">No Chef Assigned</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- Actions & Overrides -->
-            <div class="glass-card">
-                <h3>Management Actions</h3>
-
-                <button class="btn btn-secondary w-100 mb-2" onclick="toggleVisibility('overrideForm')">Manually
-                    Override Details</button>
-                <form id="overrideForm" th:action="@{'/admin/bookings/' + ${booking.id} + '/update'}" method="post"
-                    style="display:none;" class="inner-card p-2 mb-2">
-                    <label>Change Status</label>
-                    <select name="status" class="form-input mb-1">
-                        <option th:each="s : ${allStatuses}" th:value="${s}" th:text="${s}"
-                            th:selected="${s == booking.status}"></option>
-                    </select>
-
-                    <label>Reassign Chef</label>
-                    <select name="chefId" class="form-input mb-1">
-                        <option value="">Select Chef...</option>
-                        <option th:each="c : ${allChefs}" th:value="${c.id}" th:text="${c.fullName}"
-                            th:selected="${booking.chef != null and c.id == booking.chef.id}"></option>
-                    </select>
-
-                    <label>Reschedule Date & Time</label>
-                    <input type="datetime-local" name="scheduledDate" class="form-input mb-2">
-
-                    <button class="btn btn-primary w-100">Save Overrides</button>
-                </form>
-
-                <div
-                    th:if="${booking.status.name() != 'CANCELLED' && booking.status.name() != 'REFUNDED' && booking.status.name() != 'COMPLETED'}">
-                    <button class="btn btn-danger w-100 mb-2" onclick="toggleVisibility('cancelForm')">Force Cancel
-                        Booking</button>
-                    <form id="cancelForm" th:action="@{'/admin/bookings/' + ${booking.id} + '/cancel'}" method="post"
-                        style="display:none;" class="inner-card p-2">
-                        <label>Reason*</label>
-                        <input type="text" name="reason" class="form-input mb-2" required>
-                        <button class="btn btn-danger w-100">Confirm Cancellation</button>
-                    </form>
+            <div class="glass-card" style="padding: 0; overflow: hidden; height: fit-content;">
+                <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid #e2e8f0; background: #fff;">
+                    <h3 style="margin: 0; font-size: 1.125rem; font-weight: 600;">Manage Booking</h3>
                 </div>
 
-                <div class="mt-4">
-                    <button class="btn btn-warning w-100" onclick="toggleVisibility('refundForm')">Process
-                        Refund</button>
-                    <form id="refundForm" th:action="@{'/admin/bookings/' + ${booking.id} + '/refund'}" method="post"
-                        style="display:none;" class="inner-card p-2 mt-2">
-                        <label>Refund Type</label>
-                        <div class="flex gap-2">
-                            <label><input type="radio" name="fullRefund" value="true" checked> Full</label>
-                            <label><input type="radio" name="fullRefund" value="false"> Partial</label>
-                        </div>
-                        <label>Partial Amount</label>
-                        <input type="number" name="amount" step="0.01" class="form-input mb-2">
-                        <button class="btn btn-warning w-100">Initiate Refund</button>
+                <div style="padding: 1.5rem;">
+                    <button class="btn btn-secondary w-100 mb-3" style="justify-content: space-between;"
+                        onclick="toggleVisibility('overrideForm')">
+                        <span>Edit Details</span>
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+
+                    <form id="overrideForm" th:action="@{'/admin/bookings/' + ${booking.id} + '/update'}" method="post"
+                        style="display:none; background: #f8fafc; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; margin-bottom: 1rem;">
+                        <label class="text-sm">Change Status</label>
+                        <select name="status" class="form-input mb-3">
+                            <option th:each="s : ${allStatuses}" th:value="${s}" th:text="${s}"
+                                th:selected="${s == booking.status}"></option>
+                        </select>
+
+                        <label class="text-sm">Reassign Chef</label>
+                        <select name="chefId" class="form-input mb-3">
+                            <option value="">Select Chef...</option>
+                            <option th:each="c : ${allChefs}" th:value="${c.id}" th:text="${c.fullName}"
+                                th:selected="${booking.chef != null and c.id == booking.chef.id}"></option>
+                        </select>
+
+                        <label class="text-sm">Reschedule</label>
+                        <input type="datetime-local" name="scheduledDate" class="form-input mb-3">
+
+                        <button class="btn btn-primary w-100 btn-sm">Save Overrides</button>
                     </form>
+
+                    <div class="mt-4"
+                        th:if="${booking.status.name() != 'CANCELLED' && booking.status.name() != 'REFUNDED' && booking.status.name() != 'COMPLETED'}">
+                        <button class="btn btn-danger w-100 mb-2" onclick="toggleVisibility('cancelForm')">Force
+                            Cancel</button>
+                        <form id="cancelForm" th:action="@{'/admin/bookings/' + ${booking.id} + '/cancel'}"
+                            method="post"
+                            style="display:none; background: #fef2f2; padding: 1rem; border-radius: 0.5rem; border: 1px solid #fee2e2;">
+                            <label class="text-sm text-danger">Reason for Cancellation</label>
+                            <input type="text" name="reason" class="form-input mb-2" required
+                                style="background: white;">
+                            <button class="btn btn-danger btn-sm w-100">Confirm</button>
+                        </form>
+                    </div>
+
+                    <div class="mt-4" style="border-top: 1px solid #e2e8f0; padding-top: 1.5rem;">
+                        <button class="btn btn-warning w-100" onclick="toggleVisibility('refundForm')">Process
+                            Refund</button>
+                        <form id="refundForm" th:action="@{'/admin/bookings/' + ${booking.id} + '/refund'}"
+                            method="post"
+                            style="display:none; background: #fffbeb; padding: 1rem; border-radius: 0.5rem; border: 1px solid #fcd34d; margin-top: 0.5rem;">
+                            <label class="text-sm">Refund Type</label>
+                            <div class="flex gap-4 mb-2">
+                                <label class="flex gap-2" style="align-items: center;"><input type="radio"
+                                        name="fullRefund" value="true" checked> Full</label>
+                                <label class="flex gap-2" style="align-items: center;"><input type="radio"
+                                        name="fullRefund" value="false"> Partial</label>
+                            </div>
+                            <label class="text-sm">Partial Amount</label>
+                            <input type="number" name="amount" step="0.01" class="form-input mb-2"
+                                style="background: white;">
+                            <button class="btn btn-warning btn-sm w-100">Initiate Refund</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Audit Log -->
-        <div class="glass-card mt-4">
-            <h3>Audit Trail</h3>
-            <ul class="timeline">
-                <li th:each="log : ${auditLogs}">
-                    <strong th:text="${log.action}">ACTION</strong>
-                    by <span th:text="${log.adminEmail ?: 'System'}">Admin</span>
-                    at <span th:text="${#temporals.format(log.createdAt, 'dd MMM HH:mm')}">Date</span>
-                    <p th:text="${log.details}" class="text-muted text-sm"></p>
-                </li>
-                <li th:if="${#lists.isEmpty(auditLogs)}">No audit records found.</li>
-            </ul>
+        <div class="glass-card mt-6" style="padding: 0; overflow: hidden;">
+            <div style="padding: 1rem 1.5rem; border-bottom: 1px solid #e2e8f0; background: #f1f5f9;">
+                <h3
+                    style="margin: 0; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b;">
+                    Audit Trail</h3>
+            </div>
+            <div style="padding: 1.5rem;">
+                <ul class="timeline">
+                    <li th:each="log : ${auditLogs}">
+                        <strong th:text="${log.action}" style="color: #0f172a;">ACTION</strong>
+                        by <span th:text="${log.adminEmail ?: 'System'}">Admin</span>
+                        at <span th:text="${#temporals.format(log.createdAt, 'dd MMM HH:mm')}"
+                            class="text-muted text-sm">Date</span>
+                        <p th:text="${log.details}" class="text-muted text-sm mt-1"></p>
+                    </li>
+                    <li th:if="${#lists.isEmpty(auditLogs)}">No audit records found.</li>
+                </ul>
+            </div>
         </div>
+        <script th:inline="javascript">
+            function toggleVisibility(id) {
+                var el = document.getElementById(id);
+                if (el.style.display === 'none') el.style.display = 'block';
+                else el.style.display = 'none';
+            }
+        </script>
     </div>
-
-    <script th:inline="javascript">
-        function toggleVisibility(id) {
-            var el = document.getElementById(id);
-            if (el.style.display === 'none') el.style.display = 'block';
-            else el.style.display = 'none';
-        }
-    </script>
 </body>
 
 </html>

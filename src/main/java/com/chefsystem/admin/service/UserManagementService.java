@@ -62,13 +62,23 @@ public class UserManagementService {
 
     // FR-4.1.4 View Known Booking History
     public List<Booking> getUserBookings(Long userId) {
-        return bookingRepository.findByCustomerId(userId);
+        User user = getUserById(userId);
+        // Link Admin User to App Customer via Email
+        return customerRepository.findByEmail(user.getEmail())
+                .map(customer -> bookingRepository.findByCustomerId(customer.getId()))
+                .orElse(java.util.Collections.emptyList());
     }
 
     // FR-4.1.5 View Payment History
     public List<Payment> getUserPayments(Long userId) {
-        return paymentRepository.findByCustomerId(userId);
+        User user = getUserById(userId);
+        return customerRepository.findByEmail(user.getEmail())
+                .map(customer -> paymentRepository.findByCustomerId(customer.getId()))
+                .orElse(java.util.Collections.emptyList());
     }
+
+    @Autowired
+    private com.chefsystem.service.NotificationService notificationService;
 
     // FR-4.1.6 Suspend User Account
     public void suspendUser(Long userId, String reason) {
@@ -82,6 +92,15 @@ public class UserManagementService {
         syncCustomerStatus(user.getEmail(), CustomerStatus.SUSPENDED);
 
         logAction("SUSPEND", user.getEmail(), "Reason: " + reason);
+
+        // Notify Customer
+        notificationService.sendNotification(
+                user.getEmail(),
+                com.chefsystem.entity.NotificationType.SYSTEM_ALERT,
+                "Account Suspended",
+                "Your account has been temporarily suspended. Reason: " + reason,
+                "/customer/dashboard" // Assuming dashboard or support page
+        );
     }
 
     // FR-4.1.7 Block User Account
@@ -96,6 +115,14 @@ public class UserManagementService {
         syncCustomerStatus(user.getEmail(), CustomerStatus.BANNED);
 
         logAction("BLOCK", user.getEmail(), "Reason: " + reason);
+
+        // Notify Customer
+        notificationService.sendNotification(
+                user.getEmail(),
+                com.chefsystem.entity.NotificationType.SYSTEM_ALERT,
+                "Account Blocked",
+                "Your account has been permanently blocked due to violations. Reason: " + reason,
+                "/customer/dashboard");
     }
 
     // FR-4.1.8 Reactivate User Account
@@ -110,6 +137,14 @@ public class UserManagementService {
         syncCustomerStatus(user.getEmail(), CustomerStatus.ACTIVE);
 
         logAction("REACTIVATE", user.getEmail(), "Account reactivated manually.");
+
+        // Notify Customer
+        notificationService.sendNotification(
+                user.getEmail(),
+                com.chefsystem.entity.NotificationType.SYSTEM_ALERT,
+                "Account Reactivated",
+                "Your account has been reactivated. You can now log in and book chefs.",
+                "/customer/dashboard");
     }
 
     // FR-4.1.9 Manual Account Verification
@@ -119,6 +154,14 @@ public class UserManagementService {
         userRepository.save(user);
 
         logAction("VERIFY_MANUAL", user.getEmail(), "Manual verification by admin.");
+
+        // Notify Customer
+        notificationService.sendNotification(
+                user.getEmail(),
+                com.chefsystem.entity.NotificationType.VERIFICATION_UPDATE,
+                "Account Verified",
+                "Your account identity has been verified by our administration.",
+                "/customer/dashboard");
     }
 
     // FR-4.1.11 Audit User Actions (Get Logs)

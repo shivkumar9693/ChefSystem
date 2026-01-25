@@ -78,11 +78,10 @@
         <script th:inline="javascript">
             /*<![CDATA[*/
             window.dashboardData = {
-                cuisineLabels: /*[[${stats.cuisineDemand.keySet()}]]*/[],
-                cuisineValues: /*[[${stats.cuisineDemand.values()}]]*/[],
-                // Trends would need date keys passed from backend, keeping simple for now
-                trendLabels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-                trendValues: [12, 19, 3, 5, 2, 3, 9]
+                cuisineLabels: /*[[${stats.cuisineDemand != null ? stats.cuisineDemand.keySet() : {}}]]*/[],
+                cuisineValues: /*[[${stats.cuisineDemand != null ? stats.cuisineDemand.values() : {}}]]*/[],
+                trendLabels: /*[[${stats.bookingTrends != null ? stats.bookingTrends.keySet() : {}}]]*/[],
+                trendValues: /*[[${stats.bookingTrends != null ? stats.bookingTrends.values() : {}}]]*/[]
             };
             /*]]>*/
         </script>

@@ -56,8 +56,11 @@ public interface BookingRepository extends JpaRepository<Booking, Long>, JpaSpec
         @Query("SELECT SUM(b.serviceFee) FROM Booking b WHERE b.status = 'COMPLETED'")
         BigDecimal calculateTotalCommission();
 
-        @Query("SELECT b.createdAt, COUNT(b) FROM Booking b WHERE b.createdAt >= :startDate GROUP BY b.createdAt")
+        @Query("SELECT  DATE(b.createdAt) as date, COUNT(b) FROM Booking b WHERE b.createdAt >= :startDate GROUP BY DATE(b.createdAt) ORDER BY date ASC")
         List<Object[]> findBookingTrends(@Param("startDate") LocalDateTime startDate);
+
+        @Query("SELECT b FROM Booking b LEFT JOIN FETCH b.chef WHERE b.status IN ('COMPLETED', 'ACCEPTED')")
+        List<Booking> findAllCompletedWithChef();
 
         List<Booking> findByCreatedAtBetween(LocalDateTime start, LocalDateTime end);
 

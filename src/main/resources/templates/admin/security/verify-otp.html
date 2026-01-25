@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <title>Verify Security Change</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-header mb-6">
+            <h1>Verify Identity</h1>
+            <p>Please enter the verification code sent to your email to confirm this change.</p>
+        </div>
+
+        <div class="glass-card mb-4" style="max-width: 600px;">
+            <div th:if="${error}" class="mb-4"
+                style="color: #991b1b; background: #fef2f2; padding: 0.75rem; border-radius: 0.5rem; font-size: 0.9rem;">
+                ⚠️ <span th:text="${error}">Error message</span>
+            </div>
+
+            <form th:action="@{/admin/security/verify}" method="post">
+                <div class="form-group">
+                    <label>Verification Code (OTP)</label>
+                    <input type="text" name="otp" required class="form-control" autocomplete="off"
+                        placeholder="Enter 6-digit code" maxlength="6"
+                        style="letter-spacing: 0.2rem; font-size: 1.2rem; text-align: center; width: 200px;">
+                    <small class="text-muted mt-2">Check your email inbox.</small>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">Verify & Update</button>
+                    <a th:href="@{/admin/security}" class="btn btn-secondary" style="margin-left: 1rem;">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>

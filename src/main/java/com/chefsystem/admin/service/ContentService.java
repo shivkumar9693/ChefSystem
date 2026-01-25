@@ -60,10 +60,16 @@ public class ContentService {
     }
 
     public ContentPage getContentPageByKey(String pageKey) {
+        // Try exact match
         return contentPageRepository.findByPageKey(pageKey)
+                // Try Uppercase
+                .or(() -> contentPageRepository.findByPageKey(pageKey.toUpperCase()))
+                // Try Lowercase
+                .or(() -> contentPageRepository.findByPageKey(pageKey.toLowerCase()))
+                // Fallback to new
                 .orElseGet(() -> {
                     ContentPage page = new ContentPage();
-                    page.setPageKey(pageKey);
+                    page.setPageKey(pageKey.toUpperCase()); // Default to UPPER for consistency
                     page.setTitle(pageKey.replace("_", " "));
                     page.setContent("");
                     return page;

@@ -15,7 +15,7 @@ public class MailServiceImpl implements MailService {
 
   private final JavaMailSender mailSender;
 
-  @org.springframework.beans.factory.annotation.Value("${spring.mail.username}")
+  @org.springframework.beans.factory.annotation.Value("${spring.mail.username:noreply@chefsystem.com}")
   private String fromEmail;
 
   @Override

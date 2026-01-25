@@ -145,7 +145,25 @@ public class ChefBookingServiceImpl implements ChefBookingService {
             customerRepository.save(customer);
         }
 
-        return bookingRepository.save(booking);
+        Booking savedBooking = bookingRepository.save(booking);
+
+        // Notify Chef about new booking
+        try {
+            String chefEmail = chef.getEmail();
+            String title = "New Booking Request";
+            String message = String.format("You have a new booking request from %s for %s at %s. Total: ₹%s",
+                    customer.getFullName(), request.getDate(), request.getStartTime(), cost.getTotalAmount());
+
+            notificationService.sendNotification(chefEmail,
+                    com.chefsystem.entity.NotificationType.BOOKING_REQUEST,
+                    title,
+                    message,
+                    "/chef/booking/" + savedBooking.getId());
+        } catch (Exception e) {
+            System.err.println("Failed to notify chef: " + e.getMessage());
+        }
+
+        return savedBooking;
     }
 
     private final com.chefsystem.admin.service.PaymentService paymentService;
@@ -169,29 +187,55 @@ public class ChefBookingServiceImpl implements ChefBookingService {
         booking.setStatus(status);
         bookingRepository.save(booking);
 
-        // Send Notification
-        String title = "Booking Status Updated";
-        String message = "Booking #" + bookingId + " status changed to " + status;
+        // Prepare Notification Data
+        String chefTitle = "Booking Status Updated";
+        String chefMessage = "Booking #" + bookingId + " status changed to " + status;
+        String custTitle = "Booking Status Update";
+        String custMessage = "Your booking with Chef " + booking.getChef().getFullName() + " is now " + status;
+
         com.chefsystem.entity.NotificationType type = com.chefsystem.entity.NotificationType.SYSTEM_ALERT;
 
         if (status == BookingStatus.ACCEPTED) {
-            title = "Booking Accepted";
-            message = "You have accepted booking #" + bookingId + ". Please prepare for the service.";
+            chefTitle = "Booking Accepted";
+            chefMessage = "You have accepted booking #" + bookingId + ". Please prepare for the service.";
+
+            custTitle = "Booking Confirmed!";
+            custMessage = "Great news! Chef " + booking.getChef().getFullName() + " has accepted your booking request.";
             type = com.chefsystem.entity.NotificationType.BOOKING_ACCEPTED;
+
         } else if (status == BookingStatus.IN_PROGRESS) {
-            title = "Service Started";
-            message = "You have started the service for booking #" + bookingId + ".";
+            chefTitle = "Service Started";
+            chefMessage = "You have started the service for booking #" + bookingId + ".";
+
+            custTitle = "Chef is active";
+            custMessage = "The service for your booking has officially started.";
+
         } else if (status == BookingStatus.COMPLETED) {
-            title = "Service Completed";
-            message = "Great job! You have completed booking #" + bookingId + ".";
+            chefTitle = "Service Completed";
+            chefMessage = "Great job! You have completed booking #" + bookingId + ".";
+
+            custTitle = "Service Completed";
+            custMessage = "Your booking with Chef " + booking.getChef().getFullName()
+                    + " is marked as completed. Please leave a review!";
+
         } else if (status == BookingStatus.CANCELLED || status == BookingStatus.REJECTED) {
-            title = "Booking " + status;
-            message = "You have marked booking #" + bookingId + " as " + status + ".";
+            chefTitle = "Booking " + status;
+            chefMessage = "You have marked booking #" + bookingId + " as " + status + ".";
+
+            custTitle = "Booking " + status;
+            custMessage = "Your booking with Chef " + booking.getChef().getFullName() + " has been " + status + ".";
             type = com.chefsystem.entity.NotificationType.BOOKING_REJECTED;
         }
 
         try {
-            notificationService.sendNotification(chefEmail, type, title, message, "/chef/booking/" + bookingId);
+            // Notify Chef
+            notificationService.sendNotification(chefEmail, type, chefTitle, chefMessage, "/chef/booking/" + bookingId);
+
+            // Notify Customer
+            if (booking.getCustomer() != null && booking.getCustomer().getEmail() != null) {
+                notificationService.sendNotification(booking.getCustomer().getEmail(), type, custTitle, custMessage,
+                        "/customer/bookings");
+            }
         } catch (Exception e) {
             System.err.println("Failed to send notification: " + e.getMessage());
         }

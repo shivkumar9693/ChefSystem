@@ -339,10 +339,18 @@
                             </div>
                             <div class="form-group">
                                 <label>Specialties</label>
-                                <input type="text" name="specialties" class="form-control"
-                                    th:value="${chef.specialties}" placeholder="Italian, Indian, Vegan..." />
-                                <small style="color: #6b7280; margin-top: 0.25rem; display: block;">Separate multiple
-                                    cuisines with commas</small>
+                                <div
+                                    style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.5rem; margin-top: 0.5rem; max-height: 200px; overflow-y: auto; padding: 0.25rem;">
+                                    <div th:each="cuisine : ${allCuisines}"
+                                        style="display: flex; align-items: center; gap: 0.5rem; background: white; padding: 0.5rem; border-radius: 0.5rem; border: 1px solid #e5e7eb;">
+                                        <input type="checkbox" name="specialties" th:value="${cuisine.name}"
+                                            th:checked="${chefSpecialties != null && chefSpecialties.contains(cuisine.name)}"
+                                            style="width: 1.1rem; height: 1.1rem; cursor: pointer; accent-color: #ea580c;" />
+                                        <span th:text="${cuisine.name}" style="font-size: 0.9rem;">Italian</span>
+                                    </div>
+                                </div>
+                                <small style="color: #6b7280; margin-top: 0.5rem; display: block;">Select all cuisines
+                                    you specialize in.</small>
                             </div>
                         </div>
                     </div>

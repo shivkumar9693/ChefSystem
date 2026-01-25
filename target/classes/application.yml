@@ -58,8 +58,8 @@ app:
     twoFactor:
       ttlMinutes: 5
   seed:
-    superAdminEmail: ${SEED_SUPERADMIN_EMAIL:admin@chefsystem.local}
-    superAdminPassword: ${SEED_SUPERADMIN_PASSWORD:ChangeMe!12345}
+    superAdminEmail: shivkumarthakur9693@gmail.com
+    superAdminPassword: '12345'
 
 logging:
   level:

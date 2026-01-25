@@ -40,9 +40,9 @@
 
             <div class="glass-card">
                 <h3>Version History</h3>
-                <div th:if="${versions.isEmpty()}" class="text-muted">No previous versions</div>
+                <div th:if="${history == null or history.isEmpty()}" class="text-muted">No previous versions</div>
                 <ul style="list-style: none; padding: 0;">
-                    <li th:each="v : ${versions}"
+                    <li th:each="v : ${history}"
                         style="border-bottom: 1px solid rgba(255,255,255,0.1); padding: 0.5rem 0;">
                         <strong th:text="'Version ' + ${v.version}">v1</strong>
                         <span class="text-sm text-muted"
@@ -60,24 +60,23 @@
                 <p class="text-muted">Content preview will appear here</p>
             </div>
         </div>
-    </div>
+        <script th:inline="javascript">
+            // FR-9.1.11 Content Preview
+            const contentField = document.querySelector('textarea[name="content"]');
+            const preview = document.getElementById('preview');
 
-    <script th:inline="javascript">
-        // FR-9.1.11 Content Preview
-        const contentField = document.querySelector('textarea[name="content"]');
-        const preview = document.getElementById('preview');
+            if (contentField) {
+                contentField.addEventListener('input', function () {
+                    preview.innerHTML = this.value || '<p class="text-muted">Content preview will appear here</p>';
+                });
 
-        if (contentField) {
-            contentField.addEventListener('input', function () {
-                preview.innerHTML = this.value || '<p class="text-muted">Content preview will appear here</p>';
-            });
-
-            // Initial preview
-            if (contentField.value) {
-                preview.innerHTML = contentField.value;
+                // Initial preview
+                if (contentField.value) {
+                    preview.innerHTML = contentField.value;
+                }
             }
-        }
-    </script>
+        </script>
+    </div>
 </body>
 
 </html>

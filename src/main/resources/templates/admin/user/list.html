@@ -8,13 +8,13 @@
 
 <body>
     <div layout:fragment="content">
-        <div class="page-header">
+        <div class="page-header mb-6">
             <h1>User Management</h1>
             <p>Manage customer accounts.</p>
         </div>
 
         <!-- Search Bar -->
-        <div class="glass-card mb-4" style="padding: 1rem;">
+        <div class="glass-card mb-6" style="padding: 1rem;">
             <form th:action="@{/admin/users}" method="get" class="flex" style="gap: 1rem;">
                 <input type="text" name="query" th:value="${searchQuery}" class="form-input"
                     placeholder="Search by name, email, or phone..." style="flex:1;">

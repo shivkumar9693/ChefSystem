@@ -3,6 +3,7 @@ package com.chefsystem.controller;
 import com.chefsystem.entity.ChefAccount;
 import com.chefsystem.repository.ChefAccountRepository;
 import com.chefsystem.service.ChefProfileService;
+import com.chefsystem.admin.service.ContentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.User;
@@ -18,6 +19,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ChefProfileController {
 
     private final ChefProfileService chefProfileService;
+    private final ContentService contentService;
     private final ChefAccountRepository chefRepository;
 
     @org.springframework.beans.factory.annotation.Value("${google.maps.api.key}")
@@ -29,6 +31,20 @@ public class ChefProfileController {
         ChefAccount chef = chefRepository.findByEmail(user.getUsername()).orElseThrow();
         model.addAttribute("chef", chef);
         model.addAttribute("googleMapsApiKey", googleMapsApiKey);
+
+        // Fetch active cuisines for selection
+        java.util.List<com.chefsystem.admin.entity.Cuisine> allCuisines = contentService.getAllCuisines().stream()
+                .filter(com.chefsystem.admin.entity.Cuisine::isActive)
+                .collect(java.util.stream.Collectors.toList());
+        model.addAttribute("allCuisines", allCuisines);
+
+        // Parse current specialties into a Set for easier checking in the view
+        java.util.Set<String> chefSpecialties = new java.util.HashSet<>();
+        if (chef.getSpecialties() != null && !chef.getSpecialties().isEmpty()) {
+            chefSpecialties.addAll(java.util.Arrays.asList(chef.getSpecialties().split("\\s*,\\s*")));
+        }
+        model.addAttribute("chefSpecialties", chefSpecialties);
+
         return "chef/profile";
     }
 

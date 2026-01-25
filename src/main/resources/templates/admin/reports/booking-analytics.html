@@ -28,8 +28,8 @@
                     <label class="text-xs text-muted">Status</label>
                     <select name="status" class="form-input">
                         <option value="">All Statuses</option>
-                        <option th:each="s : ${T(com.chefsystem.admin.entity.Booking.BookingStatus).values()}"
-                            th:value="${s}" th:text="${s}" th:selected="${s == report.status}"></option>
+                        <option th:each="s : ${T(com.chefsystem.entity.BookingStatus).values()}" th:value="${s}"
+                            th:text="${s}" th:selected="${s == report.status}"></option>
                     </select>
                 </div>
                 <div style="align-self: flex-end;">
@@ -82,10 +82,8 @@
                         <td><a th:href="@{'/admin/bookings/' + ${booking.id}}" th:text="'BK-' + ${booking.id}">BK-1</a>
                         </td>
                         <td th:text="${booking.customer != null ? booking.customer.fullName : 'Unknown'}">Customer</td>
-                        <td
-                            th:text="${booking.chef != null and booking.chef.user != null ? booking.chef.user.fullName : 'Unknown'}">
-                            Chef</td>
-                        <td th:text="'₹' + ${booking.amount}">₹0</td>
+                        <td Chef</td>
+                        <td th:text="'₹' + ${booking.totalAmount}">₹0</td>
                         <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(booking.status)}"
                                 th:text="${booking.status}">PENDING</span></td>
                     </tr>
