@@ -138,6 +138,13 @@ public class ChefBookingServiceImpl implements ChefBookingService {
         booking.setSpecialRequests(request.getSpecialRequests());
         booking.setStatus(BookingStatus.PENDING); // FR-5.4.3
 
+        // Update customer's profile location if provided during booking
+        if (request.getLatitude() != null && request.getLongitude() != null) {
+            customer.setLatitude(request.getLatitude());
+            customer.setLongitude(request.getLongitude());
+            customerRepository.save(customer);
+        }
+
         return bookingRepository.save(booking);
     }
 
@@ -226,7 +233,7 @@ public class ChefBookingServiceImpl implements ChefBookingService {
 
     @Override
     public Booking getBookingDetails(Long bookingId) {
-        return bookingRepository.findById(bookingId).orElse(null);
+        return bookingRepository.findByIdWithDetails(bookingId).orElse(null);
     }
 
     @Override

@@ -3,83 +3,61 @@ let userMarker;
 let chefMarkers = [];
 let userPos = { lat: 0, lng: 0 }; // Default
 
-// Expose to global scope for Google Maps Callback
-window.initMap = function () {
+document.addEventListener('DOMContentLoaded', function () {
+    initLeafletMap();
+});
+
+function initLeafletMap() {
     // 1. Initialize Default Position
     const hasSavedLoc = (typeof CURRENT_USER_LAT !== 'undefined' && CURRENT_USER_LAT !== null && CURRENT_USER_LAT !== 0);
-    userPos = hasSavedLoc ? { lat: CURRENT_USER_LAT, lng: CURRENT_USER_LNG } : { lat: 40.7128, lng: -74.0060 };
-
-    // Check if Google Maps is loaded
-    if (typeof google === 'undefined' || !google.maps) {
-        console.error("Google Maps API not loaded");
-        // Fallback: still try to search (for debugging or list update)
-        if (hasSavedLoc) searchNearbyChefs();
-        return;
-    }
+    userPos = hasSavedLoc ? { lat: CURRENT_USER_LAT, lng: CURRENT_USER_LNG } : { lat: 28.6139, lng: 77.2090 }; // Default to Delhi if no location
 
     try {
-        map = new google.maps.Map(document.getElementById("google-map"), {
-            center: userPos,
-            zoom: 13,
-            mapId: "CHEF_SYSTEM_MAP_ID",
-            disableDefaultUI: false,
-            styles: [
-                { elementType: "geometry", stylers: [{ color: "#242f3e" }] },
-                { elementType: "labels.text.stroke", stylers: [{ color: "#242f3e" }] },
-                { elementType: "labels.text.fill", stylers: [{ color: "#746855" }] },
-                { featureType: "road", elementType: "geometry", stylers: [{ color: "#38414e" }] }
-            ],
+        // Initialize Leaflet Map
+        map = L.map('map').setView([userPos.lat, userPos.lng], 13);
+
+        // Add OpenStreetMap Tile Layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // 2. User Marker with DivIcon (Safe from broken default icons)
+        const userIcon = L.divIcon({
+            html: '<div style="background: #6366f1; width: 14px; height: 14px; border: 3px solid white; border-radius: 50%; box-shadow: 0 0 15px rgba(99,102,241,0.6);"></div>',
+            className: 'user-marker-icon',
+            iconSize: [20, 20],
+            iconAnchor: [10, 10]
         });
 
-        // 2. User Marker
-        // Only if Map initialized successfully
-        if (map) {
-            userMarker = new google.maps.Marker({
-                position: userPos,
-                map: map,
-                title: "Your Location",
-                icon: {
-                    path: google.maps.SymbolPath.CIRCLE,
-                    scale: 10,
-                    fillColor: "#6366f1",
-                    fillOpacity: 1,
-                    strokeWeight: 2,
-                    strokeColor: "white",
-                },
-                draggable: true
+        userMarker = L.marker([userPos.lat, userPos.lng], {
+            draggable: true,
+            icon: userIcon
+        }).addTo(map);
+
+        userMarker.bindPopup("<b>Your Location</b><br><small>Drag to change</small>").openPopup();
+
+        userMarker.on('dragend', function (e) {
+            const pos = e.target.getLatLng();
+            updateUserLocation(pos.lat, pos.lng, "Manual Pin Drop");
+        });
+
+        // Add Enter key listener to search box
+        const searchInput = document.getElementById("pac-input");
+        if (searchInput) {
+            searchInput.addEventListener("keypress", (e) => {
+                if (e.key === "Enter") {
+                    searchNearbyChefs();
+                }
             });
-
-            userMarker.addListener("dragend", () => {
-                const pos = userMarker.getPosition();
-                updateUserLocation(pos.lat(), pos.lng(), "Manual Pin Drop");
-            });
-
-            // 3. Search Box Logic
-            const input = document.getElementById("pac-input");
-            if (input) {
-                const searchBox = new google.maps.places.SearchBox(input);
-                map.addListener("bounds_changed", () => {
-                    searchBox.setBounds(map.getBounds());
-                });
-                searchBox.addListener("places_changed", () => {
-                    const places = searchBox.getPlaces();
-                    if (!places || places.length == 0) return;
-
-                    const place = places[0];
-                    if (!place.geometry || !place.geometry.location) return;
-
-                    userMarker.setPosition(place.geometry.location);
-                    map.setCenter(place.geometry.location);
-                    const address = place.formatted_address || place.name;
-                    updateUserLocation(place.geometry.location.lat(), place.geometry.location.lng(), address);
-                });
-            }
         }
 
-        // 4. Initial Chef Load if user has location
-        if (hasSavedLoc) {
-            searchNearbyChefs();
+        // 3. Auto-Locate if no saved location
+        if (!hasSavedLoc) {
+            useCurrentLocation(false); // Silent locate on load
         }
+
+        // 4. Initial Chef Load
+        searchNearbyChefs();
 
     } catch (e) {
         console.error("Error initializing map:", e);
@@ -89,9 +67,9 @@ window.initMap = function () {
 // --------------------------------------------------------------------------------
 // Geolocation Logic
 // --------------------------------------------------------------------------------
-function useCurrentLocation() {
+function useCurrentLocation(showError = true) {
     if (navigator.geolocation) {
-        showLoader(true);
+        if (showError) showLoader(true);
         navigator.geolocation.getCurrentPosition(
             (position) => {
                 const pos = {
@@ -101,34 +79,34 @@ function useCurrentLocation() {
                 userPos = pos;
 
                 if (map && userMarker) {
-                    userMarker.setPosition(pos);
-                    map.setCenter(pos);
-                    map.setZoom(14);
+                    userMarker.setLatLng([pos.lat, pos.lng]);
+                    map.setView([pos.lat, pos.lng], 15);
                 }
 
-                // Reverse Geocode safely
-                if (typeof google !== 'undefined' && google.maps && google.maps.Geocoder) {
-                    const geocoder = new google.maps.Geocoder();
-                    geocoder.geocode({ location: pos }, (results, status) => {
-                        let address = "Detected Location";
-                        if (status === "OK" && results[0]) {
-                            address = results[0].formatted_address;
-                            const input = document.getElementById("pac-input");
-                            if (input) input.value = address;
-                        }
+                // Reverse Geocoding via Nominatim
+                fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.lat}&lon=${pos.lng}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        let address = data.display_name || "Detected Location";
+                        const input = document.getElementById("pac-input");
+                        if (input) input.value = address;
                         updateUserLocation(pos.lat, pos.lng, address);
-                    });
-                } else {
-                    updateUserLocation(pos.lat, pos.lng, "GPS Location");
+                    })
+                    .catch(() => {
+                        updateUserLocation(pos.lat, pos.lng, "GPS Location");
+                    })
+                    .finally(() => showLoader(false));
+            },
+            (err) => {
+                if (showError) {
+                    console.warn("Geolocation failed:", err.message);
+                    alert("Failed to get location. Please enable location permissions in your browser.");
                 }
                 showLoader(false);
             },
-            () => {
-                console.warn("Geolocation failed.");
-                showLoader(false);
-            }
+            { timeout: 10000 }
         );
-    } else {
+    } else if (showError) {
         alert("Browser doesn't support geolocation.");
     }
 }
@@ -167,30 +145,18 @@ function updateUserLocation(lat, lng, address) {
 
 function searchNearbyChefs() {
     showLoader(true);
+    const radius = 30;
 
-    // Use dynamic radius if input exists, else 30 default
-    const radiusInput = document.getElementById('radius-input'); // Future proofing
-    const radius = radiusInput ? radiusInput.value : 30;
-
-    // Text Search Fallback
     const searchInput = document.getElementById("pac-input");
     const searchText = searchInput ? searchInput.value : "";
 
-    // Clear old markers if map exists
-    if (typeof google !== 'undefined' && chefMarkers.length > 0) {
-        chefMarkers.forEach(m => m.setMap(null));
-        chefMarkers = [];
-    }
+    chefMarkers.forEach(marker => map.removeLayer(marker));
+    chefMarkers = [];
 
-    // Build URL with hybrid params
     let url = `/api/customer/nearby-chefs?radius=${radius}`;
-
-    // Priority 1: Coords if available and valid
     if (userPos.lat !== 0 && userPos.lng !== 0) {
         url += `&latitude=${userPos.lat}&longitude=${userPos.lng}`;
     }
-
-    // Priority 2: Text if present (API uses this filtering if coords match nothing or as supplement)
     if (searchText && searchText.trim() !== "" && searchText !== "Detected Location") {
         url += `&locationText=${encodeURIComponent(searchText)}`;
     }
@@ -198,26 +164,23 @@ function searchNearbyChefs() {
     fetch(url)
         .then(res => res.json())
         .then(chefs => {
-            console.log("Chefs found:", chefs.length);
-
             if (chefs.length === 0) {
-                console.log("No chefs found.");
-                if (document.getElementById('result-count')) document.getElementById('result-count').innerText = '0';
-                if (document.getElementById('chef-results-panel')) document.getElementById('chef-results-panel').style.display = 'none';
+                const countBadge = document.getElementById('result-count-badge');
+                if (countBadge) countBadge.innerText = '0';
+                const container = document.getElementById('chef-list-container');
+                if (container) {
+                    container.innerHTML = `
+                        <div class="empty-state-msg">
+                            <i class="fa-solid fa-face-frown" style="font-size: 2.5rem; opacity: 0.3; margin-bottom: 1rem; display: block;"></i>
+                            <p>No chefs found in this area.<br>Try adjusting the map or searching another city.</p>
+                        </div>
+                    `;
+                }
             } else {
-                // Update List View Overlay regardless of map status
                 renderChefList(chefs);
-
-                // If map is working, plot them
-                if (typeof google !== 'undefined' && map) {
-                    chefs.forEach(renderChefMarker);
-
-                    // Center map on first result if search was text-based and we have results
-                    if (searchText && chefs[0].latitude && chefs[0].longitude) {
-                        map.setCenter({ lat: chefs[0].latitude, lng: chefs[0].longitude });
-                    }
-                } else {
-                    console.log("Map not loaded, using List View Overlay.");
+                chefs.forEach(renderChefMarker);
+                if (searchText && chefs[0].latitude && chefs[0].longitude) {
+                    map.setView([chefs[0].latitude, chefs[0].longitude], 12);
                 }
             }
             showLoader(false);
@@ -229,40 +192,40 @@ function searchNearbyChefs() {
 }
 
 function renderChefList(chefs) {
-    const panel = document.getElementById('chef-results-panel');
     const container = document.getElementById('chef-list-container');
-    const count = document.getElementById('result-count');
+    const countBadge = document.getElementById('result-count-badge');
 
-    if (!panel || !container) return;
-
-    panel.style.display = 'block';
-    if (count) count.innerText = chefs.length;
+    if (!container) return;
+    if (countBadge) countBadge.innerText = chefs.length;
 
     container.innerHTML = '';
 
     chefs.forEach(chef => {
         const card = document.createElement('div');
         card.className = 'chef-list-card';
-        // Reuse same HTML structure or simplified version
-        let statusClass = (chef.availabilityStatus === 'ONLINE') ? 'status-online' : 'status-offline';
-        if (chef.availabilityStatus === 'BUSY') statusClass = 'status-busy';
+
+        let statusColor = '#a0aec0'; // Offline
+        if (chef.availabilityStatus === 'ONLINE') statusColor = '#68d391';
+        if (chef.availabilityStatus === 'BUSY') statusColor = '#fc8181';
 
         card.innerHTML = `
-            <div style="display:flex; gap:10px; align-items:center;">
-                <img src="${chef.profilePhotoUrl || 'https://placehold.co/50'}" style="width:50px; height:50px; border-radius:10px; object-fit:cover;">
-                <div>
-                    <div style="font-weight:700; font-size:1rem;">${chef.fullName}</div>
-                    <div style="font-size:0.8rem; color:#ccc;">${chef.specialties || 'Chef'}</div>
+            <div class="chef-card-header">
+                <div class="chef-img-wrapper">
+                    <img src="${chef.profilePhotoUrl || 'https://placehold.co/60'}" class="chef-mini-img">
+                    <div class="online-indicator" style="background: ${statusColor};"></div>
                 </div>
-                <div style="margin-left:auto; text-align:right;">
-                    <div style="color:#68d391; font-weight:600;">$${chef.hourlyRate}/hr</div>
-                    <span class="${statusClass}" style="font-size:0.7rem; padding:2px 6px; border-radius:4px; border:1px solid currentColor;">${chef.availabilityStatus}</span>
+                <div class="chef-core-info">
+                    <h5>${chef.fullName}</h5>
+                    <div class="specialty-tag">${chef.specialties || 'Culinary Specialist'}</div>
                 </div>
             </div>
-            <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:0.8rem; color:#a0aec0;"><i class="fa-solid fa-location-arrow"></i> ${chef.distanceKm != null ? chef.distanceKm + ' km' : 'N/A'}</span>
-                <a href="/customer/book-chef/${chef.id}" style="background:#6366f1; color:white; text-decoration:none; padding:5px 12px; border-radius:6px; font-size:0.85rem;">View</a>
+            
+            <div class="chef-card-stats">
+                <div class="stat-item"><i class="fa-solid fa-map-marker-alt"></i> ${chef.city || 'Location N/A'}</div>
+                <div class="stat-item price-box">$${chef.hourlyRate}/hr</div>
             </div>
+
+            <a href="/customer/chef/${chef.id}" class="view-profile-link">View Profile</a>
         `;
         container.appendChild(card);
     });
@@ -276,51 +239,47 @@ function toggleResultsPanel() {
 function renderChefMarker(chef) {
     if (!map) return;
 
-    let iconColor = "gray";
-    if (chef.availabilityStatus === 'ONLINE') iconColor = "#68d391";
-    if (chef.accountStatus === 'BUSY' || chef.availabilityStatus === 'BUSY') iconColor = "#fc8181";
+    let statusColor = '#a0aec0'; // Offline
+    if (chef.availabilityStatus === 'ONLINE') statusColor = '#68d391';
+    if (chef.availabilityStatus === 'BUSY') statusColor = '#fc8181';
 
-    try {
-        const marker = new google.maps.Marker({
-            position: { lat: chef.latitude, lng: chef.longitude },
-            map: map,
-            title: chef.fullName,
-            icon: {
-                url: "http://maps.google.com/mapfiles/ms/icons/" + (iconColor === "#68d391" ? "green" : "red") + "-dot.png"
-            }
-        });
-
-        const contentString = `
-            <div class="chef-info-window">
-                <div class="chef-info-header">
-                    <img src="${chef.profilePhotoUrl || 'https://via.placeholder.com/40'}" class="chef-avatar">
-                    <div>
-                         <div class="chef-name">${chef.fullName}</div>
-                         <span class="chef-status status-${chef.availabilityStatus ? chef.availabilityStatus.toLowerCase() : 'offline'}">${chef.availabilityStatus}</span>
-                    </div>
+    // Create custom divIcon for the marker
+    const chefIcon = L.divIcon({
+        html: `
+            <div class="chef-custom-marker">
+                <div class="marker-avatar-container">
+                    <img src="${chef.profilePhotoUrl || 'https://placehold.co/40'}" alt="${chef.fullName}">
                 </div>
-                <div class="chef-details">
-                    <i class="fa-solid fa-utensils"></i> ${chef.specialties || 'General Cuisine'}<br>
-                    <i class="fa-solid fa-coins"></i> $${chef.hourlyRate}/hr<br>
-                    <i class="fa-solid fa-location-dot"></i> ${chef.distanceKm} km away
-                </div>
-                <a href="/customer/book-chef/${chef.id}?source=map" class="book-btn" style="margin-top: 5px;">View Profile & Book</a>
+                <div class="status-ring" style="background: ${statusColor};"></div>
             </div>
-        `;
+        `,
+        className: 'custom-leaflet-icon',
+        iconSize: [44, 44],
+        iconAnchor: [22, 44], // Pointing at bottom center
+        popupAnchor: [0, -44] // Popup opens above marker
+    });
 
-        const infoWindow = new google.maps.InfoWindow({
-            content: contentString,
-            maxWidth: 300
-        });
+    const marker = L.marker([chef.latitude, chef.longitude], { icon: chefIcon }).addTo(map);
 
-        marker.addListener("click", () => {
-            infoWindow.open(map, marker);
-        });
+    const popupContent = `
+        <div class="chef-popup">
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <img src="${chef.profilePhotoUrl || 'https://via.placeholder.com/45'}" style="width: 45px; height: 45px; border-radius: 10px; object-fit: cover;">
+                <div>
+                    <div style="font-weight: 800; font-size: 1rem; color: white;">${chef.fullName}</div>
+                    <div style="font-size: 0.75rem; color: #a0aec0;">${chef.specialties || 'Chef'}</div>
+                </div>
+            </div>
+            <div style="margin-top: 12px; font-size: 0.85rem; color: #cbd5e0; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+                <i class="fa-solid fa-location-dot" style="color: #6366f1;"></i> ${chef.city}, ${chef.country}<br>
+                <i class="fa-solid fa-bolt" style="color: #68d391;"></i> $${chef.hourlyRate}/hr
+            </div>
+            <a href="/customer/chef/${chef.id}" class="chef-popup-btn">View Profile</a>
+        </div>
+    `;
 
-        chefMarkers.push(marker);
-    } catch (e) {
-        console.error("Marker creation failed", e);
-    }
+    marker.bindPopup(popupContent);
+    chefMarkers.push(marker);
 }
 
 function showLoader(show) {

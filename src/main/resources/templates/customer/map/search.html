@@ -13,10 +13,7 @@
         /* Specific overrides for Map Page */
         .map-layout-content {
             flex-grow: 1;
-            padding: 20px;
-            position: relative;
             display: flex;
-            flex-direction: column;
         }
 
         .map-header {
@@ -48,60 +45,67 @@
     </div>
 
     <div class="app-container">
-        <!-- Sidebar Fragment -->
+        <!-- Sidebar Fragment (Main Navigation) -->
         <div th:replace="~{customer/layout/sidebar :: sidebar('map')}"></div>
 
-        <!-- Main Content -->
+        <!-- Main Content Area -->
         <div class="map-layout-content">
-            <!-- Header inside main content -->
-            <div class="map-header">
-                <h3>Find Nearby Chefs</h3>
-                <div style="font-size: 0.9rem; opacity: 0.8;">
-                    <i class="fa-solid fa-location-dot"></i> <span
-                        th:text="${customer.city != null ? customer.city : 'Unknown Location'}">City</span>
+            <!-- Sidebar Panel for Search & Results -->
+            <div class="side-search-panel">
+                <div class="panel-inner">
+                    <div class="search-section">
+                        <div class="header-minimal">
+                            <h3>Find Chefs</h3>
+                            <div class="location-badge">
+                                <i class="fa-solid fa-location-dot"></i>
+                                <span th:text="${customer.city != null ? customer.city : 'Detecting...'}">City</span>
+                            </div>
+                        </div>
+
+                        <div class="search-box-wrapper">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input id="pac-input" class="modern-search-input" type="text"
+                                placeholder="Search neighborhood or city...">
+                        </div>
+
+                        <div class="quick-actions">
+                            <button class="action-btn-pill" onclick="useCurrentLocation()">
+                                <i class="fa-solid fa-location-crosshairs"></i> Use My GPS
+                            </button>
+                            <button class="action-btn-pill primary" onclick="searchNearbyChefs()">
+                                <i class="fa-solid fa-search"></i> Search
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="results-section">
+                        <div class="results-header">
+                            <h4>Chefs Near You <span id="result-count-badge" class="badge">0</span></h4>
+                        </div>
+                        <div id="chef-list-container" class="modern-chef-list">
+                            <div class="empty-state-msg">
+                                <i class="fa-solid fa-user-chef"
+                                    style="font-size: 2.5rem; opacity: 0.3; margin-bottom: 1rem; display: block;"></i>
+                                <p>Search an area to find available chefs</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Map Container -->
-            <div class="map-container-full">
+            <!-- Map Area -->
+            <div class="map-view-area">
+                <div id="map"></div>
 
-                <div class="map-controls">
-                    <h4>Location</h4>
-                    <input id="pac-input" class="map-search-box" type="text" placeholder="Search address or city...">
-
-                    <button class="action-btn" onclick="useCurrentLocation()">
-                        <i class="fa-solid fa-location-crosshairs"></i> Use My Location
-                    </button>
-
-                    <button class="action-btn secondary" onclick="searchNearbyChefs()">
-                        <i class="fa-solid fa-magnifying-glass"></i> Search Nearby Chefs
-                    </button>
-
-                    <div style="margin-top: 15px; font-size: 0.85rem; color: #a0aec0;">
-                        Radius: 20km
+                <!-- Map Overlay Tools -->
+                <div class="map-overlay-tools">
+                    <div class="zoom-controls">
+                        <!-- Leaflet handles this usually, but we can add more -->
+                    </div>
+                    <div id="loader" class="map-mini-loader" style="display: none;">
+                        <i class="fa-solid fa-spinner fa-spin"></i> Locating...
                     </div>
                 </div>
-
-                <div id="loader" class="loader-overlay" style="display: none;">
-                    <div style="color: white; font-size: 1.2rem;">
-                        <i class="fa-solid fa-spinner fa-spin"></i> Finding Chefs...
-                    </div>
-                </div>
-
-                <!-- Fallback List View (Visible even if map fails) -->
-                <div id="chef-results-panel" class="chef-results-panel" style="display:none;">
-                    <div class="panel-header">
-                        <h4>Nearby Chefs (<span id="result-count">0</span>)</h4>
-                        <button onclick="toggleResultsPanel()"
-                            style="background:none; border:none; color:white; cursor:pointer;"><i
-                                class="fa-solid fa-times"></i></button>
-                    </div>
-                    <div id="chef-list-container" class="chef-list-scroll">
-                        <!-- Dynamic Content Here -->
-                    </div>
-                </div>
-
-                <div id="google-map"></div>
             </div>
         </div>
     </div>
@@ -116,10 +120,9 @@
         /*]]>*/
     </script>
 
-    <!-- Google Maps JS -->
-    <script
-        th:src="@{'https://maps.googleapis.com/maps/api/js?key=' + ${googleMapsApiKey} + '&libraries=places&callback=initMap'}"
-        async defer></script>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
     <script th:src="@{/js/map/map-logic.js}"></script>
 
 </body>

@@ -23,13 +23,15 @@ import java.util.List;
 public class CustomerBookingController {
 
     private final ChefBookingService chefBookingService;
+    private final com.chefsystem.service.CustomerLocationService customerLocationService;
 
     // Page: Booking Wizard
     @GetMapping("/book-chef/{id}/create")
-    public String showBookingWizard(@PathVariable Long id, Model model) {
+    public String showBookingWizard(@PathVariable Long id,
+            @AuthenticationPrincipal CustomerUserDetails userDetails,
+            Model model) {
         model.addAttribute("chefId", id);
-        // Add chef details to model simplified?
-        // Ideally fetch Chef basic info to show on top
+        model.addAttribute("customer", customerLocationService.getCustomer(userDetails.getCustomer().getId()));
         return "customer/booking/wizard";
     }
 

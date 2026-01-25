@@ -13,6 +13,27 @@ import org.springframework.web.servlet.ModelAndView;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
+  @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+  public Object handleConflict(org.springframework.dao.DataIntegrityViolationException ex, HttpServletRequest req) {
+    String message = "This email or phone number is already registered. Please use a different one or login.";
+    String path = req.getRequestURI();
+
+    if (path.startsWith("/api/")) {
+      return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+          "timestamp", Instant.now().toString(),
+          "status", 409,
+          "error", "Conflict",
+          "message", message,
+          "path", path));
+    }
+
+    ModelAndView mav = new ModelAndView("error");
+    mav.addObject("status", 409);
+    mav.addObject("message", message);
+    mav.addObject("path", path);
+    return mav;
+  }
+
   @ExceptionHandler(BadRequestException.class)
   public ResponseEntity<Map<String, Object>> handleBadRequest(BadRequestException ex, HttpServletRequest req) {
     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(

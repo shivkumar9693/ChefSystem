@@ -15,6 +15,9 @@ import java.util.List;
 
 public interface BookingRepository extends JpaRepository<Booking, Long>, JpaSpecificationExecutor<Booking> {
 
+        @Query("SELECT b FROM Booking b LEFT JOIN FETCH b.chef LEFT JOIN FETCH b.customer WHERE b.id = :id")
+        java.util.Optional<Booking> findByIdWithDetails(@Param("id") Long id);
+
         @Query("SELECT b FROM Booking b WHERE b.chef.id = :chefId AND b.bookingDate = :date AND b.status IN :statuses")
         List<Booking> findActiveBookingsByChefAndDate(@Param("chefId") Long chefId,
                         @Param("date") LocalDate date,

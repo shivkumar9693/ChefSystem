@@ -1,65 +1,110 @@
-/* Map Specific Styles */
+/* Map Specific Styles - Premium ChefSystem Design */
 
-.map-container {
-    position: relative;
-    width: 100%;
-    height: calc(100vh - 80px);
-    /* Adjust based on navbar height */
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+:root {
+    --panel-bg: rgba(25, 25, 35, 0.85);
+    --card-bg: rgba(255, 255, 255, 0.08);
+    --accent: #6366f1;
+    --accent-glow: rgba(99, 102, 241, 0.4);
+    --text-primary: #ffffff;
+    --text-secondary: #a0aec0;
+    --border: rgba(255, 255, 255, 0.1);
 }
 
-#google-map {
+.map-layout-content {
+    display: flex;
+    height: 100vh;
     width: 100%;
+    overflow: hidden;
+}
+
+/* Side Search Panel */
+.side-search-panel {
+    width: 360px;
+    height: 100%;
+    background: var(--panel-bg);
+    backdrop-filter: blur(20px);
+    border-right: 1px solid var(--border);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.3);
+}
+
+.panel-inner {
+    display: flex;
+    flex-direction: column;
     height: 100%;
 }
 
-.map-controls {
+.search-section {
+    padding: 2rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.header-minimal h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.location-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: var(--accent);
+    margin-top: 5px;
+    background: rgba(99, 102, 241, 0.1);
+    padding: 4px 12px;
+    border-radius: 50px;
+}
+
+.search-box-wrapper {
+    position: relative;
+    margin-top: 2rem;
+}
+
+.search-icon {
     position: absolute;
-    top: 20px;
-    left: 20px;
-    z-index: 10;
-    width: 350px;
-    background: rgba(25, 25, 35, 0.95);
-    backdrop-filter: blur(12px);
-    border-radius: 16px;
-    padding: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-    color: white;
-    transition: transform 0.3s ease;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
 }
 
-.map-search-box {
+.modern-search-input {
     width: 100%;
-    padding: 12px 15px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--border);
+    padding: 12px 15px 12px 45px;
+    border-radius: 12px;
     color: white;
-    font-size: 1rem;
+    font-size: 0.95rem;
+    transition: all 0.3s;
+}
+
+.modern-search-input:focus {
     outline: none;
-    margin-bottom: 15px;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-glow);
+    background: rgba(0, 0, 0, 0.3);
 }
 
-.map-search-box::placeholder {
-    color: rgba(255, 255, 255, 0.5);
+.quick-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 15px;
 }
 
-.map-search-box:focus {
-    border-color: #6366f1;
-    background: rgba(255, 255, 255, 0.15);
-}
-
-.action-btn {
-    width: 100%;
+.action-btn-pill {
     padding: 10px;
-    background: #6366f1;
-    border: none;
-    border-radius: 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
     color: white;
+    font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s;
@@ -69,208 +114,293 @@
     gap: 8px;
 }
 
-.action-btn:hover {
+.action-btn-pill:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.action-btn-pill.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.action-btn-pill.primary:hover {
     background: #4f46e5;
+    box-shadow: 0 4px 12px var(--accent-glow);
 }
 
-.action-btn.secondary {
-    background: rgba(255, 255, 255, 0.1);
-    margin-top: 10px;
+/* Results Section */
+.results-section {
+    flex: 1;
+    overflow-y: hidden;
+    display: flex;
+    flex-direction: column;
 }
 
-.action-btn.secondary:hover {
-    background: rgba(255, 255, 255, 0.2);
+.results-header {
+    padding: 1.5rem 2rem 0.5rem;
 }
 
-/* Info Window Styling Override */
-.gm-style-iw {
-    background: #1f2937 !important;
-    color: white !important;
-    border-radius: 12px !important;
-    padding: 0 !important;
-}
-
-.gm-style-iw-d {
-    overflow: hidden !important;
-}
-
-.chef-info-window {
-    padding: 15px;
-    min-width: 200px;
-}
-
-.chef-info-header {
+.results-header h4 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--text-secondary);
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 10px;
 }
 
-.chef-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid #6366f1;
-}
-
-.chef-name {
-    font-weight: 700;
-    font-size: 1.1rem;
-}
-
-.chef-status {
-    font-size: 0.8rem;
+.badge {
+    background: var(--accent);
+    color: white;
     padding: 2px 8px;
-    border-radius: 10px;
-    border: 1px solid currentColor;
-}
-
-.status-available {
-    color: #68d391;
-    border-color: #68d391;
-}
-
-.status-booked {
-    color: #fc8181;
-    border-color: #fc8181;
-}
-
-.status-offline {
-    color: #cbd5e0;
-    border-color: #cbd5e0;
-}
-
-.chef-details {
-    font-size: 0.9rem;
-    color: #a0aec0;
-    margin-bottom: 10px;
-}
-
-.book-btn {
-    display: block;
-    text-align: center;
-    background: #6366f1;
-    color: white;
-    text-decoration: none;
-    padding: 8px;
     border-radius: 6px;
-    font-size: 0.9rem;
-    transition: background 0.2s;
+    font-size: 0.75rem;
 }
 
-.book-btn:hover {
-    background: #4f46e5;
-}
-
-/* Loader */
-.loader-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.7);
-    z-index: 100;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: 20px;
-}
-
-/* Chef Results Panel (Drawer) */
-.chef-results-panel {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    width: 350px;
-    max-height: calc(100% - 40px);
-    background: rgba(25, 25, 35, 0.95);
-    backdrop-filter: blur(12px);
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.37);
-    z-index: 20;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    animation: slideInRight 0.3s ease-out;
-}
-
-@keyframes slideInRight {
-    from {
-        transform: translateX(100%);
-        opacity: 0;
-    }
-
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
-}
-
-.panel-header {
-    background: rgba(255, 255, 255, 0.05);
-    padding: 15px 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: white;
-}
-
-.panel-header h4 {
-    margin: 0;
-    font-size: 1.1rem;
-    font-weight: 600;
-}
-
-.chef-list-scroll {
-    flex-grow: 1;
+.modern-chef-list {
+    flex: 1;
     overflow-y: auto;
-    padding: 15px;
+    padding: 1rem 2rem;
 }
 
+.modern-chef-list::-webkit-scrollbar {
+    width: 5px;
+}
+
+.modern-chef-list::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 10px;
+}
+
+/* Chef Card Premium */
 .chef-list-card {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 12px;
-    transition: transform 0.2s, background 0.2s;
-    color: white;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
 }
 
 .chef-list-card:hover {
-    background: rgba(255, 255, 255, 0.1);
-    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-3px);
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
 }
 
-.status-online {
+.chef-card-header {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.chef-img-wrapper {
+    position: relative;
+}
+
+.chef-mini-img {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 2px solid var(--border);
+}
+
+.online-indicator {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 14px;
+    height: 14px;
+    background: #68d391;
+    border: 3px solid #1a1a2e;
+    border-radius: 50%;
+}
+
+.chef-core-info h5 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.specialty-tag {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.chef-card-stats {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.stat-item {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.price-box {
     color: #68d391;
-    border-color: #68d391;
+    font-weight: 700;
 }
 
-.status-offline {
-    color: #a0aec0;
-    border-color: #a0aec0;
-}
-
-.status-busy {
-    color: #fc8181;
-    border-color: #fc8181;
-}
-
-/* Scrollbar */
-.chef-list-scroll::-webkit-scrollbar {
-    width: 6px;
-}
-
-.chef-list-scroll::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.1);
-}
-
-.chef-list-scroll::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
+.view-profile-link {
+    display: block;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+    text-align: center;
+    padding: 10px;
     border-radius: 10px;
+    margin-top: 1rem;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    border: 1px solid var(--border);
+}
+
+.view-profile-link:hover {
+    background: white;
+    color: black;
+}
+
+/* Map Area */
+.map-view-area {
+    flex: 1;
+    position: relative;
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+}
+
+.map-overlay-tools {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 500;
+}
+
+.map-mini-loader {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: white;
+    padding: 10px 25px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 10px 25px var(--accent-glow);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.empty-state-msg {
+    text-align: center;
+    margin-top: 4rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* Custom Marker Popup styling for Leaflet */
+.leaflet-popup-content-wrapper {
+    background: #1f2937 !important;
+    color: white !important;
+    border-radius: 15px !important;
+    padding: 0 !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4) !important;
+}
+
+.leaflet-popup-tip {
+    background: #1f2937 !important;
+}
+
+.leaflet-popup-content {
+    margin: 0 !important;
+    width: 250px !important;
+}
+
+.chef-popup {
+    padding: 15px;
+}
+
+.chef-popup-btn {
+    display: block;
+    text-align: center;
+    background: var(--accent);
+    color: white !important;
+    padding: 8px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+/* Custom Chef Marker Icon */
+.chef-custom-marker {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.chef-custom-marker:hover {
+    transform: scale(1.2);
+    z-index: 1000 !important;
+}
+
+.marker-avatar-container {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    background: #1f2937;
+}
+
+.marker-avatar-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.status-ring {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 3px solid #1a1a2e;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Leaflet Overrides for better integration */
+.leaflet-div-icon {
+    background: transparent !important;
+    border: none !important;
 }

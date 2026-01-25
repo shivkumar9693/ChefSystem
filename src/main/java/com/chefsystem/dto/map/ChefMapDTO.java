@@ -21,6 +21,8 @@ public class ChefMapDTO {
     private String profilePhotoUrl;
     private BigDecimal hourlyRate;
     private String specialties;
+    private String city;
+    private String country;
     // Calculated field
     private Double distanceKm;
 }

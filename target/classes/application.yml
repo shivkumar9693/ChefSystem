@@ -31,10 +31,10 @@ spring:
         dialect: org.hibernate.dialect.MySQLDialect
 
   mail:
-    host: ${SMTP_HOST:}
-    port: ${SMTP_PORT:587}
-    username: ${SMTP_USERNAME:}
-    password: ${SMTP_PASSWORD:}
+    host: smtp.gmail.com
+    port: 587
+    username: shivkumarthakur9693@gmail.com
+    password: ycto byoh xoyq udzd
     properties:
       mail:
         smtp:

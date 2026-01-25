@@ -144,99 +144,160 @@
     <div class="app-container">
         <div th:replace="~{customer/layout/sidebar :: sidebar('')}"></div>
 
-        <div class="split-layout">
+        <div class="main-content">
+            <div class="split-layout">
 
-            <div class="booking-card main-form">
-                <div class="section-header">
-                    <i class="fa-regular fa-calendar-check"></i> Select Date & Time
+                <div class="booking-card main-form">
+                    <div class="section-header">
+                        <i class="fa-regular fa-calendar-check"></i> Select Date & Time
+                    </div>
+
+                    <form id="bookingForm" th:action="@{/customer/book-chef/confirm}" method="post">
+                        <input type="hidden" name="chefId" id="chefId" th:value="${chefId}">
+                        <input type="hidden" name="startTime" id="selectedTime">
+                        <input type="hidden" name="hours" id="selectedHours" value="2">
+
+                        <!-- Location Fields for the booking -->
+                        <input type="hidden" name="latitude" id="latInput" th:value="${customer.latitude}">
+                        <input type="hidden" name="longitude" id="lngInput" th:value="${customer.longitude}">
+
+                        <div class="date-picker-container">
+                            <label style="display:block; margin-bottom:10px; color:#ccc;">Date</label>
+                            <input type="date" id="dateInput" name="date" required onchange="fetchSlots()">
+                        </div>
+
+                        <div class="section-header" style="margin-top: 2rem;">
+                            <i class="fa-regular fa-clock"></i> Duration
+                        </div>
+
+                        <div class="hours-select">
+                            <button type="button" class="hour-btn" onclick="setHours(2)">2 Hrs</button>
+                            <button type="button" class="hour-btn" onclick="setHours(3)">3 Hrs</button>
+                            <button type="button" class="hour-btn" onclick="setHours(4)">4 Hrs</button>
+                            <button type="button" class="hour-btn" onclick="setHours(5)">5 Hrs</button>
+                        </div>
+
+                        <div class="section-header" style="margin-top: 2rem;">
+                            <i class="fa-regular fa-clock"></i> Available Start Times
+                        </div>
+                        <div id="slotsGrid" class="slots-grid" style="margin-bottom: 2rem;">
+                            <div style="grid-column: 1/-1; text-align:center; color:#888;">Select a date to see slots
+                            </div>
+                        </div>
+
+                        <!-- MANDATORY LOCATION SECTION -->
+                        <div class="section-header" style="margin-top: 2rem;">
+                            <i class="fa-solid fa-location-dot"></i> Service Location (Mandatory)
+                        </div>
+                        <div id="locationStatus" style="margin-bottom: 10px; font-size: 0.9rem;">
+                            <span th:if="${customer.latitude != null}" style="color: #68d391;">
+                                <i class="fa-solid fa-check-circle"></i> Location captured from profile.
+                            </span>
+                            <span th:if="${customer.latitude == null}" style="color: #fc8181;">
+                                <i class="fa-solid fa-circle-exclamation"></i> Location not set. Please drop a pin on
+                                the
+                                map.
+                            </span>
+                        </div>
+
+                        <div id="bookingMap"
+                            style="height: 300px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); margin-bottom: 1rem;">
+                        </div>
+                        <p style="font-size: 0.8rem; color: #aaa; margin-bottom: 2rem;">
+                            <i class="fa-solid fa-circle-info"></i> Drag the marker to your exact service address. This
+                            helps the chef calculate travel time.
+                        </p>
+
+                        <div style="margin-top: 1rem;">
+                            <label style="display:block; margin-bottom:10px; color:#ccc;">Special Requests (Allergies,
+                                Preferences)</label>
+                            <textarea name="specialRequests"
+                                style="width:100%; padding:15px; border-radius:12px; background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.2); color:white; font-family:inherit;"
+                                rows="3"></textarea>
+                        </div>
+                    </form>
                 </div>
 
-                <form id="bookingForm" th:action="@{/customer/book-chef/confirm}" method="post">
-                    <input type="hidden" name="chefId" id="chefId" th:value="${chefId}">
-                    <input type="hidden" name="startTime" id="selectedTime">
-                    <input type="hidden" name="hours" id="selectedHours" value="2">
-
-                    <div class="date-picker-container">
-                        <label style="display:block; margin-bottom:10px; color:#ccc;">Date</label>
-                        <input type="date" id="dateInput" name="date" required onchange="fetchSlots()">
+                <!-- Summary Sidebar -->
+                <div class="booking-card summary-panel" style="height:fit-content;">
+                    <div class="section-header">
+                        <i class="fa-solid fa-receipt"></i> Booking Summary
                     </div>
 
-                    <div class="section-header" style="margin-top: 2rem;">
-                        <i class="fa-regular fa-clock"></i> Duration
+                    <div class="summary-row">
+                        <span>Duration</span>
+                        <span id="summaryDuration">0 Hrs</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Hourly Rate</span>
+                        <span id="summaryRate">$0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span id="summarySubtotal">$0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Service Fee (5%)</span>
+                        <span id="summaryFee">$0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax (10%)</span>
+                        <span id="summaryTax">$0.00</span>
                     </div>
 
-                    <div class="hours-select">
-                        <button type="button" class="hour-btn" onclick="setHours(2)">2 Hrs</button>
-                        <button type="button" class="hour-btn" onclick="setHours(3)">3 Hrs</button>
-                        <button type="button" class="hour-btn" onclick="setHours(4)">4 Hrs</button>
-                        <button type="button" class="hour-btn" onclick="setHours(5)">5 Hrs</button>
+                    <div class="total-row summary-row">
+                        <span>Total</span>
+                        <span id="summaryTotal" style="color:#68d391;">$0.00</span>
                     </div>
 
-                    <div class="section-header" style="margin-top: 2rem;">
-                        <i class="fa-solid fa-list-ul"></i> Available Start Times
+                    <button type="button" id="confirmBtn" onclick="submitBooking()" class="btn-primary"
+                        style="width:100%; margin-top:20px; padding:15px; font-size:1.1rem;">
+                        Confirm Booking
+                    </button>
+                    <div id="errorMsg"
+                        style="color:#fc8181; background:rgba(252,129,129,0.1); padding:10px; border-radius:8px; margin-top:10px; display:none; font-size:0.9rem;">
                     </div>
-                    <div id="slotsGrid" class="slots-grid">
-                        <div style="grid-column: 1/-1; text-align:center; color:#888;">Select a date to see slots</div>
-                    </div>
+                </div>
 
-                    <div style="margin-top: 3rem;">
-                        <label style="display:block; margin-bottom:10px; color:#ccc;">Special Requests (Allergies,
-                            Preferences)</label>
-                        <textarea name="specialRequests"
-                            style="width:100%; padding:15px; border-radius:12px; background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.2); color:white; font-family:inherit;"
-                            rows="3"></textarea>
-                    </div>
-                </form>
             </div>
-
-            <!-- Summary Sidebar -->
-            <div class="booking-card summary-panel" style="height:fit-content;">
-                <div class="section-header">
-                    <i class="fa-solid fa-receipt"></i> Booking Summary
-                </div>
-
-                <div class="summary-row">
-                    <span>Duration</span>
-                    <span id="summaryDuration">0 Hrs</span>
-                </div>
-                <div class="summary-row">
-                    <span>Hourly Rate</span>
-                    <span id="summaryRate">$0.00</span>
-                </div>
-                <div class="summary-row">
-                    <span>Subtotal</span>
-                    <span id="summarySubtotal">$0.00</span>
-                </div>
-                <div class="summary-row">
-                    <span>Service Fee (5%)</span>
-                    <span id="summaryFee">$0.00</span>
-                </div>
-                <div class="summary-row">
-                    <span>Tax (10%)</span>
-                    <span id="summaryTax">$0.00</span>
-                </div>
-
-                <div class="total-row summary-row">
-                    <span>Total</span>
-                    <span id="summaryTotal" style="color:#68d391;">$0.00</span>
-                </div>
-
-                <button type="button" onclick="submitBooking()" class="btn-primary"
-                    style="width:100%; margin-top:20px; padding:15px; font-size:1.1rem;">
-                    Confirm Booking
-                </button>
-                <div id="errorMsg"
-                    style="color:#fc8181; background:rgba(252,129,129,0.1); padding:10px; border-radius:8px; margin-top:10px; display:none; font-size:0.9rem;">
-                </div>
-            </div>
-
         </div>
     </div>
+
+    <!-- Leaflet JS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <script th:inline="javascript">
         /*<![CDATA[*/
         const CHEF_ID = /*[[${chefId}]]*/ 0;
+        let custLat = /*[[${customer.latitude}]]*/ 28.6139; // Default to Delhi if null
+        let custLng = /*[[${customer.longitude}]]*/ 77.2090;
+        const hasSavedLoc = /*[[${customer.latitude != null}]]*/ false;
         /*]]>*/
+
+        // Map Initialization for Booking
+        let map, marker;
+        document.addEventListener('DOMContentLoaded', function () {
+            initBookingMap();
+        });
+
+        function initBookingMap() {
+            map = L.map('bookingMap').setView([custLat, custLng], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            marker = L.marker([custLat, custLng], {
+                draggable: true
+            }).addTo(map);
+
+            marker.on('dragend', function (e) {
+                const pos = e.target.getLatLng();
+                document.getElementById('latInput').value = pos.lat;
+                document.getElementById('lngInput').value = pos.lng;
+                document.getElementById('locationStatus').innerHTML = '<span style="color: #68d391;"><i class="fa-solid fa-check-circle"></i> Service location updated!</span>';
+            });
+        }
 
         // Set min date to today
         document.getElementById('dateInput').min = new Date().toISOString().split('T')[0];
@@ -311,6 +372,15 @@
         }
 
         function submitBooking() {
+            const lat = document.getElementById('latInput').value;
+            const lng = document.getElementById('lngInput').value;
+
+            if (!lat || !lng || lat == "null" || lat == 0) {
+                showError("Please set your service location on the map before booking.");
+                document.getElementById('bookingMap').scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+
             if (!selectedSlot) {
                 showError("Please select a date and start time.");
                 return;

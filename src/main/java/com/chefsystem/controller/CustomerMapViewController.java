@@ -21,8 +21,6 @@ public class CustomerMapViewController {
     public String showMapSearch(@AuthenticationPrincipal CustomerUserDetails userDetails, Model model) {
         Customer customer = customerLocationService.getCustomer(userDetails.getCustomer().getId());
         model.addAttribute("customer", customer);
-        // Pass a (mock) Maps API Key if simulating, or env var
-        model.addAttribute("googleMapsApiKey", "YOUR_GOOGLE_MAPS_API_KEY");
         return "customer/map/search";
     }
 }

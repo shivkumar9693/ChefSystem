@@ -5,6 +5,8 @@ import com.chefsystem.entity.ChefOtp;
 import com.chefsystem.entity.ChefStatus;
 import com.chefsystem.repository.ChefOtpRepository;
 import com.chefsystem.repository.ChefAccountRepository;
+import com.chefsystem.repository.CustomerRepository;
+import com.chefsystem.repository.AdminUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -18,15 +20,33 @@ import java.util.Random;
 public class ChefAuthService {
 
     private final ChefAccountRepository chefRepository;
+    private final CustomerRepository customerRepository;
+    private final AdminUserRepository adminUserRepository;
     private final ChefOtpRepository otpRepository;
     private final PasswordEncoder passwordEncoder;
-    private final com.chefsystem.admin.repository.UserRepository adminUserRepository;
+    private final com.chefsystem.admin.repository.UserRepository adminUserRepositoryLegacy;
     private final com.chefsystem.admin.repository.ChefRepository adminChefRepository;
+    private final MailService mailService;
 
     @Transactional
     public void initiateRegistration(String email, String phone) {
-        if (chefRepository.existsByEmail(email)) {
-            throw new RuntimeException("Email already registered");
+        email = email.trim().toLowerCase();
+        phone = phone.trim();
+
+        if (chefRepository.existsByEmailIgnoreCase(email)) {
+            throw new RuntimeException("Email already registered as a chef");
+        }
+        if (customerRepository.existsByEmailIgnoreCase(email)) {
+            throw new RuntimeException("This email is already registered as a customer");
+        }
+        if (adminUserRepository.existsByEmailIgnoreCase(email)) {
+            throw new RuntimeException("This email is already registered as an admin");
+        }
+        if (chefRepository.existsByPhone(phone)) {
+            throw new RuntimeException("Phone number already registered with another chef");
+        }
+        if (customerRepository.existsByPhone(phone)) {
+            throw new RuntimeException("Phone number already registered with a customer");
         }
 
         // Generate OTP
@@ -42,8 +62,19 @@ public class ChefAuthService {
         otpRepository.deleteByContactTarget(email);
         otpRepository.save(chefOtp);
 
-        // In a real system, send email/SMS here
-        System.out.println("DEBUG: OTP for " + email + " is " + otp);
+        // Send actual email
+        sendOtpEmail(email, otp);
+    }
+
+    private void sendOtpEmail(String email, String otp) {
+        mailService.send(email, "ChefSystem - Chef Registration Verification Code", String.format(
+                "Welcome to ChefSystem!\n\n" +
+                        "Your verification code is: %s\n\n" +
+                        "This code will expire in 10 minutes.\n\n" +
+                        "If you didn't request this, please ignore this email.\n\n" +
+                        "Best regards,\n" +
+                        "ChefSystem Team",
+                otp));
     }
 
     @Transactional
@@ -54,6 +85,17 @@ public class ChefAuthService {
 
         if (chefOtp.getExpiryTime().isBefore(LocalDateTime.now())) {
             throw new RuntimeException("OTP Expired");
+        }
+
+        email = email.trim().toLowerCase();
+        if (chefRepository.existsByEmailIgnoreCase(email)) {
+            throw new RuntimeException("Email already registered as a chef");
+        }
+        if (customerRepository.existsByEmailIgnoreCase(email)) {
+            throw new RuntimeException("This email is already registered as a customer");
+        }
+        if (adminUserRepository.existsByEmailIgnoreCase(email)) {
+            throw new RuntimeException("This email is already registered as an admin");
         }
 
         ChefAccount chef = new ChefAccount();
@@ -75,7 +117,7 @@ public class ChefAuthService {
 
     private void syncToAdmin(ChefAccount chefAccount) {
         // 1. Ensure User exists in Admin context
-        com.chefsystem.admin.entity.User adminUser = adminUserRepository.findByEmail(chefAccount.getEmail())
+        com.chefsystem.admin.entity.User adminUser = adminUserRepositoryLegacy.findByEmail(chefAccount.getEmail())
                 .orElseGet(() -> {
                     com.chefsystem.admin.entity.User u = new com.chefsystem.admin.entity.User();
                     u.setEmail(chefAccount.getEmail());
@@ -83,7 +125,7 @@ public class ChefAuthService {
                     u.setFullName(chefAccount.getFullName());
                     u.setRole(com.chefsystem.admin.entity.User.Role.CHEF);
                     u.setEnabled(false); // Admin must approve
-                    return adminUserRepository.save(u);
+                    return adminUserRepositoryLegacy.save(u);
                 });
 
         // 2. Ensure Chef record exists in Admin context

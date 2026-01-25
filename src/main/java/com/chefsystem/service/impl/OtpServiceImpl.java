@@ -4,10 +4,9 @@ import com.chefsystem.entity.Otp;
 import com.chefsystem.admin.entity.User;
 import com.chefsystem.repository.OtpRepository;
 import com.chefsystem.admin.repository.UserRepository;
+import com.chefsystem.service.MailService;
 import com.chefsystem.service.OtpService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,7 +20,7 @@ public class OtpServiceImpl implements OtpService {
 
   private final OtpRepository otpRepository;
   private final UserRepository userRepository;
-  private final JavaMailSender mailSender;
+  private final MailService mailService;
 
   private static final int OTP_LENGTH = 6;
   private static final int OTP_EXPIRY_MINUTES = 10;
@@ -200,30 +199,13 @@ public class OtpServiceImpl implements OtpService {
    * Send OTP via email
    */
   private void sendOtpEmail(String email, String otpCode) {
-    // DEV LOG: Print OTP to console for testing without SMTP
-    System.out.println("==========================================");
-    System.out.println("GENERATED OTP FOR " + email + ": " + otpCode);
-    System.out.println("==========================================");
-
-    try {
-      SimpleMailMessage message = new SimpleMailMessage();
-      message.setTo(email);
-      message.setSubject("ChefSystem - Password Reset OTP");
-      message.setText(String.format(
-          "Your password reset OTP is: %s\n\n" +
-              "This code will expire in %d minutes.\n\n" +
-              "If you didn't request this, please ignore this email.\n\n" +
-              "Best regards,\n" +
-              "ChefSystem Team",
-          otpCode,
-          OTP_EXPIRY_MINUTES));
-
-      mailSender.send(message);
-    } catch (Exception e) {
-      // Log error but allow flow to continue so developer can use console OTP
-      System.err.println("Failed to send OTP email (SMTP not configured?): " + e.getMessage());
-      // throw new RuntimeException("Failed to send OTP email", e); // Commented out
-      // for dev mode
-    }
+    mailService.send(email, "ChefSystem - Password Reset OTP", String.format(
+        "Your password reset OTP is: %s\n\n" +
+            "This code will expire in %d minutes.\n\n" +
+            "If you didn't request this, please ignore this email.\n\n" +
+            "Best regards,\n" +
+            "ChefSystem Team",
+        otpCode,
+        OTP_EXPIRY_MINUTES));
   }
 }

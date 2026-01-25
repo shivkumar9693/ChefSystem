@@ -25,8 +25,13 @@ public class CustomerAuthController {
     public String register(@ModelAttribute CustomerRegistrationDTO dto, RedirectAttributes ra, Model model) {
         try {
             customerService.register(dto);
-            ra.addFlashAttribute("message", "Registration successful! Please check your email/console for OTP.");
+            ra.addFlashAttribute("message", "Registration successful! Please check your email for OTP.");
             return "redirect:/auth/verify?email=" + dto.getEmail();
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            model.addAttribute("error",
+                    "This email or phone number is already registered. Please login or use a different one.");
+            model.addAttribute("customer", dto);
+            return "auth/register";
         } catch (Exception e) {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("customer", dto);

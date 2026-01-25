@@ -38,6 +38,8 @@ public class ChefDiscoveryServiceImpl implements ChefDiscoveryService {
                             chef.getProfilePhotoUrl(),
                             chef.getHourlyRate(),
                             chef.getSpecialties(),
+                            chef.getCity(),
+                            chef.getCountry(),
                             Math.round(distance * 10.0) / 10.0 // Round to 1 decimal
                     );
                 })

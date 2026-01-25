@@ -5,7 +5,7 @@
 <head>
     <title>Chef Details</title>
     <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
 </head>
 
 <body>
@@ -58,21 +58,31 @@
                     <h4>Location Map</h4>
                     <div id="map" style="height: 300px; width: 100%; border-radius: 0.5rem; margin-top: 0.5rem;"></div>
 
-                    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+                    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
                     <script th:inline="javascript">
                         /*<![CDATA[*/
-                        var chefLat = [[${ chef.latitude }]];
-                        var chefLng = [[${ chef.longitude }]];
-                        var chefLocName = [[${ chef.location }]];
+                        var chefLat = /*[[${chef.latitude}]]*/ 0;
+                        var chefLng = /*[[${chef.longitude}]]*/ 0;
+                        var chefLocName = /*[[${chef.location}]]*/ 'Unknown';
 
-                        if (chefLat != null && chefLng != null) {
+                        if (chefLat != null && chefLng != null && chefLat !== 0) {
                             var map = L.map('map').setView([chefLat, chefLng], 14);
                             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                                 attribution: '© OpenStreetMap contributors'
                             }).addTo(map);
-                            L.marker([chefLat, chefLng]).addTo(map)
+
+                            var chefIcon = L.divIcon({
+                                html: '<div style="background: #ea580c; width: 14px; height: 14px; border: 3px solid white; border-radius: 50%; box-shadow: 0 0 12px rgba(234,88,12,0.6);"></div>',
+                                className: 'chef-marker-icon',
+                                iconSize: [20, 20],
+                                iconAnchor: [10, 10]
+                            });
+
+                            L.marker([chefLat, chefLng], { icon: chefIcon }).addTo(map)
                                 .bindPopup("Chef Location: " + (chefLocName || 'Unknown'))
                                 .openPopup();
+                        } else {
+                            document.getElementById('map').innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%; background: #f3f4f6; color: #6b7280; border-radius: 0.5rem; font-size: 0.9rem;">Chef coordinates not available</div>';
                         }
                         /*]]>*/
                     </script>

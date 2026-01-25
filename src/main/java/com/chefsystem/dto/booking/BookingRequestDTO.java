@@ -12,4 +12,6 @@ public class BookingRequestDTO {
     private LocalTime startTime;
     private Integer hours;
     private String specialRequests;
+    private Double latitude;
+    private Double longitude;
 }

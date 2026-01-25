@@ -31,6 +31,9 @@ public class ChefAuthController {
             attrs.addFlashAttribute("email", email);
             attrs.addFlashAttribute("success", "OTP sent to your email!");
             return "redirect:/chef/verify-otp";
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            attrs.addFlashAttribute("error", "This email or phone number is already registered.");
+            return "redirect:/chef/register";
         } catch (Exception e) {
             attrs.addFlashAttribute("error", e.getMessage());
             return "redirect:/chef/register";
@@ -56,6 +59,10 @@ public class ChefAuthController {
             chefAuthService.verifyOtpAndCreateAccount(email, otp, fullName, password, city, country, language);
             attrs.addFlashAttribute("success", "Registration successful! Please login.");
             return "redirect:/chef/login";
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            attrs.addFlashAttribute("error", "This email or phone number is already registered.");
+            attrs.addFlashAttribute("email", email);
+            return "redirect:/chef/verify-otp";
         } catch (Exception e) {
             attrs.addFlashAttribute("error", e.getMessage());
             attrs.addFlashAttribute("email", email);

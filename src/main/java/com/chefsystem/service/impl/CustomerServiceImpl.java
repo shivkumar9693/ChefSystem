@@ -3,6 +3,8 @@ package com.chefsystem.service.impl;
 import com.chefsystem.dto.CustomerRegistrationDTO;
 import com.chefsystem.entity.Customer;
 import com.chefsystem.entity.CustomerStatus;
+import com.chefsystem.repository.AdminUserRepository;
+import com.chefsystem.repository.ChefAccountRepository;
 import com.chefsystem.repository.CustomerRepository;
 import com.chefsystem.service.CustomerService;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.Random;
 
 @Service
 @RequiredArgsConstructor
@@ -20,27 +21,45 @@ import java.util.Random;
 public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
+    private final ChefAccountRepository chefAccountRepository;
+    private final AdminUserRepository adminUserRepository;
     private final PasswordEncoder passwordEncoder;
+    private final com.chefsystem.service.MailService mailService;
 
     @Override
     @Transactional
     public Customer register(CustomerRegistrationDTO dto) {
-        if (customerRepository.existsByEmail(dto.getEmail())) {
-            throw new RuntimeException("Email already pending or active");
+        String email = dto.getEmail().trim().toLowerCase();
+        String phone = dto.getPhone().trim();
+
+        if (customerRepository.existsByEmailIgnoreCase(email)) {
+            throw new RuntimeException("Email already registered as a customer");
         }
-        if (customerRepository.existsByPhone(dto.getPhone())) {
-            throw new RuntimeException("Phone already registered");
+        if (chefAccountRepository.existsByEmailIgnoreCase(email)) {
+            throw new RuntimeException("This email is already registered as a Chef account");
+        }
+        if (adminUserRepository.existsByEmailIgnoreCase(email)) {
+            throw new RuntimeException("This email is already registered as an Admin account");
+        }
+        if (customerRepository.existsByPhone(phone)) {
+            throw new RuntimeException("Phone number already registered with another customer");
+        }
+        if (chefAccountRepository.existsByPhone(phone)) {
+            throw new RuntimeException("Phone number already registered with a Chef account");
         }
 
         Customer customer = new Customer();
         customer.setFullName(dto.getFullName());
-        customer.setEmail(dto.getEmail());
-        customer.setPhone(dto.getPhone());
+        customer.setEmail(email);
+        customer.setPhone(phone);
         customer.setPasswordHash(passwordEncoder.encode(dto.getPassword()));
         customer.setCountry(dto.getCountry());
         customer.setCity(dto.getCity());
         customer.setPreferredLanguage(dto.getPreferredLanguage());
         customer.setStatus(CustomerStatus.PENDING_OTP);
+
+        // Save first to catch DB constraints BEFORE sending email
+        customer = customerRepository.saveAndFlush(customer);
 
         generateAndSendOtp(customer);
 
@@ -108,13 +127,18 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     private void generateAndSendOtp(Customer customer) {
-        String otp = String.format("%06d", new Random().nextInt(999999));
+        String otp = String.format("%06d", new java.util.Random().nextInt(999999));
         customer.setOtp(otp);
         customer.setOtpExpiry(LocalDateTime.now().plusMinutes(10));
 
-        // MOCK SENDING - PRINT TO CONSOLE
-        System.out.println("=================================================");
-        System.out.println("   OTP FOR " + customer.getEmail() + ": " + otp);
-        System.out.println("=================================================");
+        String body = String.format(
+                "Hello %s,\n\n" +
+                        "Your verification code for ChefSystem is: %s\n\n" +
+                        "This code will expire in 10 minutes.\n\n" +
+                        "If you didn't request this, please ignore this email.\n\n" +
+                        "By ChefSystem Team",
+                customer.getFullName(), otp);
+
+        mailService.send(customer.getEmail(), "ChefSystem - Verification Code", body);
     }
 }

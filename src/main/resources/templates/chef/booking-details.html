@@ -6,11 +6,15 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.5.1/css/all.min.css}" />
+    <!-- Leaflet Assets -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
         .details-container {
             display: grid;
             grid-template-columns: 2fr 1fr;
             gap: 2rem;
+            margin-top: 1rem;
         }
 
         .info-card {
@@ -20,6 +24,8 @@
             padding: 2rem;
             margin-bottom: 2rem;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            position: relative;
+            z-index: 1;
         }
 
         .status-badge {
@@ -30,10 +36,14 @@
         }
 
         .map-container {
-            height: 300px;
+            height: 350px;
+            width: 100%;
             border-radius: 12px;
             overflow: hidden;
             margin-top: 1rem;
+            border: 1px solid #e1e4e8;
+            position: relative;
+            z-index: 10;
         }
 
         .timeline {
@@ -161,14 +171,41 @@
                         <p><strong>Customer:</strong> <span th:text="${booking.customer.fullName}">John Doe</span></p>
                         <p><strong>Address:</strong> <span th:text="${booking.customer.currentAddress}">123 Main
                                 St</span>, <span th:text="${booking.customer.city}">New York</span></p>
-                        <p class="text-muted"><small>Coordinates: <span th:text="${booking.customer.latitude}"></span>,
-                                <span th:text="${booking.customer.longitude}"></span></small></p>
+                        <p class="text-muted"><small>Coordinates: <span
+                                    th:text="${booking.customer.latitude != null ? booking.customer.latitude : 'Not set'}"></span>,
+                                <span
+                                    th:text="${booking.customer.longitude != null ? booking.customer.longitude : 'Not set'}"></span></small>
+                        </p>
+
+                        <div id="distanceInfo"
+                            style="margin-top: 1rem; padding: 1rem; background: #f0f9ff; border-radius: 8px; border: 1px solid #bae6fd; display: flex; align-items: center; gap: 10px;">
+                            <div
+                                style="background: #3b82f6; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-route"></i>
+                            </div>
+                            <div>
+                                <span
+                                    style="font-size: 0.8rem; color: #0369a1; font-weight: 600; text-transform: uppercase;">Estimated
+                                    Distance</span>
+                                <div id="calculatedDistance"
+                                    style="font-size: 1.2rem; font-weight: 800; color: #0c4a6e;">N/A</div>
+                            </div>
+                        </div>
+
+                        <div id="distanceWarning"
+                            style="display: none; margin-top: 0.5rem; font-size: 0.8rem; color: #9a3412; background: #fff7ed; padding: 0.5rem; border-radius: 4px; border: 1px solid #fed7aa;">
+                            <i class="fas fa-exclamation-triangle"></i> Distance cannot be calculated because your
+                            kitchen location is not set.
+                            <a href="/chef/profile" style="color: #c2410c; text-decoration: underline;">Update
+                                Profile</a>
+                        </div>
 
                         <div id="map" class="map-container"></div>
                     </div>
 
                     <!-- Special Instructions (5.2.5) -->
                     <div class="info-card">
+                        <h3>📝 Special Requests</h3>
                         <p th:text="${booking.specialRequests ?: 'No special requests provided.'}">None</p>
                     </div>
                 </div>
@@ -209,10 +246,6 @@
                                 style="border-top: 1px solid #ddd; margin-top: 0.5rem; padding-top: 0.5rem; display: flex; justify-content: space-between; font-weight: bold;">
                                 <span>Total:</span> <span th:text="${'₹' + invoice.totalAmount}"></span>
                             </div>
-                            <button
-                                style="width: 100%; margin-top: 1rem; padding: 0.5rem; background: #fff; border: 1px solid #ccc; border-radius: 4px; cursor: pointer;">
-                                Download PDF (Simulated)
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -220,28 +253,115 @@
         </main>
     </div>
 
-    <!-- Google Maps Script -->
     <script th:inline="javascript">
-        function initMap() {
-            const lat = /*[[${booking.customer.latitude ?: 28.6139}]]*/ 28.6139;
-            const lng = /*[[${booking.customer.longitude ?: 77.2090}]]*/ 77.2090;
+        /*<![CDATA[*/
+        window.addEventListener('load', function () {
+            try {
+                // Safely fetch coordinates or default to 0
+                var custLat = /*[[${booking.customer.latitude}]]*/ 0;
+                var custLng = /*[[${booking.customer.longitude}]]*/ 0;
+                var chefLat = /*[[${booking.chef.latitude}]]*/ 0;
+                var chefLng = /*[[${booking.chef.longitude}]]*/ 0;
+                var custName = /*[[${booking.customer.fullName}]]*/ 'Customer';
 
-            const map = new google.maps.Map(document.getElementById("map"), {
-                zoom: 15,
-                center: { lat: lat, lng: lng },
-                disableDefaultUI: true
-            });
+                var mapEl = document.getElementById('map');
+                if (!mapEl) return;
 
-            new google.maps.Marker({
-                position: { lat: lat, lng: lng },
-                map: map,
-                title: "Service Location"
-            });
-        }
+                // Case 1: Customer location missing entirely
+                if (!custLat || !custLng || custLat === 0) {
+                    mapEl.innerHTML = `
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #64748b; background: #f8fafc; text-align: center; padding: 2rem; border-radius: 12px; border: 1px dashed #cbd5e1;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">📍</div>
+                            <h4 style="margin: 0; color: #1e293b;">User location not available</h4>
+                            <p style="font-size: 0.9rem; margin-top: 0.5rem; max-width: 250px;">The customer hasn't shared their precise map coordinates yet. You can still see their text address above.</p>
+                        </div>`;
+                    return;
+                }
+
+                // Initialize Map
+                var map = L.map('map', {
+                    scrollWheelZoom: false,
+                    zoomControl: true
+                }).setView([custLat, custLng], 14);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(map);
+
+                // Define Custom Markers
+                var customerIcon = L.divIcon({
+                    html: '<div style="background: #3b82f6; width: 14px; height: 14px; border: 3px solid white; border-radius: 50%; box-shadow: 0 0 15px rgba(59,130,246,0.6);"></div>',
+                    className: 'cust-marker-div',
+                    iconSize: [20, 20],
+                    iconAnchor: [10, 10]
+                });
+
+                var chefIcon = L.divIcon({
+                    html: '<div style="background: #f97316; width: 14px; height: 14px; border: 3px solid white; border-radius: 50%; box-shadow: 0 0 15px rgba(249,115,22,0.6);"></div>',
+                    className: 'chef-marker-div',
+                    iconSize: [20, 20],
+                    iconAnchor: [10, 10]
+                });
+
+                // Add Customer Marker
+                L.marker([custLat, custLng], { icon: customerIcon })
+                    .addTo(map)
+                    .bindPopup('<b>' + custName + '</b><br>Service Destination')
+                    .openPopup();
+
+                // Case 2: Draw relationship if Chef also has coordinates
+                if (chefLat && chefLng && chefLat !== 0) {
+                    L.marker([chefLat, chefLng], { icon: chefIcon })
+                        .addTo(map)
+                        .bindPopup('<b>Your Kitchen</b>');
+
+                    var chefLoc = [chefLat, chefLng];
+                    var custLoc = [custLat, custLng];
+
+                    var line = L.polyline([chefLoc, custLoc], {
+                        color: '#6366f1',
+                        weight: 4,
+                        opacity: 0.6,
+                        dashArray: '8, 12'
+                    }).addTo(map);
+
+                    // Auto-fit bounds
+                    map.fitBounds(line.getBounds(), { padding: [50, 50] });
+
+                    // Distance Calculation
+                    var distance = (map.distance([chefLat, chefLng], [custLat, custLng]) / 1000).toFixed(1);
+
+                    // Add distance label midpoint
+                    var midPoint = [(chefLat + custLat) / 2, (chefLng + custLng) / 2];
+                    L.marker(midPoint, {
+                        icon: L.divIcon({
+                            html: `<div style="background: #1e293b; color: white; padding: 4px 10px; border-radius: 6px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); white-space: nowrap; font-weight: bold; font-size: 13px; border: 1px solid rgba(255,255,255,0.2);">${distance} km</div>`,
+                            className: 'dist-label',
+                            iconSize: [80, 28],
+                            iconAnchor: [40, 14]
+                        })
+                    }).addTo(map);
+
+                    // Update UI
+                    var distLabel = document.getElementById('calculatedDistance');
+                    if (distLabel) distLabel.innerText = distance + ' km';
+                } else {
+                    // Chef coordinates missing
+                    var distWarning = document.getElementById('distanceWarning');
+                    if (distWarning) distWarning.style.display = 'block';
+                }
+
+                // Force refresh
+                setTimeout(function () {
+                    map.invalidateSize();
+                }, 400);
+
+            } catch (err) {
+                console.error("Leaflet initialization error:", err);
+            }
+        });
+        /*]]>*/
     </script>
-    <!-- Load Google Maps API (Async) -->
-    <script th:src="'https://maps.googleapis.com/maps/api/js?key=' + ${apiKey} + '&callback=initMap'" async
-        defer></script>
 
 </body>
 

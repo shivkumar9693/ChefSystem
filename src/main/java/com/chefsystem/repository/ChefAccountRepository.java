@@ -13,7 +13,9 @@ public interface ChefAccountRepository extends JpaRepository<ChefAccount, Long>,
 
         Optional<ChefAccount> findByPhone(String phone);
 
-        boolean existsByEmail(String email);
+        boolean existsByEmailIgnoreCase(String email);
+
+        boolean existsByPhone(String phone);
 
         @org.springframework.data.jpa.repository.Query(value = "SELECT ca.*, " +
                         "(6371 * acos(least(1.0, cos(radians(:lat)) * cos(radians(ca.latitude)) * cos(radians(ca.longitude) - radians(:lng)) + sin(radians(:lat)) * sin(radians(ca.latitude))))) AS distance "
