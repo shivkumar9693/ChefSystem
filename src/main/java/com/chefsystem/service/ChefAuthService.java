@@ -27,6 +27,36 @@ public class ChefAuthService {
     private final com.chefsystem.admin.repository.UserRepository adminUserRepositoryLegacy;
     private final com.chefsystem.admin.repository.ChefRepository adminChefRepository;
     private final MailService mailService;
+    private final OtpService otpService;
+
+    public void initiateForgotPassword(String email) {
+        chefRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new RuntimeException("Chef account not found"));
+        otpService.generatePasswordResetOtp(email);
+    }
+
+    @Transactional
+    public void resetPassword(String email, String otp, String newPassword) {
+        com.chefsystem.entity.ChefAccount chef = chefRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new RuntimeException("Chef account not found"));
+
+        if (!otpService.validateOtp(email, otp, com.chefsystem.entity.Otp.OtpPurpose.PASSWORD_RESET)) {
+            throw new RuntimeException("Invalid or expired OTP");
+        }
+
+        String encodedPassword = passwordEncoder.encode(newPassword);
+        chef.setPasswordHash(encodedPassword);
+        chefRepository.save(chef);
+
+        // Sync with Shadow User entity
+        adminUserRepositoryLegacy.findByEmail(email).ifPresent(user -> {
+            user.setPassword(encodedPassword);
+            user.setLastPasswordChange(LocalDateTime.now());
+            adminUserRepositoryLegacy.save(user);
+        });
+
+        otpService.markOtpAsUsed(email, otp, com.chefsystem.entity.Otp.OtpPurpose.PASSWORD_RESET);
+    }
 
     @Transactional
     public void initiateRegistration(String email, String phone) {
@@ -67,14 +97,8 @@ public class ChefAuthService {
     }
 
     private void sendOtpEmail(String email, String otp) {
-        mailService.send(email, "ChefSystem - Chef Registration Verification Code", String.format(
-                "Welcome to ChefSystem!\n\n" +
-                        "Your verification code is: %s\n\n" +
-                        "This code will expire in 10 minutes.\n\n" +
-                        "If you didn't request this, please ignore this email.\n\n" +
-                        "Best regards,\n" +
-                        "ChefSystem Team",
-                otp));
+        String htmlBody = com.chefsystem.util.EmailTemplates.getOtpTemplate("Chef", otp, "registration");
+        mailService.sendHtml(email, "ChefSystem - Verification Code", htmlBody);
     }
 
     @Transactional

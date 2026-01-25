@@ -21,8 +21,23 @@ public class AdminAuthController {
     private final OtpService otpService;
     private final AdminUserRepository adminUserRepository;
 
+    private final com.chefsystem.service.AdminAccountService adminAccountService;
+
     @GetMapping("/admin/login")
-    public String loginPage() {
+    public String loginPage(@RequestParam(required = false) String email,
+            @RequestParam(required = false) String captcha,
+            HttpSession session, Model model) {
+
+        if (email != null && (captcha != null || adminAccountService.shouldShowCaptcha(email))) {
+            int num1 = new java.util.Random().nextInt(10);
+            int num2 = new java.util.Random().nextInt(10);
+            session.setAttribute(com.chefsystem.security.CaptchaValidationFilter.SESSION_CAPTCHA_EXPECTED,
+                    String.valueOf(num1 + num2));
+            model.addAttribute("captchaQuestion", num1 + " + " + num2 + " = ?");
+            model.addAttribute("showCaptcha", true);
+            model.addAttribute("email", email);
+        }
+
         return "login";
     }
 

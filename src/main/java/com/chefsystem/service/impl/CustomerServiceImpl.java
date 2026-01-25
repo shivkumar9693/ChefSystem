@@ -22,9 +22,11 @@ public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
     private final ChefAccountRepository chefAccountRepository;
-    private final AdminUserRepository adminUserRepository;
+    private final AdminUserRepository adminUserRepository; // For AdminUser checks
+    private final com.chefsystem.admin.repository.UserRepository userRepository; // For shadow User entities
     private final PasswordEncoder passwordEncoder;
     private final com.chefsystem.service.MailService mailService;
+    private final com.chefsystem.service.OtpService otpService;
 
     @Override
     @Transactional
@@ -61,6 +63,16 @@ public class CustomerServiceImpl implements CustomerService {
         // Save first to catch DB constraints BEFORE sending email
         customer = customerRepository.saveAndFlush(customer);
 
+        // Create shadow User entity for common auth features (like common OTP)
+        com.chefsystem.admin.entity.User shadowUser = new com.chefsystem.admin.entity.User();
+        shadowUser.setEmail(email);
+        shadowUser.setFullName(dto.getFullName());
+        shadowUser.setPassword(customer.getPasswordHash());
+        shadowUser.setRole(com.chefsystem.admin.entity.User.Role.CUSTOMER);
+        shadowUser.setPhoneNumber(phone);
+        shadowUser.setEnabled(true);
+        userRepository.save(shadowUser);
+
         generateAndSendOtp(customer);
 
         return customerRepository.save(customer);
@@ -92,28 +104,46 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     @Transactional
     public void initiateForgotPassword(String email) {
-        Customer customer = customerRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        generateAndSendOtp(customer);
-        customerRepository.save(customer);
+        customerRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
+
+        // Ensure shadow user exists (migration for existing users)
+        userRepository.findByEmail(email).orElseGet(() -> {
+            Customer c = customerRepository.findByEmail(email).get();
+            com.chefsystem.admin.entity.User u = new com.chefsystem.admin.entity.User();
+            u.setEmail(c.getEmail());
+            u.setFullName(c.getFullName());
+            u.setPassword(c.getPasswordHash());
+            u.setRole(com.chefsystem.admin.entity.User.Role.CUSTOMER);
+            u.setEnabled(true);
+            return userRepository.save(u);
+        });
+
+        otpService.generatePasswordResetOtp(email);
     }
 
     @Override
     @Transactional
     public void resetPassword(String email, String otp, String newPassword) {
         Customer customer = customerRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
 
-        if (customer.getOtp() == null || !customer.getOtp().equals(otp)) {
-            throw new RuntimeException("Invalid OTP");
-        }
-        if (customer.getOtpExpiry().isBefore(LocalDateTime.now())) {
-            throw new RuntimeException("OTP Expired");
+        if (!otpService.validateOtp(email, otp, com.chefsystem.entity.Otp.OtpPurpose.PASSWORD_RESET)) {
+            throw new RuntimeException("Invalid or expired OTP");
         }
 
-        customer.setPasswordHash(passwordEncoder.encode(newPassword));
-        customer.setOtp(null);
-        customer.setOtpExpiry(null);
+        String encodedPassword = passwordEncoder.encode(newPassword);
+        customer.setPasswordHash(encodedPassword);
+        customerRepository.save(customer);
+
+        // Sync with Shadow User entity
+        userRepository.findByEmail(email).ifPresent(user -> {
+            user.setPassword(encodedPassword);
+            user.setLastPasswordChange(LocalDateTime.now());
+            userRepository.save(user);
+        });
+
+        otpService.markOtpAsUsed(email, otp, com.chefsystem.entity.Otp.OtpPurpose.PASSWORD_RESET);
         log.info("Password reset for: " + email);
     }
 
@@ -131,14 +161,8 @@ public class CustomerServiceImpl implements CustomerService {
         customer.setOtp(otp);
         customer.setOtpExpiry(LocalDateTime.now().plusMinutes(10));
 
-        String body = String.format(
-                "Hello %s,\n\n" +
-                        "Your verification code for ChefSystem is: %s\n\n" +
-                        "This code will expire in 10 minutes.\n\n" +
-                        "If you didn't request this, please ignore this email.\n\n" +
-                        "By ChefSystem Team",
-                customer.getFullName(), otp);
-
-        mailService.send(customer.getEmail(), "ChefSystem - Verification Code", body);
+        String htmlBody = com.chefsystem.util.EmailTemplates.getOtpTemplate(customer.getFullName(), otp,
+                "registration");
+        mailService.sendHtml(customer.getEmail(), "ChefSystem - Verification Code", htmlBody);
     }
 }

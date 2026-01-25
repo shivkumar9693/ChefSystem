@@ -1,11 +1,12 @@
 /* Sidebar Styles Shared */
 body {
-    display: flex;
-    /* Sidebar + Content */
+    display: flex !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
     overflow: hidden;
-    /* Prevent body scroll by default */
-    align-items: stretch;
-    justify-content: flex-start;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
 }
 
 .app-container {
@@ -23,7 +24,7 @@ body {
     border-right: 1px solid rgba(255, 255, 255, 0.2);
     display: flex;
     flex-direction: column;
-    padding: 2rem 1.5rem;
+    padding: 2rem 1.5rem 0 1.5rem;
     flex-shrink: 0;
     z-index: 200;
     /* Higher than map */
@@ -34,21 +35,37 @@ body {
 .brand {
     font-size: 1.5rem;
     font-weight: 800;
-    margin-bottom: 3rem;
+    margin-bottom: 2rem;
     display: flex;
     align-items: center;
-    gap: 10px;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    gap: 12px;
     color: white;
     text-decoration: none;
+    flex-shrink: 0;
 }
 
 .nav-menu {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     flex-grow: 1;
     overflow-y: auto;
+    margin-right: -0.5rem;
+    padding-right: 0.5rem;
+}
+
+/* Custom Scrollbar for Nav Menu */
+.nav-menu::-webkit-scrollbar {
+    width: 4px;
+}
+
+.nav-menu::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.nav-menu::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
 }
 
 .nav-item {
@@ -78,7 +95,41 @@ body {
 .sidebar-footer {
     margin-top: auto;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding-top: 1.5rem;
+    background: rgba(0, 0, 0, 0.3);
+    /* Slightly darker for better visibility */
+    margin: 0 -1.5rem 0 -1.5rem;
+    padding: 1.25rem 1.5rem 3rem 1.5rem;
+    /* Significantly increased bottom padding */
+    flex-shrink: 0;
+}
+
+.logout-btn-sticky {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    text-decoration: none;
+    color: #ff7e67 !important;
+    /* Premium orange-red from the image */
+    border-radius: 16px;
+    transition: all 0.2s;
+    font-weight: 600;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.08);
+    /* Semi-transparent button background */
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.logout-btn-sticky:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-2px);
+}
+
+.logout-btn-sticky i {
+    font-size: 1.1rem;
 }
 
 /* Main Content Area helpers */

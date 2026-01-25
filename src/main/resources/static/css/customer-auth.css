@@ -69,7 +69,18 @@ body {
     }
 }
 
-.auth-container {
+.auth-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 2rem;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.auth-container,
+.auth-card {
     background: var(--glass-bg);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -79,9 +90,15 @@ body {
     width: 100%;
     max-width: 450px;
     box-shadow: var(--card-shadow);
-    transform-style: preserve-3d;
-    perspective: 1000px;
     animation: fadeIn 0.8s ease-out;
+}
+
+.auth-logo {
+    font-size: 3rem;
+    color: white;
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: center;
 }
 
 @keyframes fadeIn {

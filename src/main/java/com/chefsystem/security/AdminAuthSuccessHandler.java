@@ -29,7 +29,8 @@ public class AdminAuthSuccessHandler implements AuthenticationSuccessHandler {
   private final AuditService auditService;
 
   @Override
-  public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication)
+  public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
+      Authentication authentication)
       throws IOException, ServletException {
     AdminUserDetails principal = (AdminUserDetails) authentication.getPrincipal();
     String email = principal.getUsername();
@@ -42,10 +43,14 @@ public class AdminAuthSuccessHandler implements AuthenticationSuccessHandler {
     if (principal.getAdminUser().isTwoFactorEnabled()) {
       // Create and send OTP, then require explicit verification step.
       String otp = otpService.issueOtp(principal.getAdminUser(), OtpPurpose.TWO_FACTOR);
-      mailService.send(email, "ChefSystem Admin Login OTP", "Your admin login OTP is: " + otp + "\n\nIt expires soon.");
-      auditService.log(principal.getAdminUser(), email, AuthEventType.TWO_FACTOR_OTP_SENT, "2FA OTP sent.", request, sessionId);
+      String htmlBody = com.chefsystem.util.EmailTemplates.getOtpTemplate("Admin", otp,
+          "admin login");
+      mailService.sendHtml(email, "ChefSystem Admin Login OTP", htmlBody);
+      auditService.log(principal.getAdminUser(), email, AuthEventType.TWO_FACTOR_OTP_SENT, "2FA OTP sent.", request,
+          sessionId);
 
-      // Temporarily store who is pending 2FA; we'll clear SecurityContext by redirecting through a controller that re-authenticates.
+      // Temporarily store who is pending 2FA; we'll clear SecurityContext by
+      // redirecting through a controller that re-authenticates.
       HttpSession session = request.getSession(true);
       session.setAttribute(SESSION_2FA_EMAIL, email);
       session.setAttribute(SESSION_2FA_VERIFIED, Boolean.FALSE);
@@ -57,4 +62,3 @@ public class AdminAuthSuccessHandler implements AuthenticationSuccessHandler {
     response.sendRedirect("/admin");
   }
 }
-

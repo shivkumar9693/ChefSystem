@@ -3,8 +3,10 @@
 
 <head>
     <title>Login | ChefSystem</title>
-    <link rel="stylesheet" th:href="@{/css/customer-auth.css}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/customer-auth.css}">
 </head>
 
 <body>
@@ -13,38 +15,53 @@
         <div class="shape"></div>
     </div>
 
-    <div class="auth-container">
-        <div class="auth-header">
-            <h2>Welcome Back</h2>
-            <p>Login to your account</p>
-        </div>
-
-        <div th:if="${param.error}" class="alert alert-error">
-            Invalid credentials. Please try again.
-        </div>
-        <div th:if="${param.logout}" class="alert alert-success">
-            You have been logged out.
-        </div>
-        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
-
-        <form th:action="@{/auth/login}" method="post">
-            <div class="form-group">
-                <input type="text" class="form-control" id="username" name="username" placeholder=" " required>
-                <label for="username" class="form-label">Email or Phone</label>
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <i class="fa-solid fa-user-circle"></i>
+                </div>
+                <h2>Welcome Back</h2>
+                <p>Login to your ChefSystem account</p>
             </div>
 
-            <div class="form-group">
-                <input type="password" class="form-control" id="password" name="password" placeholder=" " required>
-                <label for="password" class="form-label">Password</label>
+            <div th:if="${param.error}" class="alert alert-error">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                Invalid email or password.
             </div>
 
-            <button type="submit" class="btn-primary">Log In</button>
-        </form>
+            <div th:if="${param.logout}" class="alert alert-success">
+                <i class="fa-solid fa-circle-check"></i>
+                Logged out successfully.
+            </div>
 
-        <div class="auth-links">
-            <a th:href="@{/auth/forgot-password}">Forgot Password?</a>
-            <br><br>
-            Don't have an account? <a th:href="@{/auth/register}">Sign Up</a>
+            <div th:if="${message}" class="alert alert-success">
+                <i class="fa-solid fa-circle-check"></i>
+                <span th:text="${message}"></span>
+            </div>
+
+            <form th:action="@{/auth/login}" method="post">
+                <div class="form-group">
+                    <input type="text" class="form-control" id="username" name="username" placeholder=" " required>
+                    <label for="username" class="form-label">Email Address</label>
+                </div>
+
+                <div class="form-group">
+                    <input type="password" class="form-control" id="password" name="password" placeholder=" " required>
+                    <label for="password" class="form-label">Password</label>
+                </div>
+
+                <div style="text-align: right; margin-bottom: 1.5rem;">
+                    <a th:href="@{/auth/forgot-password}"
+                        style="font-size: 0.85rem; color: #6366f1; text-decoration: none;">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="btn-primary">Log In</button>
+            </form>
+
+            <div class="auth-links">
+                Don't have an account? <a th:href="@{/auth/register}">Sign Up Now</a>
+            </div>
         </div>
     </div>
 </body>

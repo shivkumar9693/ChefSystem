@@ -19,6 +19,7 @@ public class DataSeeder implements CommandLineRunner {
     private final AdminUserRepository adminUserRepository;
     private final PasswordEncoder passwordEncoder;
     private final com.chefsystem.admin.repository.UserRepository userRepository;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
 
     @Value("${app.seed.superAdminEmail}")
     private String adminEmail;
@@ -28,22 +29,37 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        System.out.println("🔧 DataSeeder Config: Email='" + adminEmail + "'");
+        System.out.println("🔧 DataSeeder Running...");
 
-        // 1. Ensure the Configured Super Admin Exists & is Synced
-        AdminUser admin = adminUserRepository.findByEmailIgnoreCase(adminEmail)
-                .orElseGet(() -> {
-                    System.out.println("🌱 Creating new Super Admin...");
-                    AdminUser newAdmin = new AdminUser();
-                    newAdmin.setEmail(adminEmail);
-                    newAdmin.setCreatedAt(Instant.now());
-                    return newAdmin;
-                });
+        // FIX: Manually ensure the purpose column is large enough
+        try {
+            jdbcTemplate.execute("ALTER TABLE otp_codes MODIFY COLUMN purpose VARCHAR(50)");
+            System.out.println("✅ Database Fix: Expanded 'purpose' column in 'otp_codes'");
+        } catch (Exception e) {
+            System.out.println("ℹ️ Skip DB Fix: MySql alter failed or not needed - " + e.getMessage());
+        }
+
+        // Check if a Super Admin already exists in the database
+        long superAdminCount = adminUserRepository.findAll().stream()
+                .filter(u -> u.getRoles().contains(AdminRole.SUPER_ADMIN))
+                .count();
+
+        if (superAdminCount > 0) {
+            System.out.println("✅ Super Admin(s) already exist. Skipping seed to protect manual changes.");
+            return;
+        }
+
+        System.out.println("🌱 No Super Admin found. Seeding from config: Email='" + adminEmail + "'");
+
+        // 1. Create the Configured Super Admin
+        AdminUser admin = new AdminUser();
+        admin.setEmail(adminEmail);
+        admin.setCreatedAt(Instant.now());
 
         String encodedPassword = passwordEncoder.encode(adminPassword);
         admin.setPasswordHash(encodedPassword);
         admin.setEnabled(true);
-        admin.setTwoFactorEnabled(true); // Enforce 2FA
+        admin.setTwoFactorEnabled(true);
 
         // Reset Security Lockouts
         admin.setFailedLoginAttempts(0);
@@ -53,7 +69,7 @@ public class DataSeeder implements CommandLineRunner {
         admin.setRoles(Collections.singleton(AdminRole.SUPER_ADMIN));
 
         adminUserRepository.save(admin);
-        System.out.println("✅ Super Admin Synced Successfully: " + adminEmail);
+        System.out.println("✅ Super Admin Seeded Successfully: " + adminEmail);
 
         // 1.5 Ensure Shadow 'User' Entity exists for OTP foreign key requirement
         com.chefsystem.admin.entity.User shadowUser = userRepository.findByEmail(adminEmail)
@@ -66,23 +82,9 @@ public class DataSeeder implements CommandLineRunner {
                     newUser.setStatus(com.chefsystem.admin.entity.AccountStatus.ACTIVE);
                     return newUser;
                 });
-        // Always sync password for the shadow user too
+
         shadowUser.setPassword(encodedPassword);
         userRepository.save(shadowUser);
         System.out.println("✅ Shadow User Synced for OTP: " + adminEmail);
-
-        // 2. Cleanup: Remove any OTHER Super Admins that no longer match the config
-        adminUserRepository.findAll().stream()
-                .filter(u -> u.getRoles().contains(AdminRole.SUPER_ADMIN))
-                .filter(u -> !u.getEmail().equalsIgnoreCase(adminEmail))
-                .forEach(u -> {
-                    System.out.println("🗑️ Removing obsolete Super Admin: " + u.getEmail());
-                    try {
-                        adminUserRepository.delete(u);
-                    } catch (Exception e) {
-                        System.err.println("⚠️ Could not delete obsolete admin " + u.getEmail()
-                                + " due to dependencies (e.g. Audit Logs). Please delete manually or clear audit logs.");
-                    }
-                });
     }
 }

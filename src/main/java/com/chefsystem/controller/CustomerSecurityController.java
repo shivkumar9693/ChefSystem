@@ -31,6 +31,9 @@ public class CustomerSecurityController {
     private final TwoFactorAuthService twoFactorAuthService;
     private final AuditLogService auditLogService;
     private final UserRepository userRepository;
+    private final com.chefsystem.repository.CustomerRepository customerRepository;
+    private final com.chefsystem.service.OtpService otpService;
+    private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
     private User getAuthenticatedUser(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
@@ -231,5 +234,79 @@ public class CustomerSecurityController {
         }
 
         return "customer/security/security-settings";
+    }
+
+    @PostMapping("/password/request-otp")
+    public String requestPasswordOtp(@RequestParam(required = false) String source,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        User user = getAuthenticatedUser(authentication);
+        if (user == null) {
+            return "redirect:/auth/login";
+        }
+
+        try {
+            otpService.generatePasswordChangeOtp(user.getEmail());
+            redirectAttributes.addFlashAttribute("success", "Verification code sent to your email.");
+            redirectAttributes.addFlashAttribute("showOtpInput", true);
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "profile".equals(source) ? "redirect:/customer/profile" : "redirect:/customer/security/settings";
+    }
+
+    @PostMapping("/password/verify-otp")
+    public String verifyPasswordOtp(@RequestParam String otp,
+            @RequestParam String newPassword,
+            @RequestParam String confirmPassword,
+            @RequestParam(required = false) String source,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest request) {
+        User user = getAuthenticatedUser(authentication);
+        if (user == null) {
+            return "redirect:/auth/login";
+        }
+
+        try {
+            if (!newPassword.equals(confirmPassword)) {
+                throw new RuntimeException("Passwords do not match");
+            }
+
+            // Validate OTP
+            if (!otpService.validateOtp(user.getEmail(), otp, com.chefsystem.entity.Otp.OtpPurpose.PASSWORD_CHANGE)) {
+                throw new RuntimeException("Invalid or expired verification code");
+            }
+
+            String encodedPassword = passwordEncoder.encode(newPassword);
+
+            // Update User shadow
+            user.setPassword(encodedPassword);
+            user.setLastPasswordChange(java.time.LocalDateTime.now());
+            userRepository.save(user);
+
+            // Update Customer entity
+            com.chefsystem.entity.Customer customer = customerRepository.findByEmail(user.getEmail()).orElse(null);
+            if (customer != null) {
+                customer.setPasswordHash(encodedPassword);
+                customerRepository.save(customer);
+            }
+
+            // Mark OTP as used
+            otpService.markOtpAsUsed(user.getEmail(), otp, com.chefsystem.entity.Otp.OtpPurpose.PASSWORD_CHANGE);
+
+            auditLogService.logSecurity(
+                    user,
+                    "PASSWORD_CHANGED_SECURE",
+                    AuditLog.EventStatus.SUCCESS,
+                    "Password changed successfully via OTP",
+                    request);
+
+            redirectAttributes.addFlashAttribute("success", "Password updated successfully.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            redirectAttributes.addFlashAttribute("showOtpInput", true);
+        }
+        return "profile".equals(source) ? "redirect:/customer/profile" : "redirect:/customer/security/settings";
     }
 }

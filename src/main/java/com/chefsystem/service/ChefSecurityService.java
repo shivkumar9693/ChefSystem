@@ -19,6 +19,10 @@ public interface ChefSecurityService {
 
     void changePassword(String email, String currentPassword, String newPassword);
 
+    void requestPasswordChangeOtp(String email);
+
+    void verifyOtpAndChangePassword(String email, String otp, String newPassword);
+
     // 9.2.1 GDPR
     void updateGdprConsent(String email, boolean consent);
 

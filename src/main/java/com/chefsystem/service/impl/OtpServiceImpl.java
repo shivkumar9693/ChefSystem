@@ -52,6 +52,29 @@ public class OtpServiceImpl implements OtpService {
   }
 
   @Override
+  @Transactional
+  public void generatePasswordChangeOtp(String email) {
+    email = email.trim();
+    User user = userRepository.findByEmail(email)
+        .orElseThrow(() -> new RuntimeException("User not found"));
+
+    invalidateUserOtps(user, Otp.OtpPurpose.PASSWORD_CHANGE);
+    String otpCode = generateOtpCode();
+
+    Otp otp = new Otp();
+    otp.setUser(user);
+    otp.setOtpCode(otpCode);
+    otp.setPurpose(Otp.OtpPurpose.PASSWORD_CHANGE);
+    otp.setIsUsed(false);
+    otp.setExpiresAt(LocalDateTime.now().plusMinutes(OTP_EXPIRY_MINUTES));
+
+    otpRepository.save(otp);
+
+    String htmlBody = com.chefsystem.util.EmailTemplates.getOtpTemplate(user.getFullName(), otpCode, "password change");
+    mailService.sendHtml(email, "ChefSystem - Password Change Verification", htmlBody);
+  }
+
+  @Override
   public boolean validateOtp(String email, String otpCode, Otp.OtpPurpose purpose) {
     if (email != null)
       email = email.trim();
@@ -199,13 +222,9 @@ public class OtpServiceImpl implements OtpService {
    * Send OTP via email
    */
   private void sendOtpEmail(String email, String otpCode) {
-    mailService.send(email, "ChefSystem - Password Reset OTP", String.format(
-        "Your password reset OTP is: %s\n\n" +
-            "This code will expire in %d minutes.\n\n" +
-            "If you didn't request this, please ignore this email.\n\n" +
-            "Best regards,\n" +
-            "ChefSystem Team",
-        otpCode,
-        OTP_EXPIRY_MINUTES));
+    User user = userRepository.findByEmail(email).orElse(null);
+    String name = (user != null) ? user.getFullName() : "User";
+    String htmlBody = com.chefsystem.util.EmailTemplates.getOtpTemplate(name, otpCode, "password reset");
+    mailService.sendHtml(email, "ChefSystem - Password Reset OTP", htmlBody);
   }
 }

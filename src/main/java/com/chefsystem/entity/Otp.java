@@ -27,7 +27,7 @@ public class Otp {
     private String otpCode;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "VARCHAR(50)")
     private OtpPurpose purpose;
 
     @Column(name = "is_used", nullable = false)
@@ -43,7 +43,8 @@ public class Otp {
         PASSWORD_RESET,
         TWO_FACTOR_AUTH,
         EMAIL_VERIFICATION,
-        PHONE_VERIFICATION
+        PHONE_VERIFICATION,
+        PASSWORD_CHANGE
     }
 
     @PrePersist

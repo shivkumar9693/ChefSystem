@@ -86,6 +86,7 @@ public class SecurityConfig {
         .userDetailsService(chefUserDetailsService)
         .authorizeHttpRequests(auth -> auth
             .requestMatchers("/chef/register", "/chef/register/**", "/chef/verify-otp", "/chef/login",
+                "/chef/forgot-password", "/chef/reset-password",
                 "/chef/suspended", "/chef/css/**",
                 "/chef/js/**", "/css/**", "/favicon.ico")
             .permitAll()

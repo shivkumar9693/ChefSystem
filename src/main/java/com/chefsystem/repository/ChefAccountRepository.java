@@ -11,6 +11,8 @@ public interface ChefAccountRepository extends JpaRepository<ChefAccount, Long>,
                 org.springframework.data.jpa.repository.JpaSpecificationExecutor<ChefAccount> {
         Optional<ChefAccount> findByEmail(String email);
 
+        Optional<ChefAccount> findByEmailIgnoreCase(String email);
+
         Optional<ChefAccount> findByPhone(String phone);
 
         boolean existsByEmailIgnoreCase(String email);

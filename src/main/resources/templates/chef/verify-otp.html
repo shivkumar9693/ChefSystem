@@ -24,52 +24,16 @@
         <form th:action="@{/chef/verify-otp}" method="post">
             <input type="hidden" name="email" th:value="${email}">
 
-            <div class="form-group" style="margin-bottom: 1.5rem;">
-                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Enter OTP</label>
-                <input type="text" name="otp" class="form-control" placeholder="6-digit code" required
-                    style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 2px solid #ea580c; font-size: 1.2rem; letter-spacing: 5px; text-align: center;">
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                <div class="form-group" style="margin-bottom: 1rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Full Name</label>
-                    <input type="text" name="fullName" class="form-control" required
-                        style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid #ddd;">
-                </div>
-
-                <div class="form-group" style="margin-bottom: 1rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Password</label>
-                    <input type="password" name="password" class="form-control" required
-                        style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid #ddd;">
-                </div>
-
-                <div class="form-group" style="margin-bottom: 1rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">City</label>
-                    <input type="text" name="city" class="form-control" required
-                        style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid #ddd;">
-                </div>
-
-                <div class="form-group" style="margin-bottom: 1rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Country</label>
-                    <input type="text" name="country" class="form-control" required
-                        style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid #ddd;">
-                </div>
-            </div>
-
             <div class="form-group" style="margin-bottom: 2rem;">
-                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Preferred Language</label>
-                <select name="language" class="form-control"
-                    style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid #ddd;">
-                    <option value="English">English</option>
-                    <option value="Spanish">Spanish</option>
-                    <option value="Hindi">Hindi</option>
-                    <option value="French">French</option>
-                </select>
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; text-align: center;">Enter
+                    6-Digit Verification Code</label>
+                <input type="text" name="otp" class="form-control" placeholder="000000" maxlength="6" required autofocus
+                    style="width: 100%; padding: 1rem; border-radius: 8px; border: 2px solid #ea580c; font-size: 1.5rem; letter-spacing: 0.5em; text-align: center; font-weight: bold;">
             </div>
 
             <button type="submit" class="btn"
-                style="width: 100%; padding: 1rem; background: #ea580c; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
-                Verify & Create Account
+                style="width: 100%; padding: 1rem; background: #ea580c; color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 1.1rem; cursor: pointer; transition: transform 0.2s;">
+                Verify & Finish Registration
             </button>
         </form>
     </div>

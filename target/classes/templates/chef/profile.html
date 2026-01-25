@@ -276,6 +276,7 @@
                     <button type="button" class="tab-btn" onclick="openTab('pricing')">Cuisines & Pricing</button>
                     <button type="button" class="tab-btn" onclick="openTab('location')">Location</button>
                     <button type="button" class="tab-btn" onclick="openTab('gallery')">Gallery</button>
+                    <button type="button" class="tab-btn" onclick="openTab('security')">Change Password</button>
                 </div>
 
                 <form th:action="@{/chef/profile/update}" method="post" enctype="multipart/form-data" id="profileForm">
@@ -432,6 +433,61 @@
                     </div>
 
                 </form>
+
+                <!-- TAB 5: SECURITY (MODIFIED TO BE STANDALONE FORM) -->
+                <div id="security" class="tab-content"
+                    style="margin-top: 1.5rem; background: #f9fafb; padding: 1.5rem; border-radius: 0.5rem;">
+                    <h3 style="margin-bottom: 1rem; color: #1f2937;">Security Verification</h3>
+
+                    <!-- Step 1: Request OTP -->
+                    <div th:if="${showOtpInput == null}">
+                        <p style="margin-bottom: 1rem; font-size: 0.9rem; color: #4b5563;">To change your password, we
+                            need to verify your identity. A 6-digit code will be sent to your registered email.</p>
+                        <form th:action="@{/chef/security/password/request-otp}" method="post">
+                            <button type="submit"
+                                style="background: #ea580c; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 0.375rem; cursor: pointer; font-weight: 600; width: 100%;">
+                                Send Verification Code
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Step 2: Verify OTP & Change Password -->
+                    <div th:if="${showOtpInput}">
+                        <form th:action="@{/chef/security/password/verify-otp}" method="post">
+                            <div style="margin-bottom: 1rem;">
+                                <label style="display:block; margin-bottom: 0.5rem; font-weight: 600;">Verification
+                                    Code</label>
+                                <input type="text" name="otp" placeholder="000000" maxlength="6" required
+                                    style="width: 100%; padding: 0.75rem; border-radius: 0.375rem; border: 2px solid #ea580c; text-align: center; font-size: 1.25rem; letter-spacing: 0.2em; font-weight: bold;">
+                            </div>
+                            <div style="margin-bottom: 1rem;">
+                                <label style="display:block; margin-bottom: 0.5rem; font-weight: 500;">New
+                                    Password</label>
+                                <input type="password" name="newPassword" required
+                                    style="width: 100%; padding: 0.6rem; border-radius: 0.375rem; border: 1px solid #d1d5db;">
+                            </div>
+                            <div style="margin-bottom: 1.5rem;">
+                                <label style="display:block; margin-bottom: 0.5rem; font-weight: 500;">Confirm New
+                                    Password</label>
+                                <input type="password" name="confirmPassword" required
+                                    style="width: 100%; padding: 0.6rem; border-radius: 0.375rem; border: 1px solid #d1d5db;">
+                            </div>
+                            <button type="submit"
+                                style="background: #16a34a; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 0.375rem; cursor: pointer; font-weight: 600; width: 100%;">
+                                Verify & Update Password
+                            </button>
+                            <a th:href="@{/chef/profile}"
+                                style="display: block; text-align: center; margin-top: 1rem; color: #6b7280; font-size: 0.9rem; text-decoration: none;">Cancel</a>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Pre-open form if OTP input is required -->
+                <script th:if="${showOtpInput}">
+                    document.addEventListener('DOMContentLoaded', function () {
+                        openTab('security');
+                    });
+                </script>
             </div>
         </main>
     </div>

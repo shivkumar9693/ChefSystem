@@ -2,9 +2,67 @@
 <html xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <title>Verify OTP | ChefSystem</title>
-    <link rel="stylesheet" th:href="@{/css/customer-auth.css}">
+    <title>Verify Account | ChefSystem</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/customer-auth.css}">
+    <style>
+        .otp-input-container {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        .otp-digit {
+            width: 45px;
+            height: 55px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .otp-digit:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .resend-text {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .resend-link {
+            color: #6366f1;
+            font-weight: 600;
+            text-decoration: none;
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .resend-link:hover {
+            text-decoration: underline;
+        }
+
+        .resend-link:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            text-decoration: none;
+        }
+    </style>
 </head>
 
 <body>
@@ -13,32 +71,113 @@
         <div class="shape"></div>
     </div>
 
-    <div class="auth-container">
-        <div class="auth-header">
-            <h2>Verify Account</h2>
-            <p>Enter the OTP sent to your email</p>
-        </div>
-
-        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
-        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
-
-        <form th:action="@{/auth/verify}" method="post">
-            <!-- Hidden email field to persist state -->
-            <input type="hidden" name="email" th:value="${email}">
-
-            <div class="form-group">
-                <input type="text" class="form-control" id="otp" name="otp" placeholder=" " required maxlength="6"
-                    pattern="\d{6}">
-                <label for="otp" class="form-label">6-Digit OTP</label>
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <i class="fa-solid fa-envelope-circle-check"></i>
+                </div>
+                <h2>Verify Your Email</h2>
+                <p>We've sent a 6-digit code to <br><strong th:text="${email}">user@example.com</strong></p>
             </div>
 
-            <button type="submit" class="btn-primary">Verify</button>
-        </form>
+            <div th:if="${error}" class="alert alert-error">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span th:text="${error}"></span>
+            </div>
 
-        <div class="auth-links">
-            <a th:href="@{/auth/register}">Back to Register</a>
+            <div th:if="${message}" class="alert alert-success">
+                <i class="fa-solid fa-circle-check"></i>
+                <span th:text="${message}"></span>
+            </div>
+
+            <form th:action="@{/auth/verify}" method="post" id="otpForm">
+                <input type="hidden" name="email" th:value="${email}">
+
+                <!-- Single hidden input for the actual OTP value -->
+                <input type="hidden" name="otp" id="finalOtp">
+
+                <div class="otp-input-container">
+                    <input type="text" class="otp-digit" maxlength="1" pattern="\d" inputmode="numeric"
+                        autocomplete="one-time-code" required>
+                    <input type="text" class="otp-digit" maxlength="1" pattern="\d" inputmode="numeric" required>
+                    <input type="text" class="otp-digit" maxlength="1" pattern="\d" inputmode="numeric" required>
+                    <input type="text" class="otp-digit" maxlength="1" pattern="\d" inputmode="numeric" required>
+                    <input type="text" class="otp-digit" maxlength="1" pattern="\d" inputmode="numeric" required>
+                    <input type="text" class="otp-digit" maxlength="1" pattern="\d" inputmode="numeric" required>
+                </div>
+
+                <button type="submit" class="btn-primary">Verify Account</button>
+            </form>
+
+            <div class="resend-text">
+                Didn't receive the code?
+                <form th:action="@{/auth/resend-otp}" method="post" style="display: inline;">
+                    <input type="hidden" name="email" th:value="${email}">
+                    <button type="submit" class="resend-link" id="resendBtn">Resend Code</button>
+                </form>
+                <div id="timer" style="margin-top: 5px; font-size: 0.8rem; display: none;">
+                    Resend available in <span id="countdown">30</span>s
+                </div>
+            </div>
+
+            <div class="auth-footer" style="margin-top: 2rem;">
+                <a th:href="@{/auth/register}"><i class="fa-solid fa-arrow-left"></i> Back to Register</a>
+            </div>
         </div>
     </div>
+
+    <script>
+        const digits = document.querySelectorAll('.otp-digit');
+        const finalOtp = document.getElementById('finalOtp');
+        const form = document.getElementById('otpForm');
+
+        digits.forEach((digit, index) => {
+            digit.addEventListener('keyup', (e) => {
+                if (e.key >= 0 && e.key <= 9) {
+                    if (index < digits.length - 1) digits[index + 1].focus();
+                } else if (e.key === 'Backspace') {
+                    if (index > 0) digits[index - 1].focus();
+                }
+            });
+
+            digit.addEventListener('input', (e) => {
+                if (digit.value.length > 1) {
+                    digit.value = digit.value.slice(0, 1);
+                }
+            });
+        });
+
+        form.addEventListener('submit', (e) => {
+            let otp = "";
+            digits.forEach(d => otp += d.value);
+            finalOtp.value = otp;
+        });
+
+        // Simple Resend Timer
+        const resendBtn = document.getElementById('resendBtn');
+        const timerDiv = document.getElementById('timer');
+        const countdownSpan = document.getElementById('countdown');
+        
+        function startTimer(seconds) {
+            resendBtn.disabled = true;
+            timerDiv.style.display = 'block';
+            let timeLeft = seconds;
+            
+            const interval = setInterval(() => {
+                timeLeft--;
+                countdownSpan.textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(interval);
+                    resendBtn.disabled = false;
+                    timerDiv.style.display = 'none';
+                }
+            }, 1000);
+        }
+
+        // Auto focus first field
+        digits[0].focus();
+    </script>
 </body>
 
 </html>

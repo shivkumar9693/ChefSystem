@@ -14,6 +14,11 @@ public interface OtpService {
   void generatePasswordResetOtp(String email);
 
   /**
+   * Generate and send OTP for authenticated password change
+   */
+  void generatePasswordChangeOtp(String email);
+
+  /**
    * Validate OTP code
    */
   boolean validateOtp(String email, String otpCode, Otp.OtpPurpose purpose);

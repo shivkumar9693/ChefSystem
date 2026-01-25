@@ -1,16 +1,20 @@
 package com.chefsystem.service.impl;
 
 import com.chefsystem.entity.ChefAccount;
+import com.chefsystem.entity.ChefOtp;
 import com.chefsystem.entity.NotificationType;
 import com.chefsystem.repository.ChefAccountRepository;
+import com.chefsystem.repository.ChefOtpRepository;
 import com.chefsystem.service.ChefSecurityService;
 import com.chefsystem.service.NotificationService;
+import com.chefsystem.service.MailService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Random;
 import java.util.UUID;
 
 @Service
@@ -20,6 +24,8 @@ public class ChefSecurityServiceImpl implements ChefSecurityService {
     private final ChefAccountRepository chefAccountRepository;
     private final NotificationService notificationService;
     private final PasswordEncoder passwordEncoder;
+    private final ChefOtpRepository otpRepository;
+    private final MailService mailService;
 
     @Override
     public boolean isTwoFactorEnabled(String email) {
@@ -129,6 +135,47 @@ public class ChefSecurityServiceImpl implements ChefSecurityService {
         if (encryptedUrl.startsWith("enc_"))
             return encryptedUrl.substring(4);
         return encryptedUrl;
+    }
+
+    @Override
+    @Transactional
+    public void requestPasswordChangeOtp(String email) {
+        ChefAccount chef = getChef(email);
+
+        // Generate 6-digit OTP
+        String otp = String.format("%06d", new Random().nextInt(999999));
+
+        // Save OTP
+        ChefOtp chefOtp = new ChefOtp();
+        chefOtp.setContactTarget(email);
+        chefOtp.setOtpCode(otp);
+        chefOtp.setExpiryTime(LocalDateTime.now().plusMinutes(10));
+
+        otpRepository.deleteByContactTarget(email);
+        otpRepository.save(chefOtp);
+
+        // Send Email
+        String htmlBody = com.chefsystem.util.EmailTemplates.getOtpTemplate(chef.getFullName(), otp, "password change");
+        mailService.sendHtml(email, "ChefSystem - Password Change Verification", htmlBody);
+    }
+
+    @Override
+    @Transactional
+    public void verifyOtpAndChangePassword(String email, String otp, String newPassword) {
+        ChefOtp chefOtp = otpRepository.findByContactTargetAndOtpCode(email, otp)
+                .orElseThrow(() -> new RuntimeException("Invalid verification code"));
+
+        if (chefOtp.getExpiryTime().isBefore(LocalDateTime.now())) {
+            throw new RuntimeException("Verification code has expired");
+        }
+
+        ChefAccount chef = getChef(email);
+        chef.setPasswordHash(passwordEncoder.encode(newPassword));
+        chefAccountRepository.save(chef);
+
+        otpRepository.delete(chefOtp);
+
+        sendPasswordChangeNotification(email);
     }
 
     private ChefAccount getChef(String email) {

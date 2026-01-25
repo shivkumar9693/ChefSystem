@@ -1,63 +1,58 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<aside class="sidebar" th:fragment="sidebar(activePage)">
+    <a th:href="@{/customer/dashboard}" class="brand">
+        <i class="fa-solid fa-fire-burner" style="color: #ff8e53;"></i> ChefSystem
+    </a>
 
-<body>
-    <aside class="sidebar" th:fragment="sidebar(activePage)">
-        <a th:href="@{/customer/dashboard}" class="brand">
-            <i class="fa-solid fa-fire-burner" style="color: #ff8e53;"></i> ChefSystem
+    <nav class="nav-menu">
+        <a th:href="@{/customer/dashboard}" class="nav-item"
+            th:classappend="${activePage == 'dashboard' ? 'active' : ''}">
+            <i class="fa-solid fa-house"></i> Dashboard
+        </a>
+        <a th:href="@{/customer/map-search}" class="nav-item" th:classappend="${activePage == 'map' ? 'active' : ''}">
+            <i class="fa-solid fa-map-location-dot"></i> Find Chefs
+        </a>
+        <a th:href="@{/customer/bookings/upcoming}" class="nav-item"
+            th:classappend="${activePage == 'bookings' ? 'active' : ''}">
+            <i class="fa-solid fa-calendar-check"></i> Bookings
+        </a>
+        <a th:href="@{/customer/payments}" class="nav-item"
+            th:classappend="${activePage == 'payments' ? 'active' : ''}">
+            <i class="fa-solid fa-credit-card"></i> Payments
         </a>
 
-        <nav class="nav-menu">
-            <a th:href="@{/customer/dashboard}" class="nav-item"
-                th:classappend="${activePage == 'dashboard' ? 'active' : ''}">
-                <i class="fa-solid fa-house"></i> Dashboard
-            </a>
-            <a th:href="@{/customer/map-search}" class="nav-item"
-                th:classappend="${activePage == 'map' ? 'active' : ''}">
-                <i class="fa-solid fa-map-location-dot"></i> Find Chefs
-            </a>
-            <a th:href="@{/customer/bookings/upcoming}" class="nav-item"
-                th:classappend="${activePage == 'bookings' ? 'active' : ''}">
-                <i class="fa-solid fa-calendar-check"></i> Bookings
-            </a>
-            <a th:href="@{/customer/payments}" class="nav-item"
-                th:classappend="${activePage == 'payments' ? 'active' : ''}">
-                <i class="fa-solid fa-credit-card"></i> Payments
-            </a>
-            <!-- Favorites Removed -->
-            <!-- Notifications can stay or go? User skipped it in 'remove' list. Keeping. -->
-            <a th:href="@{/customer/notifications}" class="nav-item"
-                th:classappend="${activePage == 'notifications' ? 'active' : ''}">
-                <i class="fa-solid fa-bell"></i> Notifications
-            </a>
-            <!-- Messages Removed -->
+        <a th:href="@{/customer/notifications}" class="nav-item"
+            th:classappend="${activePage == 'notifications' ? 'active' : ''}">
+            <i class="fa-solid fa-bell"></i> Notifications
+        </a>
 
-            <a th:href="@{/customer/security/settings}" class="nav-item"
-                th:classappend="${activePage == 'security' ? 'active' : ''}">
-                <i class="fa-solid fa-shield-alt"></i> Security
-            </a>
-            <a th:href="@{/customer/compliance/data-access}" class="nav-item"
-                th:classappend="${activePage == 'privacy' ? 'active' : ''}">
-                <i class="fa-solid fa-user-shield"></i> Privacy & Data
-            </a>
-            <a th:href="@{/customer/support/faq}" class="nav-item"
-                th:classappend="${activePage == 'support' ? 'active' : ''}">
-                <i class="fa-solid fa-circle-question"></i> Help & Support
-            </a>
+        <div class="nav-section-title"
+            style="margin-top: 1.5rem; padding: 0 18px; font-size: 0.75rem; color: rgba(255,255,255,0.5); text-transform: uppercase; font-weight: 600; letter-spacing: 1px;">
+            Settings</div>
 
-            <!-- Logout Option -->
-            <form th:action="@{/auth/logout}" method="post" style="width: 100%; display: block; margin-top: 10px;">
-                <button type="submit" class="nav-item"
-                    style="border:none; background:none; width: 100%; cursor: pointer; text-align: left; font-family: inherit; font-size: inherit; padding: 14px 18px; color: rgba(255, 255, 255, 0.8);">
-                    <i class="fa-solid fa-right-from-bracket" style="color: #fc8181;"></i>
-                    <span style="color: #fc8181; font-weight: 500;">Logout</span>
-                </button>
-            </form>
-        </nav>
+        <a th:href="@{/customer/profile}" class="nav-item" th:classappend="${activePage == 'profile' ? 'active' : ''}">
+            <i class="fa-solid fa-user-gear"></i> My Profile
+        </a>
 
-        <!-- Footer removed as Logout is now in menu -->
-        <!-- <div class="sidebar-footer"> ... </div> -->
-    </aside>
-</body>
+        <a th:href="@{/customer/security/settings}" class="nav-item"
+            th:classappend="${activePage == 'security' ? 'active' : ''}">
+            <i class="fa-solid fa-shield-alt"></i> Security
+        </a>
+        <a th:href="@{/customer/compliance/data-access}" class="nav-item"
+            th:classappend="${activePage == 'privacy' ? 'active' : ''}">
+            <i class="fa-solid fa-user-shield"></i> Privacy & Data
+        </a>
+        <a th:href="@{/customer/support/faq}" class="nav-item"
+            th:classappend="${activePage == 'support' ? 'active' : ''}">
+            <i class="fa-solid fa-circle-question"></i> Help & Support
+        </a>
+    </nav>
 
-</html>
+    <div class="sidebar-footer">
+        <form th:action="@{/auth/logout}" method="post" style="width: 100%; margin: 0;">
+            <button type="submit" class="nav-item logout-btn-sticky">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </button>
+        </form>
+    </div>
+</aside>

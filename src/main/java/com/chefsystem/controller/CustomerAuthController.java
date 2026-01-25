@@ -58,6 +58,19 @@ public class CustomerAuthController {
         }
     }
 
+    @PostMapping("/resend-otp")
+    public String resendOtp(@RequestParam String email, RedirectAttributes ra, Model model) {
+        try {
+            customerService.resendOtp(email);
+            ra.addFlashAttribute("message", "A new code has been sent to your email.");
+            return "redirect:/auth/verify?email=" + email;
+        } catch (Exception e) {
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("email", email);
+            return "auth/verify-otp";
+        }
+    }
+
     @GetMapping("/login")
     public String showLoginForm() {
         return "auth/login";

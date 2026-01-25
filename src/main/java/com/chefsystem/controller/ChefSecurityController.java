@@ -56,6 +56,38 @@ public class ChefSecurityController {
         return "redirect:/chef/security";
     }
 
+    @PostMapping("/password/request-otp")
+    public String requestPasswordOtp(@AuthenticationPrincipal UserDetails userDetails,
+            RedirectAttributes redirectAttributes) {
+        try {
+            securityService.requestPasswordChangeOtp(userDetails.getUsername());
+            redirectAttributes.addFlashAttribute("success", "Verification code sent to your email.");
+            redirectAttributes.addFlashAttribute("showOtpInput", true);
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/chef/security";
+    }
+
+    @PostMapping("/password/verify-otp")
+    public String verifyPasswordOtp(@RequestParam String otp,
+            @RequestParam String newPassword,
+            @RequestParam String confirmPassword,
+            @AuthenticationPrincipal UserDetails userDetails,
+            RedirectAttributes redirectAttributes) {
+        try {
+            if (!newPassword.equals(confirmPassword)) {
+                throw new RuntimeException("Passwords do not match");
+            }
+            securityService.verifyOtpAndChangePassword(userDetails.getUsername(), otp, newPassword);
+            redirectAttributes.addFlashAttribute("success", "Password updated successfully.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            redirectAttributes.addFlashAttribute("showOtpInput", true);
+        }
+        return "redirect:/chef/security";
+    }
+
     @PostMapping("/change-password")
     public String changePassword(@RequestParam String currentPassword,
             @RequestParam String newPassword,

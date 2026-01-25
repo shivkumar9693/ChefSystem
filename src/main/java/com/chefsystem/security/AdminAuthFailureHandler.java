@@ -19,7 +19,8 @@ public class AdminAuthFailureHandler implements AuthenticationFailureHandler {
   private final MailService mailService;
 
   @Override
-  public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response, org.springframework.security.core.AuthenticationException exception)
+  public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response,
+      org.springframework.security.core.AuthenticationException exception)
       throws IOException, ServletException {
     String email = request.getParameter("email");
     AdminAccountService.LoginFailureResult result = adminAccountService.onLoginFailure(email, request);
@@ -29,9 +30,11 @@ public class AdminAuthFailureHandler implements AuthenticationFailureHandler {
       try {
         AdminUser user = adminAccountService.getByEmailOrThrow(email);
         if (user.isLockedNow()) {
-          mailService.send(email, "ChefSystem Admin Account Locked",
-              "Your admin account has been temporarily locked due to repeated failed login attempts.\n\n" +
-                  "If this wasn't you, please reset your password immediately.");
+          String htmlBody = com.chefsystem.util.EmailTemplates.getNotificationTemplate(
+              "Account Locked",
+              "Your admin account has been temporarily locked due to repeated failed login attempts. If this wasn't you, please reset your password immediately.",
+              "Reset Password", "/admin/forgot-password");
+          mailService.sendHtml(email, "ChefSystem Admin Account Locked", htmlBody);
         }
       } catch (Exception ignored) {
         // Do not leak whether email exists.
@@ -42,9 +45,10 @@ public class AdminAuthFailureHandler implements AuthenticationFailureHandler {
 
     boolean showCaptcha = email != null && adminAccountService.shouldShowCaptcha(email);
     String redirect = "/admin/login?error=bad";
-    if (email != null) redirect += "&email=" + java.net.URLEncoder.encode(email, java.nio.charset.StandardCharsets.UTF_8);
-    if (showCaptcha) redirect += "&captcha=1";
+    if (email != null)
+      redirect += "&email=" + java.net.URLEncoder.encode(email, java.nio.charset.StandardCharsets.UTF_8);
+    if (showCaptcha)
+      redirect += "&captcha=1";
     response.sendRedirect(redirect);
   }
 }
-
