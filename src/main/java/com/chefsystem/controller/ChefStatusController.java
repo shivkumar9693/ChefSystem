@@ -36,15 +36,20 @@ public class ChefStatusController {
             return "redirect:/chef/dashboard";
         }
 
-        String title = (status == ChefStatus.BANNED) ? "Account Banned" : "Account Suspended";
-        String icon = (status == ChefStatus.BANNED) ? "🚫" : "⛔";
-        String message = (status == ChefStatus.BANNED)
-                ? "Your chef account has been PERMANENTLY BANNED due to serious policy violations."
-                : "Your chef account has been SUSPENDED by the administration.";
-
-        model.addAttribute("title", title);
-        model.addAttribute("icon", icon);
-        model.addAttribute("message", message);
+        if (status == com.chefsystem.entity.ChefStatus.BANNED) {
+            model.addAttribute("title", "Account Banned");
+            model.addAttribute("icon", "🚫");
+            model.addAttribute("message", "Your account has been permanently banned due to policy violations.");
+        } else if (status == com.chefsystem.entity.ChefStatus.BLOCKED) {
+            model.addAttribute("title", "Account Locked");
+            model.addAttribute("icon", "🔒");
+            model.addAttribute("message", "Your account has been locked for security reasons.");
+        } else {
+            model.addAttribute("title", "Account Suspended");
+            model.addAttribute("icon", "⛔");
+            model.addAttribute("message",
+                    "Your account access has been restricted. This may be due to a pending data deletion request or administrative action.");
+        }
 
         return "chef/suspended";
     }

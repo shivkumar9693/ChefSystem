@@ -26,6 +26,8 @@ public class ChefSecurityServiceImpl implements ChefSecurityService {
     private final PasswordEncoder passwordEncoder;
     private final ChefOtpRepository otpRepository;
     private final MailService mailService;
+    private final com.chefsystem.admin.repository.UserRepository adminUserRepository;
+    private final com.chefsystem.service.ComplianceService complianceService;
 
     @Override
     public boolean isTwoFactorEnabled(String email) {
@@ -116,10 +118,19 @@ public class ChefSecurityServiceImpl implements ChefSecurityService {
     }
 
     @Override
+    @Transactional
     public void requestDataDeletion(String email) {
-        // FR-9.2.2 Log request and notify admin
+        // Fetch Admin User entity
+        com.chefsystem.admin.entity.User user = adminUserRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User profile not found for compliance request"));
+
+        // Process via Compliance Service (Creates Request ticket + Locks account)
+        complianceService.processAccountDeletion(user);
+
+        // Notify Chef
         notificationService.sendNotification(email, NotificationType.SYSTEM_ALERT,
-                "Data Deletion Request", "Your request for data deletion has been received and is being processed.",
+                "Data Deletion Request",
+                "Your request for data deletion has been received and is being processed. Your account is now locked for security.",
                 null);
     }
 

@@ -57,9 +57,48 @@
 
         .dashboard-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 24px;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
             padding-bottom: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            /* Resets grid-column span for all children */
+            .dashboard-grid>* {
+                grid-column: span 1 !important;
+            }
+
+            .main-content {
+                padding: 1rem 1.5rem;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            /* Compact Cards for Mobile */
+            .feature-card {
+                min-height: auto !important;
+                padding: 1.25rem !important;
+            }
+
+            .card-icon {
+                width: 45px !important;
+                height: 45px !important;
+                font-size: 1.5rem !important;
+                margin-bottom: 1rem !important;
+                border-radius: 12px !important;
+            }
+
+            .card-title {
+                font-size: 1.2rem !important;
+            }
         }
 
         .feature-card {
@@ -147,6 +186,16 @@
                             <div class="banner-overlay">
                                 <h1 th:text="${banner.title}" style="color: white; margin: 0; font-size: 1.8rem;">
                                     Special Promotion</h1>
+                                <p th:if="${banner.startDate != null and banner.endDate != null}"
+                                    style="color: #fbbf24; margin-top: 5px; font-weight: 600; font-size: 0.9rem;"
+                                    th:text="'Valid: ' + ${#temporals.format(banner.startDate, 'dd MMM')} + ' - ' + ${#temporals.format(banner.endDate, 'dd MMM')}">
+                                    Valid Date
+                                </p>
+                                <p th:if="${banner.startDate == null and banner.endDate != null}"
+                                    style="color: #fbbf24; margin-top: 5px; font-weight: 600; font-size: 0.9rem;"
+                                    th:text="'Ends on: ' + ${#temporals.format(banner.endDate, 'dd MMM')}">
+                                    Ends Date
+                                </p>
                                 <p style="color: rgba(255,255,255,0.8); margin-top: 5px;">Click to learn more</p>
                             </div>
                         </a>

@@ -57,6 +57,7 @@ public class PaymentService {
             payment.setStripePaymentIntentId(intent.getId());
             payment.setStripeClientSecret(intent.getClientSecret());
             payment.setStatus("CREATED");
+            payment.setPaymentMethod("Stripe"); // Defaulting to Stripe for new initiations
 
             return paymentRepository.save(payment);
         } catch (Exception e) {
@@ -73,6 +74,7 @@ public class PaymentService {
         try {
             boolean valid = razorpayService.verifySignature(payment.getRazorpayOrderId(), paymentId, signature);
             if (valid) {
+                payment.setPaymentMethod("Razorpay");
                 completePayment(booking, payment, paymentId, "User payment via Razorpay");
             } else {
                 payment.setStatus("FAILED");
@@ -99,6 +101,7 @@ public class PaymentService {
         try {
             com.stripe.model.PaymentIntent intent = stripeService.retrievePaymentIntent(paymentIntentId);
             if ("succeeded".equals(intent.getStatus())) {
+                payment.setPaymentMethod("Stripe");
                 completePayment(booking, payment, paymentIntentId, "User payment via Stripe");
             } else {
                 // Payment not successful yet

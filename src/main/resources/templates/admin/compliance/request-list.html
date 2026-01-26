@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/admin-layout}">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Compliance Requests | Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin-customer-module.css}">
+    <style>
+        .module-container {
+            width: 100%;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+
+        .card {
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            margin-bottom: 1.5rem;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            white-space: nowrap;
+        }
+
+        .request-details {
+            max-width: 250px;
+            white-space: normal;
+            font-size: 0.85rem;
+            color: #4b5563;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 500px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div layout:fragment="content">
+        <div class="module-container">
+            <div class="module-header">
+                <h1 class="module-title">Data Compliance Management</h1>
+                <div class="user-info">
+                    <span class="badge badge-info">Compliance Access</span>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="nav-pills">
+                <a th:href="@{/admin/customer-features/users}" class="nav-link">Users</a>
+                <a th:href="@{/admin/compliance/requests}" class="nav-link active">Compliance Requests</a>
+                <a th:href="@{/admin/customer-features/transactions}" class="nav-link">Transactions</a>
+                <a th:href="@{/admin/customer-features/disputes}" class="nav-link">Disputes</a>
+            </nav>
+
+            <!-- Flash Messages -->
+            <div th:if="${successMessage}" class="card"
+                style="border-left: 4px solid var(--success-color); padding: 1rem;">
+                <i class="fas fa-check-circle" style="color: var(--success-color)"></i>
+                <span th:text="${successMessage}"></span>
+            </div>
+            <div th:if="${errorMessage}" class="card"
+                style="border-left: 4px solid var(--danger-color); padding: 1rem;">
+                <i class="fas fa-exclamation-circle" style="color: var(--danger-color)"></i>
+                <span th:text="${errorMessage}"></span>
+            </div>
+
+            <!-- Data Table -->
+            <div class="card">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Details</th>
+                                <th>Requested At</th>
+                                <th>Processed By</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="req : ${requests}">
+                                <td th:text="${req.id}">#1</td>
+                                <td>
+                                    <div style="font-weight: 500;" th:text="${req.user.fullName}">User Name</div>
+                                    <div style="font-size: 0.75rem; color: #6b7280;" th:text="${req.user.email}">
+                                        user@example.com</div>
+                                </td>
+                                <td>
+                                    <span th:text="${req.requestType}" class="badge badge-info">TYPE</span>
+                                </td>
+                                <td>
+                                    <span th:text="${req.status}" th:class="'badge ' + (${req.status.name() == 'COMPLETED'} ? 'badge-success' : 
+                                      (${req.status.name() == 'PENDING'} ? 'badge-warning' : 
+                                      (${req.status.name() == 'REJECTED'} ? 'badge-danger' : 'badge-info')))">
+                                        STATUS
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="request-details" th:text="${req.requestDetails}">Details here...</div>
+                                </td>
+                                <td th:text="${#temporals.format(req.requestedAt, 'dd MMM yyyy HH:mm')}">Date</td>
+                                <td>
+                                    <span th:if="${req.processedBy}" th:text="${req.processedBy.username}">Admin</span>
+                                    <span th:unless="${req.processedBy}">-</span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm" th:data-id="${req.id}"
+                                        th:data-status="${req.status}"
+                                        onclick="openProcessModal(this.getAttribute('data-id'), this.getAttribute('data-status'))">
+                                        <i class="fas fa-edit"></i> Process
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(requests)}">
+                                <td colspan="8" style="text-align: center; padding: 3rem; color: #6b7280;">
+                                    <i class="fas fa-folder-open"
+                                        style="font-size: 2rem; display: block; margin-bottom: 1rem;"></i>
+                                    No compliance requests found.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Process Modal -->
+        <div id="processModal" class="modal">
+            <div class="modal-content">
+                <h2 style="margin-top: 0;">Process Request</h2>
+                <form id="processForm" method="post">
+                    <input type="hidden" name="requestId" id="requestId">
+                    <div class="form-group">
+                        <label for="status">Update Status</label>
+                        <select name="status" id="statusSelect" required>
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="responseDetails">Response / Action Taken</label>
+                        <textarea name="responseDetails" id="responseDetails" rows="4"
+                            placeholder="Briefly describe what was done..." required></textarea>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script th:inline="javascript">
+            function openProcessModal(id, currentStatus) {
+                document.getElementById('requestId').value = id;
+                document.getElementById('statusSelect').value = currentStatus;
+                // Generate URL correctly without spaces
+                var baseUrl = /*[[@{/admin/compliance/requests/}]]*/ '/admin/compliance/requests/';
+                document.getElementById('processForm').action = baseUrl + id + '/update';
+                document.getElementById('processModal').style.display = 'block';
+            }
+
+            function closeModal() {
+                document.getElementById('processModal').style.display = 'none';
+            }
+
+            window.onclick = function (event) {
+                if (event.target == document.getElementById('processModal')) {
+                    closeModal();
+                }
+            }
+        </script>
+    </div>
+</body>
+
+</html>

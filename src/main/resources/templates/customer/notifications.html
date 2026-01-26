@@ -131,7 +131,7 @@
             <div th:each="n : ${notifications}" th:classappend="${!n.read ? 'unread' : ''}" class="notification-item">
                 <div style="font-size: 1.5rem; color: #6366f1; padding-top: 2px;">
                     <i class="fa-solid"
-                        th:classappend="${n.type.name() == 'SYSTEM_ALERT' ? 'fa-triangle-exclamation' : (n.type.name() == 'BOOKING_UPDATE' ? 'fa-calendar-check' : 'fa-info-circle')}"></i>
+                        th:classappend="${n.type.name() == 'SYSTEM_ALERT' ? 'fa-triangle-exclamation' : (n.type.name() == 'BOOKING_UPDATE' ? 'fa-calendar-check' : (n.type.name() == 'FINANCIAL' ? 'fa-wallet' : (n.type.name() == 'SYSTEM' ? 'fa-bell' : 'fa-info-circle')))}"></i>
                 </div>
                 <div class="notification-content">
                     <div class="notification-title" th:text="${n.title}">Notification Title</div>

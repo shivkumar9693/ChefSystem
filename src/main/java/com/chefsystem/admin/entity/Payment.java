@@ -31,8 +31,17 @@ public class Payment {
 
     private String currency = "INR";
     private String status; // CREATED, PAID, FAILED
+    private String paymentMethod; // Razorpay, Stripe
 
     // Getters and Setters
+    public String getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(String paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
     public Long getId() {
         return id;
     }

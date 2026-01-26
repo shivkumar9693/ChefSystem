@@ -4,6 +4,7 @@ import com.chefsystem.admin.entity.*;
 import com.chefsystem.repository.BookingRepository;
 import com.chefsystem.admin.repository.ChefRepository;
 import com.chefsystem.admin.repository.ComplaintRepository;
+import com.chefsystem.admin.repository.UserRepository;
 import com.chefsystem.entity.BookingStatus;
 import com.chefsystem.exception.NotFoundException;
 import jakarta.transaction.Transactional;
@@ -28,6 +29,9 @@ public class ChefManagementService {
     private ComplaintRepository complaintRepository;
 
     @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
     private com.chefsystem.service.NotificationService notificationService;
 
     // --- FR-3.1.1 View Chef Applications ---
@@ -50,15 +54,27 @@ public class ChefManagementService {
     // --- FR-3.1.5 Approve Chef ---
     public void approveChef(Long id) {
         Chef chef = getChefById(id);
+
+        // 1. Update Admin-Side Chef Status
         chef.setStatus(ChefStatus.APPROVED);
-        // Assuming "Active" means Approved and enabled.
-        // User enabled status is separate, but implies check.
-        chef.getUser().setEnabled(true);
+
+        // 2. Unlock & Enable Core User
+        User user = chef.getUser();
+        user.setEnabled(true);
+        user.setAccountLocked(false);
+        user.setStatus(AccountStatus.ACTIVE);
+
         chefRepository.save(chef);
+
+        // 3. Sync to Portal side
+        chefAccountRepository.findByEmail(user.getEmail()).ifPresent(appChef -> {
+            appChef.setAccountStatus(com.chefsystem.entity.ChefStatus.APPROVED);
+            chefAccountRepository.save(appChef);
+        });
 
         // Notify
         notificationService.sendNotification(
-                chef.getUser().getEmail(),
+                user.getEmail(),
                 com.chefsystem.entity.NotificationType.VERIFICATION_UPDATE,
                 "Congratulations! Profile Approved",
                 "We are thrilled to inform you that your chef profile has been verified and approved. You can now start accepting bookings!",
@@ -70,11 +86,23 @@ public class ChefManagementService {
         Chef chef = getChefById(id);
         chef.setStatus(ChefStatus.REJECTED);
         chef.setRejectionReason(reason);
+
+        // Mark user disabled on rejection
+        User user = chef.getUser();
+        user.setEnabled(false);
+        user.setStatus(AccountStatus.SUSPENDED);
+
         chefRepository.save(chef);
+
+        // Sync to Portal Side
+        chefAccountRepository.findByEmail(user.getEmail()).ifPresent(appChef -> {
+            appChef.setAccountStatus(com.chefsystem.entity.ChefStatus.REJECTED);
+            chefAccountRepository.save(appChef);
+        });
 
         // Notify
         notificationService.sendNotification(
-                chef.getUser().getEmail(),
+                user.getEmail(),
                 com.chefsystem.entity.NotificationType.VERIFICATION_UPDATE,
                 "Application Status Update",
                 "Thank you for your interest. Unfortunately, your application was not approved at this time. Reason: "
@@ -86,10 +114,14 @@ public class ChefManagementService {
     public void requestChanges(Long id, String comments) {
         Chef chef = getChefById(id);
         chef.setStatus(ChefStatus.CHANGES_REQUESTED);
-        // We can append comments to rejectionReason or a separate field.
-        // Using rejectionReason just to store the last admin feedback.
         chef.setRejectionReason(comments);
         chefRepository.save(chef);
+
+        // Sync to Portal Side (Allow them to see changes requested msg)
+        chefAccountRepository.findByEmail(chef.getUser().getEmail()).ifPresent(appChef -> {
+            appChef.setAccountStatus(com.chefsystem.entity.ChefStatus.PROFILE_COMPLETED);
+            chefAccountRepository.save(appChef);
+        });
 
         // Notify
         notificationService.sendNotification(
@@ -108,8 +140,25 @@ public class ChefManagementService {
         chef.setExperienceYears(updatedDetails.getExperienceYears());
         chef.setSkills(updatedDetails.getSkills());
         chef.setBio(updatedDetails.getBio());
-        // Do not update status here usually
+
+        // If the admin is saving an APPROVED chef, ensure they are enabled and unlocked
+        if (chef.getStatus() == ChefStatus.APPROVED) {
+            User user = chef.getUser();
+            user.setEnabled(true);
+            user.setAccountLocked(false);
+            user.setStatus(AccountStatus.ACTIVE);
+        }
+
         chefRepository.save(chef);
+
+        // Also sync profile details to Portal side
+        chefAccountRepository.findByEmail(chef.getUser().getEmail()).ifPresent(appChef -> {
+            appChef.setSpecialties(chef.getSpecialty());
+            appChef.setCity(chef.getLocation()); // Assuming location maps to city in this context
+            appChef.setExperienceYears(chef.getExperienceYears());
+            appChef.setBio(chef.getBio());
+            chefAccountRepository.save(appChef);
+        });
     }
 
     // --- FR-3.2.3 Activate Chef ---
@@ -117,14 +166,29 @@ public class ChefManagementService {
         Chef chef = getChefById(id);
         if (chef.getStatus() == ChefStatus.APPROVED || chef.getStatus() == ChefStatus.INACTIVE
                 || chef.getStatus() == ChefStatus.SUSPENDED || chef.getStatus() == ChefStatus.PERMANENTLY_SUSPENDED) {
+
+            // 1. Update Admin-Side Chef Status
             chef.setStatus(ChefStatus.APPROVED);
             chef.setSuspensionEndDate(null);
             chef.setSuspensionReason(null);
+
+            // 2. Unlock Core User Account
+            User user = chef.getUser();
+            user.setAccountLocked(false);
+            user.setEnabled(true);
+            user.setStatus(AccountStatus.ACTIVE);
+
             chefRepository.save(chef);
+
+            // 3. Update App-Side Chef Account Status
+            chefAccountRepository.findByEmail(user.getEmail()).ifPresent(appChef -> {
+                appChef.setAccountStatus(com.chefsystem.entity.ChefStatus.APPROVED);
+                chefAccountRepository.save(appChef);
+            });
 
             // Notify
             notificationService.sendNotification(
-                    chef.getUser().getEmail(),
+                    user.getEmail(),
                     com.chefsystem.entity.NotificationType.SYSTEM_ALERT,
                     "Account Reactivated",
                     "Your account has been reactivated. You have full access to the platform again.",
@@ -137,6 +201,18 @@ public class ChefManagementService {
         Chef chef = getChefById(id);
         chef.setStatus(ChefStatus.INACTIVE);
         chefRepository.save(chef);
+
+        // Sync to User
+        User user = chef.getUser();
+        user.setEnabled(false);
+        user.setStatus(AccountStatus.SUSPENDED);
+        userRepository.save(user);
+
+        // Sync to Portal Side
+        chefAccountRepository.findByEmail(user.getEmail()).ifPresent(appChef -> {
+            appChef.setAccountStatus(com.chefsystem.entity.ChefStatus.SUSPENDED);
+            chefAccountRepository.save(appChef);
+        });
     }
 
     // --- FR-3.2.5 Suspend Chef (Temporary) ---
@@ -147,9 +223,21 @@ public class ChefManagementService {
         chef.setSuspensionEndDate(LocalDateTime.now().plusDays(days));
         chefRepository.save(chef);
 
+        // Sync to User
+        User user = chef.getUser();
+        user.setStatus(AccountStatus.SUSPENDED);
+        user.setAccountLocked(true);
+        userRepository.save(user);
+
+        // Sync to Portal Side
+        chefAccountRepository.findByEmail(user.getEmail()).ifPresent(appChef -> {
+            appChef.setAccountStatus(com.chefsystem.entity.ChefStatus.SUSPENDED);
+            chefAccountRepository.save(appChef);
+        });
+
         // Notify Chef
         notificationService.sendNotification(
-                chef.getUser().getEmail(),
+                user.getEmail(),
                 com.chefsystem.entity.NotificationType.SYSTEM_ALERT,
                 "Account Suspended",
                 "Your account has been suspended for " + days + " days. Reason: " + reason,
@@ -168,9 +256,22 @@ public class ChefManagementService {
         chef.setSuspensionEndDate(null); // Indefinite
         chefRepository.save(chef);
 
+        // Sync to User
+        User user = chef.getUser();
+        user.setStatus(AccountStatus.BLOCKED);
+        user.setAccountLocked(true);
+        user.setEnabled(false);
+        userRepository.save(user);
+
+        // Sync to Portal Side
+        chefAccountRepository.findByEmail(user.getEmail()).ifPresent(appChef -> {
+            appChef.setAccountStatus(com.chefsystem.entity.ChefStatus.BANNED);
+            chefAccountRepository.save(appChef);
+        });
+
         // Notify Chef
         notificationService.sendNotification(
-                chef.getUser().getEmail(),
+                user.getEmail(),
                 com.chefsystem.entity.NotificationType.SYSTEM_ALERT,
                 "Account Terminated",
                 "Your account has been likely permanently suspended due to policy violations. Reason: " + reason,

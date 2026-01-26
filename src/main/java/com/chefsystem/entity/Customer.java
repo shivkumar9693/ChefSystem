@@ -49,4 +49,5 @@ public class Customer {
     public void onUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
+    // Force Recompile
 }

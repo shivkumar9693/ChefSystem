@@ -215,7 +215,10 @@ function renderChefList(chefs) {
                     <div class="online-indicator" style="background: ${statusColor};"></div>
                 </div>
                 <div class="chef-core-info">
-                    <h5>${chef.fullName}</h5>
+                    <h5>
+                        ${chef.fullName} 
+                        <i class="fa-solid fa-circle-check" style="color: #3b82f6; font-size: 0.85rem;" title="Verified Chef"></i>
+                    </h5>
                     <div class="specialty-tag">${chef.specialties || 'Culinary Specialist'}</div>
                 </div>
             </div>
@@ -266,7 +269,10 @@ function renderChefMarker(chef) {
             <div style="display: flex; gap: 12px; align-items: center;">
                 <img src="${chef.profilePhotoUrl || 'https://via.placeholder.com/45'}" style="width: 45px; height: 45px; border-radius: 10px; object-fit: cover;">
                 <div>
-                    <div style="font-weight: 800; font-size: 1rem; color: white;">${chef.fullName}</div>
+                    <div style="font-weight: 800; font-size: 1rem; color: white;">
+                        ${chef.fullName} 
+                        <i class="fa-solid fa-circle-check" style="color: #3b82f6; font-size: 0.85rem;" title="Verified Chef"></i>
+                    </div>
                     <div style="font-size: 0.75rem; color: #a0aec0;">${chef.specialties || 'Chef'}</div>
                 </div>
             </div>

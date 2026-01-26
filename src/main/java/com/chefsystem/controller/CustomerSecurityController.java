@@ -98,21 +98,27 @@ public class CustomerSecurityController {
             return "redirect:/customer/security/settings?error=already_enabled";
         }
 
-        // Generate setup data
-        TwoFactorSetupDTO setupDTO = twoFactorAuthService.generateSetup(user);
+        try {
+            // Generate setup data
+            TwoFactorSetupDTO setupDTO = twoFactorAuthService.generateSetup(user);
 
-        model.addAttribute("setupData", setupDTO);
-        model.addAttribute("verifyDTO", new TwoFactorVerifyDTO());
+            model.addAttribute("setupData", setupDTO);
+            model.addAttribute("verifyDTO", new TwoFactorVerifyDTO());
+            model.addAttribute("user", user);
 
-        // Log security event
-        auditLogService.logSecurity(
-                user,
-                "2FA_SETUP_INITIATED",
-                AuditLog.EventStatus.SUCCESS,
-                "User initiated 2FA setup",
-                request);
+            // Log security event
+            auditLogService.logSecurity(
+                    user,
+                    "2FA_SETUP_INITIATED",
+                    AuditLog.EventStatus.SUCCESS,
+                    "User initiated 2FA setup",
+                    request);
 
-        return "customer/security/two-factor-setup";
+            return "customer/security/two-factor-setup";
+
+        } catch (Exception e) {
+            return "redirect:/customer/security/settings?error=setup_failed";
+        }
     }
 
     /**

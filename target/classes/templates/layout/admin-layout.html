@@ -12,14 +12,25 @@
 
 <body>
     <div class="app-container">
-        <nav class="sidebar">
-            <h2 class="brand-logo">ChefSystem</h2>
+        <!-- Mobile Menu Toggle -->
+        <button id="sidebarToggle" class="btn btn-primary"
+            style="position: fixed; top: 1rem; left: 1rem; z-index: 1001; padding: 0.5rem; display: none;">
+            <span>☰</span>
+        </button>
+
+        <nav class="sidebar" id="sidebar">
+            <h2 class="brand-logo" style="justify-content: space-between;">
+                ChefSystem
+                <!-- Close Button for Mobile -->
+                <span id="sidebarClose" style="cursor: pointer; display: none; font-size: 1.5rem;">&times;</span>
+            </h2>
 
             <div class="sidebar-scroll-area">
                 <a th:href="@{/admin/dashboard}" class="nav-link">📊 Dashboard</a>
 
                 <div class="nav-section-title">User Management</div>
                 <a th:href="@{/admin/users}" class="nav-link">👥 Users</a>
+                <a th:href="@{/admin/compliance/requests}" class="nav-link">🛡️ Compliance Requests</a>
                 <a th:href="@{/admin/chefs/applications}" class="nav-link">📝 Chef Applications</a>
                 <a th:href="@{/admin/chefs}" class="nav-link">👨‍🍳 Manage Chefs</a>
 
@@ -59,6 +70,46 @@
                 </form>
             </div>
         </nav>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const toggle = document.getElementById('sidebarToggle');
+                const close = document.getElementById('sidebarClose');
+                const sidebar = document.getElementById('sidebar');
+
+                // Adjust logic for mobile detection
+                function checkMobile() {
+                    if (window.innerWidth <= 1024) {
+                        toggle.style.display = 'block';
+                        close.style.display = 'block';
+                    } else {
+                        toggle.style.display = 'none';
+                        close.style.display = 'none';
+                        sidebar.classList.remove('show'); // Reset
+                    }
+                }
+
+                window.addEventListener('resize', checkMobile);
+                checkMobile(); // Status check on load
+
+                toggle.addEventListener('click', () => {
+                    sidebar.classList.toggle('show');
+                });
+
+                close.addEventListener('click', () => {
+                    sidebar.classList.remove('show');
+                });
+
+                // Close sidebar when clicking outside on mobile
+                document.addEventListener('click', (e) => {
+                    if (window.innerWidth <= 1024 && sidebar.classList.contains('show')) {
+                        if (!sidebar.contains(e.target) && !toggle.contains(e.target)) {
+                            sidebar.classList.remove('show');
+                        }
+                    }
+                });
+            });
+        </script>
 
         <main class="main-content">
             <div layout:fragment="content">

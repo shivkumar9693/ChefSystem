@@ -23,4 +23,6 @@ public interface DataAccessRequestRepository extends JpaRepository<DataAccessReq
                         User user,
                         DataAccessRequest.RequestType requestType,
                         List<DataAccessRequest.RequestStatus> statuses);
+
+        List<DataAccessRequest> findAllByOrderByRequestedAtDesc();
 }

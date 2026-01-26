@@ -219,8 +219,14 @@
                 <div class="page-header">
                     <a href="javascript:history.back()" class="back-link"><i class="fa-solid fa-arrow-left"></i></a>
                     <h1>Booking Details</h1>
-                    <span th:class="'status-badge status-' + ${booking.status}"
-                        th:text="${booking.status}">PENDING</span>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <span th:if="${booking.paid}" class="status-badge"
+                            style="background: rgba(104, 211, 145, 0.2); color: #68d391; border: 1px solid #68d391;">
+                            <i class="fa-solid fa-check-double"></i> PAID
+                        </span>
+                        <span th:class="'status-badge status-' + ${booking.status}"
+                            th:text="${booking.status}">PENDING</span>
+                    </div>
                 </div>
 
                 <div class="details-card">
@@ -298,9 +304,20 @@
                         <a th:if="${booking.status.name() == 'COMPLETED'}"
                             th:href="@{'/customer/bookings/' + ${booking.id} + '/rebook'}" class="btn btn-outline">Book
                             Again</a>
-                        <a th:if="${booking.status.name() == 'PENDING'}"
-                            th:href="@{/customer/bookings/success(id=${booking.id})}" class="btn btn-primary">Proceed to
-                            Payment</a>
+                        <a th:if="${booking.status.name() == 'PENDING' and !booking.paid}"
+                            th:href="@{/customer/bookings/success(id=${booking.id})}" class="btn btn-primary">
+                            <i class="fa-solid fa-credit-card"></i> Proceed to Payment
+                        </a>
+
+                        <form
+                            th:if="${(booking.status.name() == 'ACCEPTED' or booking.status.name() == 'IN_PROGRESS') and booking.paid}"
+                            th:action="@{'/customer/bookings/' + ${booking.id} + '/complete'}" method="post"
+                            style="margin: 0;">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                            <button type="submit" class="btn btn-primary" style="background: #68d391; border: none;">
+                                <i class="fa-solid fa-circle-check"></i> Mark Completed
+                            </button>
+                        </form>
                         <a href="javascript:history.back()" class="btn btn-outline">Back to List</a>
                     </div>
                 </div>

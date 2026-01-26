@@ -162,10 +162,17 @@ body {
     .sidebar {
         position: fixed;
         left: -280px;
-        height: 100%;
+        height: 100vh;
+        width: 280px;
+        transition: left 0.3s ease;
+        background: #111827;
+        /* Dark background for readability */
+        box-shadow: none;
+        /* Shadow applied on show */
     }
 
     .sidebar.show {
         left: 0;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5);
     }
 }

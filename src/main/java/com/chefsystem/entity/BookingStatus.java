@@ -6,5 +6,6 @@ public enum BookingStatus {
     REJECTED,
     CANCELLED,
     IN_PROGRESS,
-    COMPLETED
+    COMPLETED;
+    // Force Recompile
 }

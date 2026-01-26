@@ -19,7 +19,7 @@ public class NotificationServiceImpl implements NotificationService {
     private final CustomerRepository customerRepository;
 
     @Override
-    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
+    @Transactional
     public void sendNotification(String recipientEmail, NotificationType type, String title, String message,
             String actionUrl) {
         String email = recipientEmail.toLowerCase().trim();

@@ -77,6 +77,11 @@ public class ChefAccount {
     @lombok.ToString.Exclude
     private ChefPayoutSettings payoutSettings;
 
+    // Verification Documents
+    private String governmentIdUrl;
+    private String hygieneCertificateUrl;
+
     private LocalDateTime createdAt = LocalDateTime.now();
     private LocalDateTime updatedAt = LocalDateTime.now();
+    // Force Recompile
 }

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Setup 2FA | ChefSystem</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/customer-auth.css}">
+    <link rel="stylesheet" th:href="@{/css/customer-sidebar.css}">
+    <style>
+        .setup-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 3rem;
+        }
+
+        .setup-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 3rem;
+            color: white;
+        }
+
+        .step {
+            margin-bottom: 3rem;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: #6366f1;
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            margin-right: 10px;
+        }
+
+        .step-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .qr-section {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+        }
+
+        .qr-code {
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            width: 200px;
+            height: 200px;
+        }
+
+        .qr-code img {
+            width: 100%;
+            height: 100%;
+        }
+
+        .qr-info {
+            flex: 1;
+        }
+
+        .secret-key {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            margin-top: 10px;
+            display: inline-block;
+            border: 1px dashed rgba(255, 255, 255, 0.3);
+        }
+
+        .backup-codes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .backup-code {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.5rem;
+            border-radius: 6px;
+            text-align: center;
+            font-family: monospace;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .verify-box {
+            max-width: 400px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            opacity: 0.8;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            font-size: 1.2rem;
+            letter-spacing: 4px;
+            text-align: center;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #5558e3;
+            transform: translateY(-2px);
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: #f59e0b;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="app-container">
+        <div th:replace="~{customer/layout/sidebar :: sidebar('security')}"></div>
+
+        <main class="main-content" style="flex-grow:1;">
+            <div class="setup-container">
+                <header style="margin-bottom: 2rem;">
+                    <a th:href="@{/customer/security/settings}"
+                        style="color: white; text-decoration: none; opacity: 0.7;">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Security
+                    </a>
+                    <h1 style="margin-top: 1rem; font-size: 2.2rem;">Setup Two-Factor Authentication</h1>
+                </header>
+
+                <div class="setup-card">
+                    <!-- Step 1: QR Code Scan -->
+                    <div class="step">
+                        <div class="step-title">
+                            <span class="step-number">1</span>
+                            Scan QR Code
+                        </div>
+                        <p style="margin-bottom: 1.5rem; opacity: 0.8;">
+                            Open your authenticator app (like Google Authenticator or Authy) and scan the QR code below.
+                        </p>
+                        <div class="qr-section">
+                            <div class="qr-code">
+                                <img th:src="${setupData.qrCodeUrl}" alt="2FA QR Code">
+                            </div>
+                            <div class="qr-info">
+                                <p style="font-size: 0.9rem; opacity: 0.7;">Can't scan? Use this secret key instead:</p>
+                                <div class="secret-key" th:text="${setupData.secret}">ABCDEF123456</div>
+                                <p style="font-size: 0.8rem; margin-top: 1rem; opacity: 0.5;">
+                                    Account: <span th:text="${setupData.accountName}">user@example.com</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Backup Codes -->
+                    <div class="step">
+                        <div class="step-title">
+                            <span class="step-number">2</span>
+                            Save Backup Codes
+                        </div>
+                        <div class="alert-warning">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <div>
+                                <strong>Keep these codes safe!</strong> You can use these to access your account if you
+                                lose your phone.
+                            </div>
+                        </div>
+                        <div class="backup-codes-grid">
+                            <div th:each="code : ${setupData.backupCodes}" class="backup-code" th:text="${code}">
+                                1234-5678</div>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <button onclick="window.print()" class="btn-secondary"
+                                style="padding: 8px 16px; font-size: 0.85rem;">
+                                <i class="fa-solid fa-print"></i> Print Codes
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Verify -->
+                    <div class="step" style="margin-bottom: 0;">
+                        <div class="step-title">
+                            <span class="step-number">3</span>
+                            Verify Code
+                        </div>
+                        <p style="margin-bottom: 1.5rem; opacity: 0.8;">
+                            Enter the 6-digit code from your authenticator app to complete setup.
+                        </p>
+                        <div class="verify-box">
+                            <form th:action="@{/customer/security/2fa/enable}" th:object="${verifyDTO}" method="post">
+                                <div class="form-group">
+                                    <input type="text" th:field="*{code}" placeholder="000000" maxlength="6" required
+                                        autocomplete="off">
+                                </div>
+                                <button type="submit" class="btn-primary">Verify & Enable 2FA</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

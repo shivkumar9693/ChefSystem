@@ -5,6 +5,8 @@ import com.chefsystem.admin.entity.CommissionSetting;
 import com.chefsystem.admin.repository.AdminAuditLogRepository;
 import com.chefsystem.admin.repository.CommissionSettingRepository;
 import com.chefsystem.admin.service.AdminChefManagementService;
+import com.chefsystem.admin.entity.AccountStatus;
+import com.chefsystem.admin.repository.UserRepository;
 import com.chefsystem.entity.ChefAccount;
 import com.chefsystem.entity.ChefStatus;
 import com.chefsystem.entity.NotificationType;
@@ -30,6 +32,7 @@ public class AdminChefManagementServiceImpl implements AdminChefManagementServic
         private final AdminAuditLogRepository auditLogRepository;
         private final CommissionSettingRepository commissionSettingRepository;
         private final com.chefsystem.admin.repository.ChefRepository adminChefRepository;
+        private final UserRepository userRepository;
 
         @Autowired(required = false)
         private NotificationService chefNotificationService;
@@ -39,13 +42,23 @@ public class AdminChefManagementServiceImpl implements AdminChefManagementServic
         public void approveChef(Long chefId, String adminEmail, String reason) {
                 ChefAccount chef = getChefById(chefId);
 
-                if (chef.getAccountStatus() != ChefStatus.PENDING_APPROVAL) {
-                        throw new RuntimeException("Chef is not in pending approval status");
-                }
-
                 chef.setAccountStatus(ChefStatus.APPROVED);
                 chef.setUpdatedAt(LocalDateTime.now());
                 chefAccountRepository.save(chef);
+
+                // Sync to User & Admin Chef
+                userRepository.findByEmail(chef.getEmail()).ifPresent(user -> {
+                        user.setEnabled(true);
+                        user.setAccountLocked(false);
+                        user.setStatus(AccountStatus.ACTIVE);
+                        userRepository.save(user);
+
+                        com.chefsystem.admin.entity.Chef adminChef = adminChefRepository.findByUserId(user.getId());
+                        if (adminChef != null) {
+                                adminChef.setStatus(com.chefsystem.admin.entity.ChefStatus.APPROVED);
+                                adminChefRepository.save(adminChef);
+                        }
+                });
 
                 logAdminAction(adminEmail, "APPROVE_CHEF", "CHEF", chefId,
                                 "Approved chef: " + chef.getFullName(), reason);
@@ -65,6 +78,20 @@ public class AdminChefManagementServiceImpl implements AdminChefManagementServic
                 chef.setAccountStatus(ChefStatus.REJECTED);
                 chef.setUpdatedAt(LocalDateTime.now());
                 chefAccountRepository.save(chef);
+
+                // Sync to User & Admin Chef
+                userRepository.findByEmail(chef.getEmail()).ifPresent(user -> {
+                        user.setEnabled(false);
+                        user.setStatus(AccountStatus.SUSPENDED);
+                        userRepository.save(user);
+
+                        com.chefsystem.admin.entity.Chef adminChef = adminChefRepository.findByUserId(user.getId());
+                        if (adminChef != null) {
+                                adminChef.setStatus(com.chefsystem.admin.entity.ChefStatus.REJECTED);
+                                adminChef.setRejectionReason(reason);
+                                adminChefRepository.save(adminChef);
+                        }
+                });
 
                 logAdminAction(adminEmail, "REJECT_CHEF", "CHEF", chefId,
                                 "Rejected chef: " + chef.getFullName(), reason);
@@ -190,6 +217,20 @@ public class AdminChefManagementServiceImpl implements AdminChefManagementServic
                 chef.setUpdatedAt(LocalDateTime.now());
                 chefAccountRepository.save(chef);
 
+                // Sync to User & Admin Chef
+                userRepository.findByEmail(chef.getEmail()).ifPresent(user -> {
+                        user.setStatus(AccountStatus.SUSPENDED);
+                        user.setAccountLocked(true);
+                        userRepository.save(user);
+
+                        com.chefsystem.admin.entity.Chef adminChef = adminChefRepository.findByUserId(user.getId());
+                        if (adminChef != null) {
+                                adminChef.setStatus(com.chefsystem.admin.entity.ChefStatus.SUSPENDED);
+                                adminChef.setSuspensionReason(reason);
+                                adminChefRepository.save(adminChef);
+                        }
+                });
+
                 logAdminAction(adminEmail, "SUSPEND_CHEF", "CHEF", chefId,
                                 "Suspended chef: " + chef.getFullName(), reason);
 
@@ -197,7 +238,7 @@ public class AdminChefManagementServiceImpl implements AdminChefManagementServic
                 sendChefNotification(chef.getEmail(), NotificationType.SYSTEM_ALERT,
                                 "Account Suspended", "Your chef account has been temporarily suspended. Reason: "
                                                 + (reason != null ? reason : "Policy violation"),
-                                "/chef/dashboard");
+                                "/chef/suspended");
         }
 
         @Override
@@ -209,6 +250,21 @@ public class AdminChefManagementServiceImpl implements AdminChefManagementServic
                 chef.setUpdatedAt(LocalDateTime.now());
                 chefAccountRepository.save(chef);
 
+                // Sync to User & Admin Chef
+                userRepository.findByEmail(chef.getEmail()).ifPresent(user -> {
+                        user.setEnabled(false);
+                        user.setAccountLocked(true);
+                        user.setStatus(AccountStatus.BLOCKED);
+                        userRepository.save(user);
+
+                        com.chefsystem.admin.entity.Chef adminChef = adminChefRepository.findByUserId(user.getId());
+                        if (adminChef != null) {
+                                adminChef.setStatus(com.chefsystem.admin.entity.ChefStatus.PERMANENTLY_SUSPENDED);
+                                adminChef.setSuspensionReason(reason);
+                                adminChefRepository.save(adminChef);
+                        }
+                });
+
                 logAdminAction(adminEmail, "BAN_CHEF", "CHEF", chefId,
                                 "Banned chef: " + chef.getFullName(), reason);
 
@@ -216,7 +272,7 @@ public class AdminChefManagementServiceImpl implements AdminChefManagementServic
                 sendChefNotification(chef.getEmail(), NotificationType.SYSTEM_ALERT,
                                 "Account Banned", "Your chef account has been permanently banned. Reason: "
                                                 + (reason != null ? reason : "Serious policy violation"),
-                                null);
+                                "/chef/suspended");
         }
 
         @Override
@@ -242,6 +298,22 @@ public class AdminChefManagementServiceImpl implements AdminChefManagementServic
                 chef.setAccountStatus(ChefStatus.APPROVED);
                 chef.setUpdatedAt(LocalDateTime.now());
                 chefAccountRepository.save(chef);
+
+                // Sync to User & Admin Chef
+                userRepository.findByEmail(chef.getEmail()).ifPresent(user -> {
+                        user.setEnabled(true);
+                        user.setAccountLocked(false);
+                        user.setStatus(AccountStatus.ACTIVE);
+                        userRepository.save(user);
+
+                        com.chefsystem.admin.entity.Chef adminChef = adminChefRepository.findByUserId(user.getId());
+                        if (adminChef != null) {
+                                adminChef.setStatus(com.chefsystem.admin.entity.ChefStatus.APPROVED);
+                                adminChef.setSuspensionEndDate(null);
+                                adminChef.setSuspensionReason(null);
+                                adminChefRepository.save(adminChef);
+                        }
+                });
 
                 logAdminAction(adminEmail, "ACTIVATE_CHEF", "CHEF", chefId,
                                 "Activated chef: " + chef.getFullName(), null);

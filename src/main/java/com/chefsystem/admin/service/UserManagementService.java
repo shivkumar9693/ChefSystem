@@ -38,6 +38,12 @@ public class UserManagementService {
     private CustomerRepository customerRepository;
 
     @Autowired
+    private ChefRepository chefRepository;
+
+    @Autowired
+    private com.chefsystem.repository.ChefAccountRepository chefAccountRepository;
+
+    @Autowired
     private UserAuditLogRepository auditLogRepository;
 
     // FR-4.1.1 View All Users
@@ -81,15 +87,19 @@ public class UserManagementService {
     private com.chefsystem.service.NotificationService notificationService;
 
     // FR-4.1.6 Suspend User Account
+    @Transactional
     public void suspendUser(Long userId, String reason) {
         User user = getUserById(userId);
         user.setStatus(AccountStatus.SUSPENDED);
         user.setSuspensionEndDate(LocalDateTime.now().plusDays(30));
         user.setSuspensionReason(reason);
+        user.setAccountLocked(true); // Prevent login
         userRepository.save(user);
 
-        // Sync to Customer Table
+        // Sync to Customer & Chef Tables
         syncCustomerStatus(user.getEmail(), CustomerStatus.SUSPENDED);
+        syncChefStatus(user.getEmail(), com.chefsystem.entity.ChefStatus.SUSPENDED,
+                com.chefsystem.admin.entity.ChefStatus.SUSPENDED);
 
         logAction("SUSPEND", user.getEmail(), "Reason: " + reason);
 
@@ -99,20 +109,24 @@ public class UserManagementService {
                 com.chefsystem.entity.NotificationType.SYSTEM_ALERT,
                 "Account Suspended",
                 "Your account has been temporarily suspended. Reason: " + reason,
-                "/customer/dashboard" // Assuming dashboard or support page
-        );
+                "/customer/suspended");
     }
 
     // FR-4.1.7 Block User Account
+    @Transactional
     public void blockUser(Long userId, String reason) {
         User user = getUserById(userId);
         user.setStatus(AccountStatus.BLOCKED);
         user.setSuspensionReason(reason);
         user.setSuspensionEndDate(null); // Permanent
+        user.setAccountLocked(true);
+        user.setEnabled(false);
         userRepository.save(user);
 
-        // Sync to Customer Table
+        // Sync to Customer & Chef Tables
         syncCustomerStatus(user.getEmail(), CustomerStatus.BANNED);
+        syncChefStatus(user.getEmail(), com.chefsystem.entity.ChefStatus.BANNED,
+                com.chefsystem.admin.entity.ChefStatus.PERMANENTLY_SUSPENDED);
 
         logAction("BLOCK", user.getEmail(), "Reason: " + reason);
 
@@ -122,19 +136,26 @@ public class UserManagementService {
                 com.chefsystem.entity.NotificationType.SYSTEM_ALERT,
                 "Account Blocked",
                 "Your account has been permanently blocked due to violations. Reason: " + reason,
-                "/customer/dashboard");
+                "/customer/suspended");
     }
 
     // FR-4.1.8 Reactivate User Account
+    @Transactional
     public void reactivateUser(Long userId) {
         User user = getUserById(userId);
         user.setStatus(AccountStatus.ACTIVE);
         user.setSuspensionReason(null);
         user.setSuspensionEndDate(null);
+        user.setAccountLocked(false);
+        user.setEnabled(true);
         userRepository.save(user);
 
         // Sync to Customer Table
         syncCustomerStatus(user.getEmail(), CustomerStatus.ACTIVE);
+
+        // Sync to Chef Table (if applicable)
+        syncChefStatus(user.getEmail(), com.chefsystem.entity.ChefStatus.APPROVED,
+                com.chefsystem.admin.entity.ChefStatus.APPROVED);
 
         logAction("REACTIVATE", user.getEmail(), "Account reactivated manually.");
 
@@ -143,8 +164,31 @@ public class UserManagementService {
                 user.getEmail(),
                 com.chefsystem.entity.NotificationType.SYSTEM_ALERT,
                 "Account Reactivated",
-                "Your account has been reactivated. You can now log in and book chefs.",
-                "/customer/dashboard");
+                "Your account has been reactivated. You can now log in and access the platform.",
+                "/dashboard");
+    }
+
+    private void syncChefStatus(String email, com.chefsystem.entity.ChefStatus appStatus,
+            com.chefsystem.admin.entity.ChefStatus adminStatus) {
+        try {
+            // 1. Sync Portal Side
+            chefAccountRepository.findByEmail(email).ifPresent(c -> {
+                c.setAccountStatus(appStatus);
+                chefAccountRepository.save(c);
+            });
+            // 2. Sync Admin Side
+            userRepository.findByEmail(email).ifPresent(u -> {
+                com.chefsystem.admin.entity.Chef adminChef = chefRepository.findByUserId(u.getId());
+                if (adminChef != null) {
+                    adminChef.setStatus(adminStatus);
+                    adminChef.setSuspensionEndDate(null);
+                    adminChef.setSuspensionReason(null);
+                    chefRepository.save(adminChef);
+                }
+            });
+        } catch (Exception e) {
+            System.err.println("Failed to sync chef status: " + e.getMessage());
+        }
     }
 
     // FR-4.1.9 Manual Account Verification

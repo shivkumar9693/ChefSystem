@@ -26,7 +26,8 @@ public class ChefProfileService {
 
     @Transactional
     public void updateProfile(String email, ChefAccount formData, MultipartFile profilePhoto,
-            java.util.List<MultipartFile> galleryImages) {
+            java.util.List<MultipartFile> galleryImages,
+            MultipartFile governmentId, MultipartFile hygieneCertificate) {
         ChefAccount chefAccount = chefRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Chef not found"));
 
@@ -49,6 +50,16 @@ public class ChefProfileService {
         if (profilePhoto != null && !profilePhoto.isEmpty()) {
             String url = fileStorageService.store(profilePhoto);
             chefAccount.setProfilePhotoUrl(url);
+        }
+
+        // Handle Verification Documents
+        if (governmentId != null && !governmentId.isEmpty()) {
+            String url = fileStorageService.store(governmentId);
+            chefAccount.setGovernmentIdUrl(url);
+        }
+        if (hygieneCertificate != null && !hygieneCertificate.isEmpty()) {
+            String url = fileStorageService.store(hygieneCertificate);
+            chefAccount.setHygieneCertificateUrl(url);
         }
 
         // Handle Gallery Images (Append to existing)
@@ -105,6 +116,13 @@ public class ChefProfileService {
         adminChef.setBio(chefAccount.getBio());
         adminChef.setLatitude(chefAccount.getLatitude());
         adminChef.setLongitude(chefAccount.getLongitude());
+
+        // 4. Sync Documents
+        adminChef.getDocumentUrls().clear();
+        if (chefAccount.getGovernmentIdUrl() != null)
+            adminChef.getDocumentUrls().add(chefAccount.getGovernmentIdUrl());
+        if (chefAccount.getHygieneCertificateUrl() != null)
+            adminChef.getDocumentUrls().add(chefAccount.getHygieneCertificateUrl());
 
         adminChefRepository.save(adminChef);
     }

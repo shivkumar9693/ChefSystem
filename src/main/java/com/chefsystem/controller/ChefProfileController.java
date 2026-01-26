@@ -53,9 +53,12 @@ public class ChefProfileController {
             @ModelAttribute ChefAccount chefFormData,
             @RequestParam(value = "profilePhoto", required = false) MultipartFile profilePhoto,
             @RequestParam(value = "galleryImages", required = false) java.util.List<MultipartFile> galleryImages,
+            @RequestParam(value = "governmentId", required = false) MultipartFile governmentId,
+            @RequestParam(value = "hygieneCertificate", required = false) MultipartFile hygieneCertificate,
             RedirectAttributes attrs) {
         try {
-            chefProfileService.updateProfile(user.getUsername(), chefFormData, profilePhoto, galleryImages);
+            chefProfileService.updateProfile(user.getUsername(), chefFormData, profilePhoto, galleryImages,
+                    governmentId, hygieneCertificate);
             attrs.addFlashAttribute("success", "Profile updated successfully!");
         } catch (Exception e) {
             e.printStackTrace();

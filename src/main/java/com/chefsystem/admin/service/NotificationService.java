@@ -198,23 +198,23 @@ public class NotificationService {
         return userRepository.findAllById(ids);
     }
 
+    @Autowired
+    private com.chefsystem.service.MailService mailService;
+
     // FR-10.1.5 Email
     private void sendEmail(User user, String subject, String body) {
-        // NOTE: User requested isolation of channels. Email notifications should NOT
-        // auto-appear in dashboard.
-        // Dashboard notifications are handled exclusively via IN_APP type.
-
-        if (mailSender == null) {
+        if (mailService == null) {
             System.out.println("SIMULATION: Sending Email to " + user.getEmail() + " | Subject: " + subject);
             return;
         }
 
         try {
-            SimpleMailMessage message = new SimpleMailMessage();
-            message.setTo(user.getEmail());
-            message.setSubject(subject);
-            message.setText(body);
-            mailSender.send(message);
+            String htmlContent = com.chefsystem.util.EmailTemplates.getNotificationTemplate(
+                    subject,
+                    body,
+                    "Open App",
+                    "/");
+            mailService.sendHtml(user.getEmail(), subject, htmlContent);
         } catch (Exception e) {
             System.err.println("SMTP Error (Switching to Simulation): " + e.getMessage());
             System.out.println("SIMULATION: Sending Email to " + user.getEmail() + " | Subject: " + subject);

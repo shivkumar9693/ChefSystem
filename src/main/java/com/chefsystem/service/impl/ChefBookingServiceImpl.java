@@ -179,6 +179,12 @@ public class ChefBookingServiceImpl implements ChefBookingService {
             throw new RuntimeException("Unauthorized Access to Booking");
         }
 
+        // Restriction: Only Verified Chefs can manage bookings
+        if (booking.getChef().getAccountStatus() != com.chefsystem.entity.ChefStatus.APPROVED) {
+            throw new RuntimeException(
+                    "Your account is not verified by admin. You cannot accept or reject orders yet.");
+        }
+
         // FR-6.1.2 Escrow logic: If rejected/cancelled, refund if paid
         if (status == BookingStatus.REJECTED || status == BookingStatus.CANCELLED) {
             paymentService.processRefund(booking, booking.getTotalAmount(), "Chef " + status);
@@ -204,13 +210,27 @@ public class ChefBookingServiceImpl implements ChefBookingService {
             type = com.chefsystem.entity.NotificationType.BOOKING_ACCEPTED;
 
         } else if (status == BookingStatus.IN_PROGRESS) {
+            // CONSTRAINT: Can only start on the booking date
+            if (!booking.getBookingDate().equals(LocalDate.now())) {
+                throw new RuntimeException(
+                        "Service can only be started on the scheduled date (" + booking.getBookingDate() + ").");
+            }
+            booking.setActualStartTime(LocalDateTime.now());
+
             chefTitle = "Service Started";
             chefMessage = "You have started the service for booking #" + bookingId + ".";
 
             custTitle = "Chef is active";
-            custMessage = "The service for your booking has officially started.";
+            custMessage = "Chef " + booking.getChef().getFullName() + " has started the service. Actual start time: "
+                    + booking.getActualStartTime().toLocalTime();
+
+            // Notify Admin (via simple logged Action or separate mechanism if needed)
+            // Ideally, we'd send an email to admin here too if strict requirement, but
+            // logs/audit is usually sufficient.
 
         } else if (status == BookingStatus.COMPLETED) {
+            booking.setActualEndTime(LocalDateTime.now());
+
             chefTitle = "Service Completed";
             chefMessage = "Great job! You have completed booking #" + bookingId + ".";
 

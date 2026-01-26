@@ -51,4 +51,12 @@ public class StripeService {
 
         return com.stripe.model.Transfer.create(params);
     }
+
+    public com.stripe.model.Refund refund(String paymentIntentId, double amount) throws StripeException {
+        com.stripe.param.RefundCreateParams params = com.stripe.param.RefundCreateParams.builder()
+                .setPaymentIntent(paymentIntentId)
+                .setAmount((long) (amount * 100)) // Amount in cents/paise
+                .build();
+        return com.stripe.model.Refund.create(params);
+    }
 }

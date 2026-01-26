@@ -41,4 +41,20 @@ public interface ComplianceService {
      * Check if user has pending deletion request
      */
     boolean hasPendingDeletionRequest(User user);
+
+    /**
+     * Admin: Get all data requests (FR-11.2.2)
+     */
+    List<DataAccessRequest> getAllRequests();
+
+    /**
+     * Admin: Update request status
+     */
+    DataAccessRequest updateRequestStatus(Long requestId, DataAccessRequest.RequestStatus status,
+            String responseDetails, User admin);
+
+    /**
+     * Admin: Get request by ID
+     */
+    DataAccessRequest getRequestById(Long id);
 }

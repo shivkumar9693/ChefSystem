@@ -24,6 +24,7 @@ public interface ChefAccountRepository extends JpaRepository<ChefAccount, Long>,
                         +
                         "FROM chef_accounts ca " +
                         "WHERE ca.latitude IS NOT NULL AND ca.longitude IS NOT NULL " +
+                        "AND ca.account_status = 'APPROVED' " +
                         "HAVING distance < :radius " +
                         "ORDER BY distance", nativeQuery = true)
         java.util.List<ChefAccount> findNearbyChefs(@org.springframework.data.repository.query.Param("lat") Double lat,

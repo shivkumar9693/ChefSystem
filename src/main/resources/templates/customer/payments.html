@@ -75,7 +75,7 @@
 
         .status-REFUNDED {
             background: rgba(99, 102, 241, 0.2);
-            color: #6366f1;
+            color: #ffffff;
             border: 1px solid #6366f1;
         }
 
@@ -117,7 +117,8 @@
                                     <td th:text="${#temporals.format(p.createdAt, 'dd MMM yyyy, HH:mm')}">Date</td>
                                     <td th:text="'Chef ' + ${p.booking.chef.fullName}">Chef Name</td>
                                     <td th:text="${p.currency} + ' ' + ${p.amount}">INR 500</td>
-                                    <td>Razorpay</td>
+                                    <td th:text="${p.paymentMethod != null ? p.paymentMethod : 'Razorpay'}">Razorpay
+                                    </td>
                                     <td>
                                         <span th:class="'status-badge status-' + ${p.status}"
                                             th:text="${p.status}">PAID</span>

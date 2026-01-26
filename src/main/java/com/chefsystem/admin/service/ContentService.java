@@ -146,8 +146,16 @@ public class ContentService {
         return bannerRepository.findAll();
     }
 
+    /**
+     * Retrieves active banners filtered by current date/time in memory.
+     * This avoids timezone mismatches between DB and App logic.
+     */
     public List<Banner> getActiveBanners() {
-        return bannerRepository.findByActiveTrue();
+        LocalDateTime now = LocalDateTime.now();
+        return bannerRepository.findByActiveTrue().stream()
+                .filter(b -> (b.getStartDate() == null || !b.getStartDate().isAfter(now)) &&
+                        (b.getEndDate() == null || !b.getEndDate().isBefore(now)))
+                .collect(java.util.stream.Collectors.toList());
     }
 
     public Banner getBannerById(Long id) {

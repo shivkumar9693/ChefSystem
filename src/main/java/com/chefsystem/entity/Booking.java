@@ -40,6 +40,9 @@ public class Booking {
     @Column(nullable = false)
     private LocalTime endTime;
 
+    private LocalDateTime actualStartTime;
+    private LocalDateTime actualEndTime;
+
     @Column(nullable = false)
     private Integer durationHours;
 

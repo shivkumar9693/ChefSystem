@@ -64,7 +64,7 @@ public class TotpUtil {
             }
 
             truncatedHash &= 0x7FFFFFFF;
-            truncatedHash %= Math.pow(10, CODE_DIGITS);
+            truncatedHash %= (long) Math.pow(10, CODE_DIGITS);
 
             return String.format("%0" + CODE_DIGITS + "d", truncatedHash);
         } catch (NoSuchAlgorithmException | InvalidKeyException e) {
@@ -119,13 +119,19 @@ public class TotpUtil {
      * Generate TOTP URI for QR code generation
      */
     public static String generateTotpUri(String secret, String accountName, String issuer) {
-        return String.format(
-                "otpauth://totp/%s:%s?secret=%s&issuer=%s&algorithm=SHA1&digits=%d&period=%d",
-                issuer,
-                accountName,
-                secret,
-                issuer,
-                CODE_DIGITS,
-                TIME_STEP);
+        try {
+            String encodedIssuer = java.net.URLEncoder.encode(issuer, "UTF-8").replace("+", "%20");
+            String encodedAccount = java.net.URLEncoder.encode(accountName, "UTF-8").replace("+", "%20");
+            return String.format(
+                    "otpauth://totp/%s:%s?secret=%s&issuer=%s&algorithm=SHA1&digits=%d&period=%d",
+                    encodedIssuer,
+                    encodedAccount,
+                    secret,
+                    encodedIssuer,
+                    CODE_DIGITS,
+                    TIME_STEP);
+        } catch (java.io.UnsupportedEncodingException e) {
+            throw new RuntimeException("Error encoding TOTP URI", e);
+        }
     }
 }

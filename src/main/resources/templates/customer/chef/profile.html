@@ -202,9 +202,23 @@
             <div class="profile-container">
                 <!-- Chef Header -->
                 <div class="profile-header">
-                    <div class="chef-avatar-large" th:text="${#strings.substring(chef.fullName,0,1)}">C</div>
+                    <div class="chef-avatar-wrapper" style="position: relative;">
+                        <img th:if="${chef.profilePhotoUrl}" th:src="${chef.profilePhotoUrl}" alt="Chef Avatar"
+                            class="chef-avatar-large" style="object-fit:cover; border: 3px solid #6366f1;">
+                        <div th:unless="${chef.profilePhotoUrl}" class="chef-avatar-large"
+                            th:text="${#strings.substring(chef.fullName,0,1)}">C</div>
+
+                        <!-- Verified Badge (Top-Right) -->
+                        <div th:if="${chef.accountStatus.name() == 'APPROVED'}"
+                            style="position: absolute; top: 0; right: 0; background: #3b82f6; border: 3px solid white; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transform: translate(20%, -20%);">
+                            <i class="fas fa-check" style="color: white; font-size: 16px;"></i>
+                        </div>
+                    </div>
+
                     <div class="chef-info">
-                        <h1 class="chef-name" th:text="'Chef ' + ${chef.fullName}">Chef Name</h1>
+                        <h1 class="chef-name" style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span th:text="'Chef ' + ${chef.fullName}">Chef Name</span>
+                        </h1>
 
                         <div class="rating-display">
                             <div class="stars">

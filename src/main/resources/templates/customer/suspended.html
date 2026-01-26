@@ -83,16 +83,17 @@
 <body>
     <div class="suspended-container">
         <div class="icon-circle">
-            <i class="fas fa-lock"></i>
+            <span style="font-size: 40px;" th:text="${icon}">🚫</span>
         </div>
-        <h1>Account Suspended</h1>
-        <p>
-            Your account has been suspended due to a violation of our terms or security policy.
-            You cannot access the dashboard at this time.
+        <h1 th:text="${title}">Account Suspended</h1>
+        <p th:text="${message}">
+            Your account access has been restricted. Please contact support if you believe this is an error.
         </p>
-        <a th:href="@{/auth/logout}" class="btn">Logout</a>
+        <form th:action="@{/auth/logout}" method="post" style="display: inline;">
+            <button type="submit" class="btn">Logout</button>
+        </form>
 
-        <a th:href="'mailto:' + ${supportEmail}" class="support-link">Contact Support</a>
+        <a href="mailto:support@chefsystem.com" class="support-link">Contact Support</a>
     </div>
 </body>
 
