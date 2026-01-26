@@ -48,4 +48,10 @@ public class CustomerNotificationController {
         }
         return "redirect:/customer/notifications";
     }
+
+    @PostMapping("/customer/notifications/{id}/delete")
+    public String deleteNotification(@PathVariable Long id) {
+        notificationService.deleteNotification(id);
+        return "redirect:/customer/notifications";
+    }
 }

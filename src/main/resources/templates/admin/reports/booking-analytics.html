@@ -82,7 +82,7 @@
                         <td><a th:href="@{'/admin/bookings/' + ${booking.id}}" th:text="'BK-' + ${booking.id}">BK-1</a>
                         </td>
                         <td th:text="${booking.customer != null ? booking.customer.fullName : 'Unknown'}">Customer</td>
-                        <td Chef</td>
+                        <td th:text="${booking.chef != null ? booking.chef.fullName : 'Unknown'}">Chef</td>
                         <td th:text="'₹' + ${booking.totalAmount}">₹0</td>
                         <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(booking.status)}"
                                 th:text="${booking.status}">PENDING</span></td>

@@ -295,6 +295,10 @@ public class ChefBookingServiceImpl implements ChefBookingService {
             throw new RuntimeException("Only accepted or in-progress bookings can be marked as completed.");
         }
 
+        if (!booking.isPaid()) {
+            throw new RuntimeException("Cannot complete booking: Payment has not been confirmed.");
+        }
+
         // FR-7.1.4: Update status to Completed
         booking.setStatus(BookingStatus.COMPLETED);
         bookingRepository.save(booking);

@@ -22,4 +22,6 @@ public interface NotificationService {
     void updatePreferences(String email, NotificationPreference preferences);
 
     void sendEmail(String to, String subject, String content);
+
+    void deleteNotification(Long id);
 }

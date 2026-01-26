@@ -62,6 +62,8 @@ public class Booking {
     @Column(nullable = false)
     private BookingStatus status = BookingStatus.PENDING;
 
+    private boolean paid = false;
+
     @Column(columnDefinition = "TEXT")
     private String specialRequests;
 

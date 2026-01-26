@@ -74,10 +74,10 @@
                             <a th:href="@{'/admin/bookings/' + ${p.booking.id}}"
                                 th:text="'BK-' + ${p.booking.id}">BK-1</a>
                         </td>
-                        <td th:text="'₹' + ${p.booking.amount}">₹0</td>
+                        <td th:text="'₹' + ${p.booking.totalAmount}">₹0</td>
                         <td th:text="'₹' + ${p.amount}">₹0</td>
                         <!-- Commission = Booking Amount - Payout Amount -->
-                        <td class="text-success" th:text="'₹' + ${p.booking.amount - p.amount}">₹0</td>
+                        <td class="text-success" th:text="'₹' + ${p.booking.totalAmount - p.amount}">₹0</td>
                     </tr>
                 </tbody>
             </table>

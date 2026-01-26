@@ -60,4 +60,10 @@ public class ChefNotificationController {
         redirectAttributes.addFlashAttribute("success", "Preferences updated successfully.");
         return "redirect:/chef/notifications";
     }
+
+    @PostMapping("/{id}/delete")
+    public String deleteNotification(@PathVariable Long id) {
+        notificationService.deleteNotification(id);
+        return "redirect:/chef/notifications";
+    }
 }

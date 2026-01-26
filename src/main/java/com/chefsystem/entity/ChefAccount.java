@@ -72,6 +72,11 @@ public class ChefAccount {
     // Encrypted Documents (flag only, actual docs separate)
     private boolean idDocumentEncrypted = true;
 
+    // Payout Settings
+    @OneToOne(mappedBy = "chef", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @lombok.ToString.Exclude
+    private ChefPayoutSettings payoutSettings;
+
     private LocalDateTime createdAt = LocalDateTime.now();
     private LocalDateTime updatedAt = LocalDateTime.now();
 }

@@ -105,7 +105,7 @@
                             <thead>
                                 <tr>
                                     <th>Date</th>
-                                    <th>Booking ID</th>
+                                    <th>Chef</th>
                                     <th>Amount</th>
                                     <th>Method</th>
                                     <th>Status</th>
@@ -115,7 +115,7 @@
                             <tbody>
                                 <tr th:each="p : ${payments}">
                                     <td th:text="${#temporals.format(p.createdAt, 'dd MMM yyyy, HH:mm')}">Date</td>
-                                    <td th:text="'#' + ${p.booking.id}">#123</td>
+                                    <td th:text="'Chef ' + ${p.booking.chef.fullName}">Chef Name</td>
                                     <td th:text="${p.currency} + ' ' + ${p.amount}">INR 500</td>
                                     <td>Razorpay</td>
                                     <td>

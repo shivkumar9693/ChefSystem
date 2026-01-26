@@ -33,6 +33,7 @@ public class AdminFinanceController {
     @GetMapping("/payouts")
     public String viewPayouts(Model model) {
         model.addAttribute("payouts", payoutService.getAllPayouts());
+        model.addAttribute("withdrawalRequests", payoutService.getPendingWithdrawalRequests());
         return "admin/finance/payouts";
     }
 
@@ -47,6 +48,20 @@ public class AdminFinanceController {
     public String holdPayout(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         payoutService.holdPayout(id);
         redirectAttributes.addFlashAttribute("errorMessage", "Payout placed on hold.");
+        return "redirect:/admin/finance/payouts";
+    }
+
+    @PostMapping("/withdrawals/{id}/approve")
+    public String approveWithdrawal(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        payoutService.processWithdrawal(id, true);
+        redirectAttributes.addFlashAttribute("successMessage", "Withdrawal request approved.");
+        return "redirect:/admin/finance/payouts";
+    }
+
+    @PostMapping("/withdrawals/{id}/reject")
+    public String rejectWithdrawal(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        payoutService.processWithdrawal(id, false);
+        redirectAttributes.addFlashAttribute("errorMessage", "Withdrawal request rejected.");
         return "redirect:/admin/finance/payouts";
     }
 

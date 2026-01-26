@@ -26,6 +26,7 @@
                         <th>Amount</th>
                         <th>Status</th>
                         <th>Created At</th>
+                        <th>Payment Details</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -43,6 +44,26 @@
                         </td>
                         <td th:text="${#temporals.format(payout.createdAt, 'dd MMM yyyy')}">Date</td>
                         <td>
+                            <div th:if="${payout.chef.payoutSettings != null}"
+                                style="font-size: 0.85rem; line-height:1.4;">
+                                <div th:if="${not #strings.isEmpty(payout.chef.payoutSettings.stripeAccountId)}">
+                                    <span class="text-xs text-muted">Stripe:</span>
+                                    <code th:text="${payout.chef.payoutSettings.stripeAccountId}">acct_...</code>
+                                </div>
+                                <div th:if="${not #strings.isEmpty(payout.chef.payoutSettings.bankAccountNumber)}">
+                                    <span class="text-xs text-muted">Bank:</span>
+                                    <span th:text="${payout.chef.payoutSettings.bankName}">Bank</span><br>
+                                    <span th:text="${payout.chef.payoutSettings.bankAccountNumber}">Acc</span>
+                                </div>
+                                <div th:if="${not #strings.isEmpty(payout.chef.payoutSettings.upiId)}">
+                                    <span class="text-xs text-muted">UPI:</span>
+                                    <span th:text="${payout.chef.payoutSettings.upiId}">upi@id</span>
+                                </div>
+                            </div>
+                            <span th:unless="${payout.chef.payoutSettings != null}" class="text-danger text-xs">No
+                                settings found</span>
+                        </td>
+                        <td>
                             <div th:if="${payout.status.name() == 'PENDING' || payout.status.name() == 'ON_HOLD'}"
                                 class="flex gap-2">
                                 <form th:action="@{'/admin/finance/payouts/' + ${payout.id} + '/release'}" method="post"
@@ -52,6 +73,65 @@
                                 <form th:action="@{'/admin/finance/payouts/' + ${payout.id} + '/hold'}" method="post"
                                     style="display:inline;">
                                     <button class="btn btn-sm btn-danger">Hold</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="page-header" style="margin-top: 3rem;">
+            <h1>Chef Withdrawal Requests</h1>
+            <p>Manual payout requests from chef balances.</p>
+        </div>
+
+        <div class="glass-card">
+            <div th:if="${withdrawalRequests.empty}" style="padding: 2rem; text-align: center; color: #6b7280;">
+                No pending withdrawal requests.
+            </div>
+            <table class="data-table" th:unless="${withdrawalRequests.empty}">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Chef</th>
+                        <th>Amount</th>
+                        <th>Description</th>
+                        <th>Requested Date</th>
+                        <th>Payment Details</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="req : ${withdrawalRequests}">
+                        <td th:text="'#' + ${req.id}">#1</td>
+                        <td th:text="${req.chef.fullName}">Chef</td>
+                        <td th:text="'₹' + ${req.amount}">₹100</td>
+                        <td th:text="${req.description}">Payout Request</td>
+                        <td th:text="${#temporals.format(req.createdAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+                        <td>
+                            <div th:if="${req.chef.payoutSettings != null}"
+                                style="font-size: 0.85rem; line-height:1.4;">
+                                <div th:if="${not #strings.isEmpty(req.chef.payoutSettings.bankAccountNumber)}">
+                                    <span class="text-xs text-muted">Bank:</span>
+                                    <span th:text="${req.chef.payoutSettings.bankName}">Bank</span><br>
+                                    <span th:text="${req.chef.payoutSettings.bankAccountNumber}">Acc</span>
+                                </div>
+                                <div th:if="${not #strings.isEmpty(req.chef.payoutSettings.upiId)}">
+                                    <span class="text-xs text-muted">UPI:</span>
+                                    <span th:text="${req.chef.payoutSettings.upiId}">upi@id</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="flex gap-2">
+                                <form th:action="@{'/admin/finance/withdrawals/' + ${req.id} + '/approve'}"
+                                    method="post">
+                                    <button class="btn btn-sm btn-success">Approve</button>
+                                </form>
+                                <form th:action="@{'/admin/finance/withdrawals/' + ${req.id} + '/reject'}"
+                                    method="post">
+                                    <button class="btn btn-sm btn-danger">Reject</button>
                                 </form>
                             </div>
                         </td>

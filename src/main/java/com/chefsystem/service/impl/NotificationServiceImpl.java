@@ -95,6 +95,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
+    @Transactional
     public void markAsRead(Long notificationId) {
         notificationRepository.findById(notificationId).ifPresent(n -> {
             n.setRead(true);
@@ -105,9 +106,13 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public void markAllAsRead(String email) {
-        List<Notification> unread = notificationRepository.findByRecipient_EmailOrderByCreatedAtDesc(email);
-        unread.forEach(n -> n.setRead(true));
-        notificationRepository.saveAll(unread);
+        List<Notification> unreadChef = notificationRepository.findByRecipient_EmailOrderByCreatedAtDesc(email);
+        unreadChef.forEach(n -> n.setRead(true));
+        notificationRepository.saveAll(unreadChef);
+
+        List<Notification> unreadCust = notificationRepository.findByCustomer_EmailOrderByCreatedAtDesc(email);
+        unreadCust.forEach(n -> n.setRead(true));
+        notificationRepository.saveAll(unreadCust);
     }
 
     @Override
@@ -162,5 +167,11 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     public void sendEmail(String to, String subject, String content) {
         sendEmail(to, subject, content, null);
+    }
+
+    @Override
+    @Transactional
+    public void deleteNotification(Long id) {
+        notificationRepository.deleteById(id);
     }
 }

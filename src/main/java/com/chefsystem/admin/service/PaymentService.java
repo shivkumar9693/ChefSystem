@@ -122,6 +122,7 @@ public class PaymentService {
         logTransaction(booking, Transaction.TransactionType.PAYMENT_IN, payment.getAmount(), refId, desc);
 
         // Update Booking Status
+        booking.setPaid(true);
         booking.setStatus(BookingStatus.ACCEPTED);
         bookingRepository.save(booking);
 
@@ -136,6 +137,9 @@ public class PaymentService {
             // Logic to call Razorpay Refund would go here
             payment.setStatus("REFUNDED");
             paymentRepository.save(payment);
+
+            booking.setPaid(false);
+            bookingRepository.save(booking);
 
             logTransaction(booking, Transaction.TransactionType.REFUND, amount,
                     "REF_" + System.currentTimeMillis(), reason);

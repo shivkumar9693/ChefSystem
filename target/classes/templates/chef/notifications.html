@@ -291,6 +291,24 @@
                                 style="display:inline-block; margin-top:0.5rem; color:#ea580c; font-size:0.9rem; font-weight:500; text-decoration:none;">View
                                 Details &rarr;</a>
                         </div>
+
+                        <!-- Action Buttons (Mark Read & Delete) -->
+                        <div style="display:flex; flex-direction:column; gap:0.5rem; justify-content:center;">
+                            <button th:if="${!notif.read}"
+                                th:onclick="'event.stopPropagation(); markRead(' + ${notif.id} + ', this)'"
+                                class="btn-icon" title="Mark as read"
+                                style="background:none; border:none; color:#10b981; cursor:pointer;">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <form th:action="@{'/chef/notifications/' + ${notif.id} + '/delete'}" method="post"
+                                onsubmit="event.stopPropagation(); return confirm('Delete this notification?')">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                <button type="submit" class="btn-icon" title="Delete"
+                                    style="background:none; border:none; color:#ef4444; cursor:pointer;">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
 

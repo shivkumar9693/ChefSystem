@@ -76,10 +76,10 @@
                     <tr th:each="p : ${report.payouts}">
                         <td th:text="${#temporals.format(p.createdAt, 'dd MMM yyyy')}">Date</td>
                         <!-- Check for nulls before accessing nested properties -->
-                        <td th:text="${p.chef != null and p.chef.user != null ? p.chef.user.fullName : 'Unknown Chef'}">
+                        <td th:text="${p.chef != null ? p.chef.fullName : 'Unknown Chef'}">
                             Chef Name</td>
                         <td th:text="${p.booking != null ? 'BK-' + p.booking.id : 'N/A'}">BK-00</td>
-                        <td th:text="${p.booking != null ? '₹' + p.booking.amount : '-'}">₹0</td>
+                        <td th:text="${p.booking != null ? '₹' + p.booking.totalAmount : '-'}">₹0</td>
                         <td class="text-success" th:text="'₹' + ${p.amount}">₹0</td>
                     </tr>
                 </tbody>

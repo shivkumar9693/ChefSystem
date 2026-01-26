@@ -3,6 +3,8 @@ package com.chefsystem.admin.service;
 import com.chefsystem.admin.entity.*;
 import com.chefsystem.admin.repository.*;
 import com.chefsystem.entity.Booking;
+import com.chefsystem.entity.ChefTransaction;
+import com.chefsystem.repository.ChefTransactionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +30,9 @@ public class PayoutService {
 
     @Autowired
     private com.chefsystem.repository.ChefPayoutSettingsRepository payoutSettingsRepository;
+
+    @Autowired
+    private ChefTransactionRepository chefTransactionRepository;
 
     // FR-6.2.4 & FR-6.3.1 Create Payout Record
     public void createPendingPayout(Booking booking) {
@@ -85,6 +90,28 @@ public class PayoutService {
 
     public List<Payout> getAllPayouts() {
         return payoutRepository.findAll();
+    }
+
+    // Manual Withdrawal Requests (DEBIT Transactions)
+    public List<ChefTransaction> getPendingWithdrawalRequests() {
+        return chefTransactionRepository.findAll().stream()
+                .filter(t -> t.getType() == ChefTransaction.TransactionType.DEBIT
+                        && t.getStatus() == ChefTransaction.TransactionStatus.PENDING)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    public void processWithdrawal(Long transactionId, boolean approve) {
+        ChefTransaction transaction = chefTransactionRepository.findById(transactionId).orElseThrow();
+        if (approve) {
+            transaction.setStatus(ChefTransaction.TransactionStatus.COMPLETED);
+
+            // Log in admin side as well for accounting
+            logTransaction(null, Transaction.TransactionType.PAYOUT_OUT, transaction.getAmount(),
+                    "WITHDRAW_" + transactionId, "Manual withdrawal approved");
+        } else {
+            transaction.setStatus(ChefTransaction.TransactionStatus.FAILED);
+        }
+        chefTransactionRepository.save(transaction);
     }
 
     private void logTransaction(Booking b, Transaction.TransactionType type, java.math.BigDecimal amt, String ref,
