@@ -27,6 +27,9 @@ public class PaymentController {
     @Value("${razorpay.key.id}")
     private String razorpayKeyId;
 
+    @Value("${stripe.api.public-key}")
+    private String stripePublicKey;
+
     @PostMapping("/initiate")
     public ResponseEntity<?> initiatePayment(@RequestParam Long bookingId,
             @AuthenticationPrincipal CustomerUserDetails userDetails) {
@@ -45,8 +48,14 @@ public class PaymentController {
         Customer customer = userDetails.getCustomer();
 
         PaymentInitResponseDTO response = new PaymentInitResponseDTO();
-        response.setOrderId(payment.getRazorpayOrderId());
-        response.setRazorpayKey(razorpayKeyId);
+        // Stripe Fields
+        response.setStripePublicKey(stripePublicKey);
+        response.setStripeClientSecret(payment.getStripeClientSecret());
+
+        // Legacy/Razorpay Fields (Optional, kept for backward compatibility if needed)
+        // response.setOrderId(payment.getRazorpayOrderId());
+        // response.setRazorpayKey(razorpayKeyId);
+
         response.setAmount(payment.getAmount());
         response.setCurrency(payment.getCurrency());
         response.setCustomerName(customer.getFullName());
@@ -61,10 +70,19 @@ public class PaymentController {
     public ResponseEntity<?> verifyPayment(@RequestBody PaymentVerificationRequestDTO request,
             @AuthenticationPrincipal CustomerUserDetails userDetails) {
         try {
-            paymentService.verifyAndCompletePayment(
-                    request.getBookingId(),
-                    request.getRazorpayPaymentId(),
-                    request.getRazorpaySignature());
+            if (request.getStripePaymentIntentId() != null) {
+                // Stripe Verification
+                paymentService.verifyAndCompleteStripePayment(
+                        request.getBookingId(),
+                        request.getStripePaymentIntentId());
+            } else {
+                // Razorpay Verification (Legacy)
+                paymentService.verifyAndCompletePayment(
+                        request.getBookingId(),
+                        request.getRazorpayPaymentId(),
+                        request.getRazorpaySignature());
+            }
+
             return ResponseEntity.ok(Map.of("status", "success", "message", "Payment verified and booking confirmed"));
         } catch (Exception e) {
             return ResponseEntity.status(400).body(Map.of("status", "error", "message", e.getMessage()));

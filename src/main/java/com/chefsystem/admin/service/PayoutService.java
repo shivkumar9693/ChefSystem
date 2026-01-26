@@ -23,6 +23,12 @@ public class PayoutService {
     @Autowired
     private CommissionService commissionService;
 
+    @Autowired
+    private com.chefsystem.service.StripeService stripeService;
+
+    @Autowired
+    private com.chefsystem.repository.ChefPayoutSettingsRepository payoutSettingsRepository;
+
     // FR-6.2.4 & FR-6.3.1 Create Payout Record
     public void createPendingPayout(Booking booking) {
         // Calculate Commission
@@ -44,13 +50,30 @@ public class PayoutService {
     // FR-6.3.2 Release Payout
     public void releasePayout(Long payoutId) {
         Payout payout = payoutRepository.findById(payoutId).orElseThrow();
+
+        // Attempt actual Stripe Payout if configured
+        var settings = payoutSettingsRepository.findByChef_Id(payout.getChef().getId()).orElse(null);
+        if (settings != null && settings.getStripeAccountId() != null && !settings.getStripeAccountId().isEmpty()) {
+            try {
+                stripeService.createTransfer(
+                        payout.getAmount().doubleValue(),
+                        "inr",
+                        settings.getStripeAccountId(),
+                        "Payout for Booking BK-" + payout.getBooking().getId());
+            } catch (Exception e) {
+                payout.setStatus(Payout.PayoutStatus.FAILED);
+                payoutRepository.save(payout);
+                throw new RuntimeException("Stripe Transfer failed: " + e.getMessage());
+            }
+        }
+
         payout.setStatus(Payout.PayoutStatus.RELEASED);
         payout.setProcessedAt(LocalDateTime.now());
         payoutRepository.save(payout);
 
         // FR-6.4.3 Log
         logTransaction(payout.getBooking(), Transaction.TransactionType.PAYOUT_OUT, payout.getAmount(),
-                "PAYOUT_" + payoutId, "Released to Chef");
+                "PAYOUT_" + payoutId, "Released to Chef via Stripe/Manual");
     }
 
     // FR-6.3.3 Manual Approval (Simulated by transition from On Hold -> Release)

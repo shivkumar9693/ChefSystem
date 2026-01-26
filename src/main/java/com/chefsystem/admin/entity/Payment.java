@@ -22,6 +22,10 @@ public class Payment {
     private String razorpayPaymentId;
     private String razorpaySignature;
 
+    // Stripe Fields
+    private String stripePaymentIntentId;
+    private String stripeClientSecret;
+
     @Column(precision = 10, scale = 2)
     private BigDecimal amount;
 
@@ -83,6 +87,22 @@ public class Payment {
 
     public void setRazorpaySignature(String razorpaySignature) {
         this.razorpaySignature = razorpaySignature;
+    }
+
+    public String getStripePaymentIntentId() {
+        return stripePaymentIntentId;
+    }
+
+    public void setStripePaymentIntentId(String stripePaymentIntentId) {
+        this.stripePaymentIntentId = stripePaymentIntentId;
+    }
+
+    public String getStripeClientSecret() {
+        return stripeClientSecret;
+    }
+
+    public void setStripeClientSecret(String stripeClientSecret) {
+        this.stripeClientSecret = stripeClientSecret;
     }
 
     public BigDecimal getAmount() {

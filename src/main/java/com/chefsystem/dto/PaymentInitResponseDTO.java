@@ -13,4 +13,8 @@ public class PaymentInitResponseDTO {
     private String customerEmail;
     private String customerPhone;
     private Long bookingId;
+
+    // Stripe
+    private String stripePublicKey;
+    private String stripeClientSecret;
 }

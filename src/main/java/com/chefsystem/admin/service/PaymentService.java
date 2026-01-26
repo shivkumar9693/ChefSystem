@@ -31,15 +31,31 @@ public class PaymentService {
     @Autowired
     private RazorpayService razorpayService;
 
-    // FR-6.1.1 Initiate Escrow (Create Order)
-    public Payment initiatePayment(Booking booking) {
-        try {
-            Order order = razorpayService.createOrder(booking.getTotalAmount().doubleValue(), "bk_" + booking.getId());
+    @Autowired
+    private com.chefsystem.service.StripeService stripeService;
 
-            Payment payment = new Payment();
+    // FR-6.1.1 Initiate Escrow (Create PaymentIntent)
+    public Payment initiatePayment(Booking booking) {
+        // Find existing record or create new
+        Payment payment = paymentRepository.findByBookingId(booking.getId()).orElse(new Payment());
+
+        if ("PAID".equals(payment.getStatus())) {
+            throw new RuntimeException("This booking has already been paid for.");
+        }
+
+        try {
+            // Always create a NEW PaymentIntent to ensure current settings (like UPI) are
+            // applied
+            com.stripe.model.PaymentIntent intent = stripeService.createPaymentIntent(
+                    booking.getTotalAmount().doubleValue(),
+                    "inr",
+                    booking.getCustomer().getEmail());
+
             payment.setBooking(booking);
             payment.setAmount(booking.getTotalAmount());
-            payment.setRazorpayOrderId(order.get("id"));
+            payment.setCurrency("INR");
+            payment.setStripePaymentIntentId(intent.getId());
+            payment.setStripeClientSecret(intent.getClientSecret());
             payment.setStatus("CREATED");
 
             return paymentRepository.save(payment);
@@ -48,7 +64,7 @@ public class PaymentService {
         }
     }
 
-    // FR-6.1.5 Track Status (Callback/Verify)
+    // Razorpay Verification (Legacy/Alternative)
     public void verifyAndCompletePayment(Long bookingId, String paymentId, String signature) {
         Booking booking = bookingRepository.findById(bookingId).orElseThrow();
         Payment payment = paymentRepository.findByBookingId(bookingId)
@@ -57,18 +73,7 @@ public class PaymentService {
         try {
             boolean valid = razorpayService.verifySignature(payment.getRazorpayOrderId(), paymentId, signature);
             if (valid) {
-                payment.setStatus("PAID");
-                payment.setRazorpayPaymentId(paymentId);
-                payment.setRazorpaySignature(signature);
-                paymentRepository.save(payment);
-
-                // Log Transaction
-                logTransaction(booking, Transaction.TransactionType.PAYMENT_IN, payment.getAmount(), paymentId,
-                        "User payment via Razorpay");
-
-                // Update Booking Status
-                booking.setStatus(BookingStatus.ACCEPTED); // Using ACCEPTED as CONFIRMED equivalent in new Enum
-                bookingRepository.save(booking);
+                completePayment(booking, payment, paymentId, "User payment via Razorpay");
             } else {
                 payment.setStatus("FAILED");
                 paymentRepository.save(payment);
@@ -79,6 +84,49 @@ public class PaymentService {
             paymentRepository.save(payment);
             throw new RuntimeException("Payment verification failed");
         }
+    }
+
+    // Stripe Verification
+    public void verifyAndCompleteStripePayment(Long bookingId, String paymentIntentId) {
+        Booking booking = bookingRepository.findById(bookingId).orElseThrow();
+        Payment payment = paymentRepository.findByBookingId(bookingId)
+                .orElseThrow(() -> new RuntimeException("Payment not found"));
+
+        if (!payment.getStripePaymentIntentId().equals(paymentIntentId)) {
+            throw new RuntimeException("Payment Intent mismatch");
+        }
+
+        try {
+            com.stripe.model.PaymentIntent intent = stripeService.retrievePaymentIntent(paymentIntentId);
+            if ("succeeded".equals(intent.getStatus())) {
+                completePayment(booking, payment, paymentIntentId, "User payment via Stripe");
+            } else {
+                // Payment not successful yet
+                throw new RuntimeException("Payment not succeeded. Status: " + intent.getStatus());
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Stripe verification failed: " + e.getMessage());
+        }
+    }
+
+    @Autowired
+    private PayoutService payoutService;
+
+    private void completePayment(Booking booking, Payment payment, String refId, String desc) {
+        payment.setStatus("PAID");
+        // For Stripe, we might store the intent ID again or just leave it.
+        // Logic requires common completion flow.
+        paymentRepository.save(payment);
+
+        // Log Transaction
+        logTransaction(booking, Transaction.TransactionType.PAYMENT_IN, payment.getAmount(), refId, desc);
+
+        // Update Booking Status
+        booking.setStatus(BookingStatus.ACCEPTED);
+        bookingRepository.save(booking);
+
+        // Create Pending Payout for Chef
+        payoutService.createPendingPayout(booking);
     }
 
     // FR-6.1.7 Refund

@@ -4,6 +4,8 @@
 <head>
     <title>Booking Confirmed | ChefSystem</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" th:href="@{/css/customer-auth.css}">
@@ -46,7 +48,7 @@
     <div class="app-container">
         <div th:replace="~{customer/layout/sidebar :: sidebar('')}"></div>
 
-        <div style="flex-grow:1;">
+        <div class="main-content">
             <div id="paymentSection">
                 <h2>Booking Request Sent!</h2>
                 <p style="color:#ccc; margin-bottom:2rem; line-height:1.6;">
@@ -78,73 +80,147 @@
             </div>
         </div>
     </div>
+
+    <div id="stripe-data" th:data-pub-key="${@environment.getProperty('stripe.api.public-key')}" style="display:none;">
     </div>
 
-    <!-- Razorpay SDK -->
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <!-- Stripe SDK -->
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        #stripe-payment-element {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .stripe-error {
+            color: #fc8181;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            text-align: left;
+        }
+    </style>
+
     <script th:inline="javascript">
+        /*<![CDATA[*/
         const bookingId = /*[[${bookingId}]]*/ null;
+        let stripe, elements, paymentElement;
 
         function initiatePayment() {
             const btn = document.getElementById('payButton');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Initializing...';
+
+            const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
             fetch(`/api/payments/initiate?bookingId=${bookingId}`, {
-                method: 'POST'
+                method: 'POST',
+                headers: {
+                    [csrfHeader]: csrfToken
+                }
             })
-                .then(res => res.json())
+                .then(async res => {
+                    if (!res.ok) {
+                        const errorData = await res.json().catch(() => ({}));
+                        throw new Error(errorData.message || 'Server error ' + res.status);
+                    }
+                    return res.json();
+                })
                 .then(data => {
-                    const options = {
-                        "key": data.razorpayKey,
-                        "amount": data.amount * 100, // paise
-                        "currency": data.currency,
-                        "name": "ChefSystem Escrow",
-                        "description": "Booking Confirmation",
-                        "order_id": data.orderId,
-                        "handler": function (response) {
-                            verifyPayment(response);
-                        },
-                        "prefill": {
-                            "name": data.customerName,
-                            "email": data.customerEmail,
-                            "contact": data.customerPhone
-                        },
-                        "theme": {
-                            "color": "#6366f1"
-                        },
-                        "modal": {
-                            "ondismiss": function () {
-                                btn.disabled = false;
-                                btn.innerHTML = '<i class="fa-solid fa-credit-card"></i> Pay to Confirm';
+                    stripe = Stripe(data.stripePublicKey);
+
+                    elements = stripe.elements({
+                        clientSecret: data.stripeClientSecret,
+                        appearance: {
+                            theme: 'night',
+                            variables: {
+                                colorPrimary: '#6366f1',
+                                colorBackground: '#1e1e2e',
+                                colorText: '#ffffff',
                             }
                         }
-                    };
-                    const rzp = new Razorpay(options);
-                    rzp.open();
-                    rzp.on('payment.failed', function (response) {
-                        alert("Payment Failed: " + response.error.description);
-                        btn.disabled = false;
-                        btn.innerHTML = '<i class="fa-solid fa-credit-card"></i> Pay to Confirm';
                     });
+
+                    document.getElementById('payButton').parentElement.style.display = 'none';
+
+                    const paymentForm = document.createElement('div');
+                    paymentForm.id = 'stripe-payment-form';
+                    paymentForm.innerHTML = `
+                        <div id="stripe-payment-element"></div>
+                        <div id="payment-errors" class="stripe-error"></div>
+                        <button id="confirmStripeBtn" class="btn-primary" style="width:100%; padding:15px; margin-top:10px;">
+                            Confirm Payment (${data.currency.toUpperCase()} ${data.amount})
+                        </button>
+                    `;
+                    document.getElementById('paymentSection').appendChild(paymentForm);
+
+                    paymentElement = elements.create('payment');
+                    paymentElement.mount('#stripe-payment-element');
+
+                    document.getElementById('confirmStripeBtn').onclick = () => {
+                        confirmStripePayment();
+                    };
                 })
                 .catch(err => {
-                    alert("Error initiating payment. Please try again.");
+                    console.error('Payment Error:', err);
+                    alert("Error: " + err.message);
                     btn.disabled = false;
                     btn.innerHTML = '<i class="fa-solid fa-credit-card"></i> Pay to Confirm';
                 });
         }
 
-        function verifyPayment(rzpResponse) {
+        async function confirmStripePayment() {
+            const btn = document.getElementById('confirmStripeBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+
+            const { error } = await stripe.confirmPayment({
+                elements,
+                confirmParams: {
+                    return_url: window.location.href + "&payment_confirmed=true",
+                },
+            });
+
+            if (error) {
+                const messageContainer = document.querySelector('#payment-errors');
+                messageContainer.textContent = error.message;
+                btn.disabled = false;
+                btn.innerHTML = 'Confirm Payment';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const url = new URL(window.location.href);
+            const clientSecret = url.searchParams.get('payment_intent_client_secret');
+            const paymentConfirmed = url.searchParams.get('payment_confirmed');
+
+            if (clientSecret && paymentConfirmed) {
+                const pubKey = document.getElementById('stripe-data').getAttribute('data-pub-key');
+                const stripeInstance = Stripe(pubKey);
+
+                const { paymentIntent } = await stripeInstance.retrievePaymentIntent(clientSecret);
+
+                if (paymentIntent && paymentIntent.status === 'succeeded') {
+                    verifyPaymentOnServer(paymentIntent.id);
+                }
+            }
+        });
+
+        function verifyPaymentOnServer(paymentIntentId) {
+            const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
             fetch('/api/payments/verify', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    [csrfHeader]: csrfToken
                 },
                 body: JSON.stringify({
-                    razorpayOrderId: rzpResponse.razorpay_order_id,
-                    razorpayPaymentId: rzpResponse.razorpay_payment_id,
-                    razorpaySignature: rzpResponse.razorpay_signature,
+                    stripePaymentIntentId: paymentIntentId,
                     bookingId: bookingId
                 })
             })
@@ -153,11 +229,14 @@
                     if (data.status === 'success') {
                         document.getElementById('paymentSection').style.display = 'none';
                         document.getElementById('successSection').style.display = 'block';
+                        const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + "?id=" + bookingId;
+                        window.history.replaceState({ path: cleanUrl }, '', cleanUrl);
                     } else {
                         alert("Verification Failed: " + data.message);
                     }
                 });
         }
+        /*]]>*/
     </script>
 </body>
 

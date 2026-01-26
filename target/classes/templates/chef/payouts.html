@@ -339,6 +339,22 @@
                             </div>
                         </div>
 
+                        <div class="form-grid"
+                            style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                            <div class="form-group">
+                                <label style="display:block; margin-bottom:0.5rem; font-weight:600;">UPI ID
+                                    (Optional)</label>
+                                <input type="text" name="upiId" class="form-control"
+                                    th:value="${payoutSettings.upiId}" />
+                            </div>
+                            <div class="form-group">
+                                <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Stripe Account
+                                    ID</label>
+                                <input type="text" name="stripeAccountId" class="form-control"
+                                    th:value="${payoutSettings.stripeAccountId}" placeholder="acct_..." />
+                            </div>
+                        </div>
+
                         <div class="form-group" style="margin-bottom: 1.5rem;">
                             <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Preferred
                                 Method</label>

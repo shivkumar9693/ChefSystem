@@ -8,4 +8,7 @@ public class PaymentVerificationRequestDTO {
     private String razorpayPaymentId;
     private String razorpaySignature;
     private Long bookingId;
+
+    // Stripe
+    private String stripePaymentIntentId;
 }

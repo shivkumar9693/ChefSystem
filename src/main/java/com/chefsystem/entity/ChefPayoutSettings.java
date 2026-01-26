@@ -25,6 +25,9 @@ public class ChefPayoutSettings {
     // Wallet Details
     private String upiId;
 
+    // Stripe Details
+    private String stripeAccountId;
+
     @Enumerated(EnumType.STRING)
     private PayoutMethod preferredMethod = PayoutMethod.BANK_TRANSFER;
 
@@ -34,6 +37,6 @@ public class ChefPayoutSettings {
     private LocalDateTime updatedAt = LocalDateTime.now();
 
     public enum PayoutMethod {
-        BANK_TRANSFER, UPI_WALLET
+        BANK_TRANSFER, UPI_WALLET, STRIPE
     }
 }

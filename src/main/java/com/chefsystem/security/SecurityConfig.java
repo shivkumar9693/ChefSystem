@@ -54,14 +54,14 @@ public class SecurityConfig {
   @org.springframework.core.annotation.Order(0)
   public SecurityFilterChain customerFilterChain(HttpSecurity http) throws Exception {
     http
-        .securityMatcher("/auth/**", "/customer/**", "/api/customer/**", "/password-reset/**")
+        .securityMatcher("/auth/**", "/customer/**", "/api/customer/**", "/api/payments/**", "/password-reset/**")
         .csrf(Customizer.withDefaults())
         .userDetailsService(customerUserDetailsService)
         .authorizeHttpRequests(auth -> auth
             .requestMatchers("/auth/**", "/css/**", "/js/**", "/webjars/**", "/password-reset/**",
                 "/customer/support/faq")
             .permitAll()
-            .requestMatchers("/customer/**", "/api/customer/**").hasRole("CUSTOMER")
+            .requestMatchers("/customer/**", "/api/customer/**", "/api/payments/**").hasRole("CUSTOMER")
             .anyRequest().authenticated())
         .formLogin(fl -> fl
             .loginPage("/auth/login")

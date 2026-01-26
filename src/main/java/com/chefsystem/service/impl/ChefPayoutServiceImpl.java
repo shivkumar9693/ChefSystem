@@ -78,6 +78,7 @@ public class ChefPayoutServiceImpl implements ChefPayoutService {
         existing.setBankName(settings.getBankName());
         existing.setAccountHolderName(settings.getAccountHolderName());
         existing.setUpiId(settings.getUpiId());
+        existing.setStripeAccountId(settings.getStripeAccountId());
         existing.setPreferredMethod(settings.getPreferredMethod());
 
         // Auto-verify for simplicity in this demo, or set to pending verification

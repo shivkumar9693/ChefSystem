@@ -71,6 +71,11 @@ razorpay:
     id: ${RAZORPAY_KEY_ID:rzp_test_placeholder}
     secret: ${RAZORPAY_KEY_SECRET:rzp_secret_placeholder}
 
+stripe:
+  api:
+    public-key: pk_test_51StXhS84DVOaveEmB8PvcUIgjxEi8Mdb4goEBirT2sJhGyNHSCwfpYC3f8wprWbchgZOkcPsfSo85WQRtBfpaud4007vvOh7kz
+    secret-key: sk_test_51StXhS84DVOaveEmvJtXpNuEi0sqH6lJCpNT786FTYojcrhuMuM25uhkUUWZ9BxnFUrYFpPEw2kBWBnOQCRW1qNm00gIDtVh16
+
 google:
   maps:
     api:

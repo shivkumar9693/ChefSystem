@@ -32,7 +32,7 @@
                 <tbody>
                     <tr th:each="payout : ${payouts}">
                         <td th:text="'#' + ${payout.id}">#1</td>
-                        <td th:text="${payout.chef.user.fullName}">Chef</td>
+                        <td th:text="${payout.chef.fullName}">Chef</td>
                         <td><a th:href="@{'/admin/bookings/' + ${payout.booking.id}}"
                                 th:text="'BK-'+${payout.booking.id}"></a></td>
                         <td th:text="${payout.amount}">$135</td>
