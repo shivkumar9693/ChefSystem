@@ -104,7 +104,6 @@ public class ChefSecurityServiceImpl implements ChefSecurityService {
                     "Password Changed", "Your password was successfully changed.", null);
         } catch (Exception e) {
             // Notification failed but password was changed successfully - ignore error
-            System.out.println("Warning: Could not send notification - " + e.getMessage());
         }
     }
 

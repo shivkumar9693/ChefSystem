@@ -81,30 +81,20 @@ public class OtpServiceImpl implements OtpService {
     if (otpCode != null)
       otpCode = otpCode.trim();
 
-    System.out.println("DEBUG: Validating OTP for " + email + " code=" + otpCode + " purpose=" + purpose);
-
     User user = userRepository.findByEmail(email).orElse(null);
     if (user == null) {
-      System.out.println("DEBUG: User not found for email: " + email);
       return false;
     }
-    System.out.println("DEBUG: User found ID=" + user.getId());
 
     var otpOpt = otpRepository
         .findByUserAndOtpCodeAndPurposeAndIsUsedFalse(user, otpCode, purpose);
 
     if (otpOpt.isEmpty()) {
-      System.out.println("DEBUG: No matching active OTP found in DB");
-      // Provide hint if any OTP exists but is used or wrong purpose?
       return false;
     }
 
     Otp otp = otpOpt.get();
-    boolean isValid = otp.isValid();
-    System.out.println("DEBUG: OTP record found. Expired=" + otp.isExpired() + " Valid=" + isValid);
-    System.out.println("DEBUG: ExpiresAt=" + otp.getExpiresAt() + " Now=" + LocalDateTime.now());
-
-    return isValid;
+    return otp.isValid();
   }
 
   @Override
