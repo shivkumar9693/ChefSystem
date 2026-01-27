@@ -2,11 +2,13 @@ package com.chefsystem.admin.service;
 
 import com.chefsystem.entity.Booking;
 import com.chefsystem.entity.BookingStatus;
+import com.chefsystem.admin.entity.BookingAuditLog;
 import com.chefsystem.admin.entity.Payment;
 import com.chefsystem.admin.entity.Transaction;
-import com.chefsystem.repository.BookingRepository;
+import com.chefsystem.admin.repository.BookingAuditLogRepository;
 import com.chefsystem.admin.repository.PaymentRepository;
 import com.chefsystem.admin.repository.TransactionRepository;
+import com.chefsystem.repository.BookingRepository;
 import com.chefsystem.service.RazorpayService;
 import com.razorpay.Order;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +35,9 @@ public class PaymentService {
 
     @Autowired
     private com.chefsystem.service.StripeService stripeService;
+
+    @Autowired
+    private BookingAuditLogRepository auditLogRepository;
 
     // FR-6.1.1 Initiate Escrow (Create PaymentIntent)
     public Payment initiatePayment(Booking booking) {
@@ -126,27 +131,56 @@ public class PaymentService {
 
         // Update Booking Status
         booking.setPaid(true);
-        booking.setStatus(BookingStatus.ACCEPTED);
+        // Removed: booking.setStatus(BookingStatus.ACCEPTED);
+        // Logic: Bookings must be manually accepted by the Chef, even after payment.
         bookingRepository.save(booking);
 
         // Create Pending Payout for Chef
         payoutService.createPendingPayout(booking);
+
+        // Audit Log
+        logAudit(booking, "PAYMENT_COMPLETED",
+                "Payment of " + payment.getAmount() + " verified via " + payment.getPaymentMethod());
     }
 
     // FR-6.1.7 Refund
     public void processRefund(Booking booking, BigDecimal amount, String reason) {
         Payment payment = paymentRepository.findByBookingId(booking.getId()).orElse(null);
-        if (payment != null && "PAID".equals(payment.getStatus())) {
-            // Logic to call Razorpay Refund would go here
-            payment.setStatus("REFUNDED");
-            paymentRepository.save(payment);
+        if (payment != null && ("PAID".equals(payment.getStatus()) || "PARTIAL_REFUND".equals(payment.getStatus()))) {
 
-            booking.setPaid(false);
+            BigDecimal currentRefunded = payment.getRefundedAmount() != null ? payment.getRefundedAmount()
+                    : BigDecimal.ZERO;
+
+            BigDecimal newRefundedTotal = currentRefunded.add(amount);
+            payment.setRefundedAmount(newRefundedTotal);
+
+            // Logic to determine status
+            if (newRefundedTotal.compareTo(payment.getAmount()) >= 0) {
+                payment.setStatus("REFUNDED");
+                booking.setPaid(false);
+            } else {
+                payment.setStatus("PARTIAL_REFUND");
+                // Booking remains paid=true as some amount is still with the system
+            }
+
+            paymentRepository.save(payment);
             bookingRepository.save(booking);
 
             logTransaction(booking, Transaction.TransactionType.REFUND, amount,
                     "REF_" + System.currentTimeMillis(), reason);
+
+            // Audit Log
+            logAudit(booking, "REFUND_PROCESSED", "Refund of " + amount + " processed. Reason: " + reason);
         }
+    }
+
+    private void logAudit(Booking b, String action, String details) {
+        BookingAuditLog log = new BookingAuditLog();
+        log.setBooking(b);
+        log.setAction(action);
+        log.setDetails(details);
+        log.setAdminEmail("SYSTEM"); // Triggered by system flow
+        auditLogRepository.save(log);
     }
 
     private Transaction logTransaction(Booking b, Transaction.TransactionType type, BigDecimal amt, String ref,

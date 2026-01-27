@@ -369,9 +369,15 @@ label {
 
 .badge-warning,
 .status-PENDING,
+.status-IN_PROGRESS,
 .status-CHANGES_REQUESTED {
     background-color: var(--warning-bg);
     color: #92400e;
+}
+
+.status-SERVICE_DONE {
+    background-color: #e0e7ff;
+    color: #4338ca;
 }
 
 .badge-danger,

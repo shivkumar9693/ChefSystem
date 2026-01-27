@@ -20,7 +20,15 @@ public class CustomerDashboardController {
         if (userDetails != null) {
             Long customerId = userDetails.getCustomer().getId();
             model.addAttribute("user", userDetails.getCustomer());
-            model.addAttribute("recentBookings", bookingRepository.findByCustomerId(customerId));
+
+            // Only show active/recent bookings on dashboard (Exclude Finalized Statuses)
+            java.util.List<com.chefsystem.entity.BookingStatus> excludedStatuses = java.util.Arrays.asList(
+                    com.chefsystem.entity.BookingStatus.COMPLETED,
+                    com.chefsystem.entity.BookingStatus.CANCELLED,
+                    com.chefsystem.entity.BookingStatus.REJECTED);
+            model.addAttribute("recentBookings",
+                    bookingRepository.findByCustomerIdAndStatusNotIn(customerId, excludedStatuses));
+
             model.addAttribute("payments", paymentRepository.findByCustomerId(customerId));
             model.addAttribute("banners", contentService.getActiveBanners());
         }

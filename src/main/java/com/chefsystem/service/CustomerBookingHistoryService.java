@@ -11,6 +11,9 @@ public interface CustomerBookingHistoryService {
     // FR-8.2: Past Bookings
     List<Booking> getPastBookings(Long customerId);
 
+    // Get all bookings (Recent history)
+    List<Booking> getAllBookings(Long customerId);
+
     // FR-8.1.3: Cancel Booking
     void cancelBooking(Long bookingId, Long customerId, String reason);
 

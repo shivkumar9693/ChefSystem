@@ -3,92 +3,476 @@
     layout:decorate="~{layout/admin-layout}">
 
 <head>
-    <title th:text="'Dispute #' + ${dispute.id}">Dispute Detail</title>
+    <title th:text="'Dispute #' + ${dispute.id} + ' | Admin'">Dispute Detail</title>
+    <style>
+        :root {
+            --accent-primary: #6366f1;
+            --accent-secondary: #8b5cf6;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --text-muted: #94a3b8;
+        }
+
+        .dispute-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Top Banner */
+        .case-banner {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.15) 100%);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .case-info h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.02em;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .badge-status {
+            padding: 0.6rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Grid Layout */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.8fr 1.2fr;
+            gap: 2rem;
+        }
+
+        /* Main Data Card */
+        .main-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .section-header i {
+            color: var(--accent-primary);
+            font-size: 1.25rem;
+        }
+
+        .section-header h3 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        /* Form Grouping */
+        .data-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .data-item {
+            background: rgba(15, 23, 42, 0.3);
+            padding: 1.25rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .data-label {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .data-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #f1f5f9;
+        }
+
+        /* Evidence Section */
+        .evidence-box {
+            margin-top: 2rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .evidence-img-wrap {
+            position: relative;
+            display: inline-block;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid var(--accent-primary);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .evidence-img-wrap img {
+            max-width: 100%;
+            display: block;
+            transition: transform 0.5s;
+        }
+
+        .evidence-img-wrap:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Resolution Sidebar */
+        .resolution-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            padding: 2rem;
+            position: sticky;
+            top: 2rem;
+        }
+
+        .action-card {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-glass);
+            transition: all 0.3s;
+        }
+
+        .action-card:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-2px);
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        /* Audit Trail Timeline */
+        .timeline {
+            margin-top: 2.5rem;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 2.5rem;
+            padding-bottom: 2rem;
+            border-left: 2px solid var(--border-glass);
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+            border-left-color: transparent;
+        }
+
+        .timeline-icon {
+            position: absolute;
+            left: -0.6rem;
+            top: 0;
+            width: 1.2rem;
+            height: 1.2rem;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            border: 4px solid #1e293b;
+            box-shadow: 0 0 10px var(--accent-primary);
+        }
+
+        .timeline-content {
+            background: rgba(15, 23, 42, 0.3);
+            padding: 1.25rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-title {
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .timeline-time {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .form-input-dark {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-glass);
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            color: #fff;
+            margin-top: 0.5rem;
+        }
+
+        .form-input-dark:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+    </style>
 </head>
 
 <body>
     <div layout:fragment="content">
-        <div class="page-header">
-            <h1>Dispute Details <span th:text="'#' + ${dispute.id}" class="text-muted text-lg"></span></h1>
-            <div>
-                <span class="badge"
-                    th:classappend="${dispute.status.name() == 'OPEN' ? 'badge-warning' : 'badge-success'}"
-                    th:text="${dispute.status}">OPEN</span>
-            </div>
-        </div>
+        <div class="dispute-wrapper">
 
-        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-
-        <div class="grid grid-2">
-            <!-- Details -->
-            <div class="glass-card">
-                <h3>Overview</h3>
-                <p><strong>Reason:</strong> <span th:text="${dispute.reason}"></span></p>
-                <p><strong>Booking Amount:</strong> <span th:text="${dispute.booking.amount}"></span></p>
-                <p><strong>Raised By:</strong> <span th:text="${dispute.raisedBy.fullName}"></span> <span
-                        th:text="'(' + ${dispute.raisedBy.role} + ')'" class="text-muted text-sm"></span></p>
-                <p><strong>Evidence:</strong> <a th:if="${dispute.evidenceUrl}" th:href="${dispute.evidenceUrl}"
-                        target="_blank" class="text-primary">View Evidence</a> <span
-                        th:unless="${dispute.evidenceUrl}">None</span></p>
-            </div>
-
-            <!-- Actions -->
-            <div class="glass-card">
-                <h3>Resolution Actions</h3>
-                <div th:if="${dispute.status.name() != 'RESOLVED' && dispute.status.name() != 'REJECTED'}">
-                    <form th:action="@{'/admin/disputes/' + ${dispute.id} + '/resolve/refund'}" method="post"
-                        class="mb-4">
-                        <h4>Option 1: Refund User</h4>
-                        <div class="input-group">
-                            <label>Refund Amount</label>
-                            <input type="number" step="0.01" name="amount" th:value="${dispute.booking.amount}"
-                                class="form-input" required>
-                        </div>
-                        <div class="input-group">
-                            <label>Notes</label>
-                            <textarea name="notes" class="form-input" placeholder="Evaluation notes..."
-                                required></textarea>
-                        </div>
-                        <button class="btn btn-warning w-100">Process Refund & Resolve</button>
-                    </form>
-
-                    <hr style="border-color: rgba(255,255,255,0.1); margin: 1rem 0;">
-
-                    <form th:action="@{'/admin/disputes/' + ${dispute.id} + '/resolve/payout'}" method="post">
-                        <h4>Option 2: Release to Chef</h4>
-                        <div class="input-group">
-                            <label>Notes</label>
-                            <textarea name="notes" class="form-input" placeholder="Decision notes..."
-                                required></textarea>
-                        </div>
-                        <button class="btn btn-success w-100">Release Funds & Resolve</button>
-                    </form>
+            <!-- Strategic Header -->
+            <div class="case-banner">
+                <div class="case-info">
+                    <p class="text-sm text-indigo-400 font-bold uppercase tracking-widest mb-1">Dispute Management
+                        System</p>
+                    <h1 th:text="'Case #' + ${dispute.id}">Case #1</h1>
+                    <div class="flex items-center gap-4 mt-2">
+                        <span class="text-muted"><i class="fas fa-link mr-1"></i> <span
+                                th:text="'Ref: BK-' + ${dispute.booking.id}">BK-123</span></span>
+                        <span class="text-muted ml-4"><i class="fas fa-calendar-alt mr-1"></i> <span
+                                th:text="${#temporals.format(dispute.createdAt, 'dd MMM yyyy, HH:mm')}">Date</span></span>
+                    </div>
                 </div>
-
-                <div th:if="${dispute.status.name() == 'RESOLVED' || dispute.status.name() == 'REJECTED'}">
-                    <div class="alert alert-success">This dispute is closed.</div>
-                    <p><strong>Resolution Notes:</strong> <span th:text="${dispute.resolutionNotes}"></span></p>
-
-                    <form th:action="@{'/admin/disputes/' + ${dispute.id} + '/reopen'}" method="post" class="mt-4">
-                        <input type="text" name="reason" placeholder="Reason to reopen..." class="form-input" required>
-                        <button class="btn btn-secondary mt-2">Reopen Dispute</button>
-                    </form>
+                <div class="text-right">
+                    <span class="badge-status"
+                        th:classappend="${dispute.status.name() == 'OPEN' ? 'bg-amber-500/20 text-amber-500 border border-amber-500/30' : (dispute.status.name() == 'RESOLVED' ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-500 border border-rose-500/30')}"
+                        th:text="${dispute.status}">OPEN</span>
                 </div>
             </div>
-        </div>
 
-        <!-- Logs -->
-        <div class="glass-card mt-4">
-            <h3>Audit Trail</h3>
-            <ul style="list-style: none; padding: 0;">
-                <li th:each="log : ${logs}" style="border-bottom: 1px solid rgba(255,255,255,0.05); padding: 0.5rem 0;">
-                    <strong th:text="${log.action}">Reference</strong>
-                    <span class="text-sm text-muted"
-                        th:text="${#temporals.format(log.createdAt, 'dd MMM HH:mm')}"></span>
-                    <p th:text="${log.details}" style="margin: 0.2rem 0; color: #ccc;"></p>
-                    <span class="text-xs text-muted" th:text="'By: ' + ${log.performedBy}"></span>
-                </li>
-            </ul>
+            <!-- Content Grid -->
+            <div class="content-grid">
+
+                <!-- Left Side: Data & Evidence -->
+                <div class="space-y-8">
+
+                    <div class="main-card">
+                        <div class="section-header">
+                            <i class="fas fa-file-invoice"></i>
+                            <h3>Dispute Classification & Details</h3>
+                        </div>
+
+                        <div class="data-list">
+                            <div class="data-item col-span-2" style="grid-column: span 2;">
+                                <label class="data-label">Claim Investigation Reason</label>
+                                <div class="data-value text-lg" th:text="${dispute.reason}">This is the reason for the
+                                    dispute.</div>
+                            </div>
+                            <div class="data-item">
+                                <label class="data-label">Booking Valuation</label>
+                                <div class="data-value text-emerald-400" th:text="'₹' + ${dispute.booking.totalAmount}">
+                                    ₹500.00</div>
+                            </div>
+                            <div class="data-item">
+                                <label class="data-label">Claim Initiator</label>
+                                <div class="data-value">
+                                    <span
+                                        th:text="${dispute.raisedBy != null ? dispute.raisedBy.fullName : dispute.customer.fullName}">Name</span>
+                                    <span class="text-xs ml-1 opacity-60"
+                                        th:text="${dispute.raisedBy != null ? '(INTERNAL staff)' : '(EXTERNAL customer)'}"></span>
+                                </div>
+                            </div>
+                            <div class="data-item">
+                                <label class="data-label">Assigned Professional</label>
+                                <div class="data-value" th:text="${dispute.booking.chef.fullName}">Chef Name</div>
+                            </div>
+                            <div class="data-item">
+                                <label class="data-label">Customer Profile</label>
+                                <div class="data-value" th:text="${dispute.booking.customer.fullName}">Customer Name
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Attachments -->
+                        <div th:if="${dispute.evidenceUrl}" class="evidence-box">
+                            <h4 class="text-left mb-4 text-slate-300"><i class="fas fa-images mr-2"></i> Filed Evidence
+                            </h4>
+                            <div th:if="${#strings.endsWith(dispute.evidenceUrl, '.pdf')}">
+                                <a th:href="${dispute.evidenceUrl}" target="_blank"
+                                    class="flex items-center gap-4 p-4 bg-slate-800 rounded-xl hover:bg-slate-700 transition">
+                                    <div
+                                        class="w-12 h-12 bg-rose-500/20 flex items-center justify-center rounded-lg text-rose-500 text-xl">
+                                        <i class="fas fa-file-pdf"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold">Investigation_Evidence.pdf</p>
+                                        <p class="text-xs text-muted">Click to open in secure viewer</p>
+                                    </div>
+                                </a>
+                            </div>
+                            <div th:unless="${#strings.endsWith(dispute.evidenceUrl, '.pdf')}">
+                                <div class="evidence-img-wrap">
+                                    <img th:src="${dispute.evidenceUrl}" alt="Evidence" onclick="window.open(this.src)">
+                                </div>
+                                <p class="text-xs text-muted mt-3 italic"><i class="fas fa-search-plus mr-1"></i> Click
+                                    strictly to expand visual evidence</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Audit Trail -->
+                    <div class="main-card">
+                        <div class="section-header">
+                            <i class="fas fa-stream"></i>
+                            <h3>Timeline & Audit Trail</h3>
+                        </div>
+
+                        <div class="timeline">
+                            <div th:each="log : ${logs}" class="timeline-item">
+                                <div class="timeline-icon"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-header">
+                                        <span class="timeline-title" th:text="${log.action}">ReferenceID</span>
+                                        <span class="timeline-time"
+                                            th:text="${#temporals.format(log.createdAt, 'dd MMM, HH:mm')}">Time</span>
+                                    </div>
+                                    <p class="text-slate-300 text-sm" th:text="${log.details}">Details regarding the
+                                        action taken.</p>
+                                    <div class="mt-2 text-xs font-bold text-indigo-400">
+                                        <i class="fas fa-user-shield mr-1"></i> LOGGED BY: <span class="uppercase"
+                                            th:text="${log.performedBy}">USER</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Side: Action Panel -->
+                <div>
+                    <div class="resolution-card">
+                        <div class="section-header">
+                            <i class="fas fa-gavel"></i>
+                            <h3>Case Resolution</h3>
+                        </div>
+
+                        <div th:if="${successMessage}"
+                            class="p-4 bg-emerald-500/20 border border-emerald-500/30 rounded-xl text-emerald-500 mb-6 flex gap-3">
+                            <i class="fas fa-check-circle mt-1"></i>
+                            <span th:text="${successMessage}">Success!</span>
+                        </div>
+
+                        <!-- Active Options -->
+                        <div th:if="${dispute.status.name() != 'RESOLVED' && dispute.status.name() != 'REJECTED'}">
+
+                            <div class="action-card border-l-4 border-l-amber-500">
+                                <h4 class="text-amber-500 font-bold mb-3"><i class="fas fa-undo-alt mr-2"></i> Issue
+                                    Resolution Refund</h4>
+                                <form th:action="@{'/admin/disputes/' + ${dispute.id} + '/resolve/refund'}"
+                                    method="post">
+                                    <label class="text-xs font-bold text-muted uppercase">Refund Amount (₹)</label>
+                                    <input type="number" step="0.01" name="amount"
+                                        th:value="${dispute.booking.totalAmount}" class="form-input-dark mb-4" required>
+
+                                    <label class="text-xs font-bold text-muted uppercase">Resolution Summary</label>
+                                    <textarea name="notes" class="form-input-dark" rows="3"
+                                        placeholder="Provide clinical justification..." required></textarea>
+
+                                    <button type="submit"
+                                        class="btn-action bg-amber-600 hover:bg-amber-500 text-white shadow-lg shadow-amber-900/20">
+                                        <i class="fas fa-check-circle"></i> Execute Refund
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="action-card border-l-4 border-l-emerald-500">
+                                <h4 class="text-emerald-500 font-bold mb-3"><i class="fas fa-hand-holding-usd mr-2"></i>
+                                    Dismiss & Release Funds</h4>
+                                <form th:action="@{'/admin/disputes/' + ${dispute.id} + '/resolve/payout'}"
+                                    method="post">
+                                    <label class="text-xs font-bold text-muted uppercase">Closure Notes</label>
+                                    <textarea name="notes" class="form-input-dark mb-4" rows="3"
+                                        placeholder="State reason for dismissal..." required></textarea>
+
+                                    <button type="submit"
+                                        class="btn-action bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/20">
+                                        <i class="fas fa-lock"></i> Resolve to Chef
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Post-Resolution -->
+                        <div th:if="${dispute.status.name() == 'RESOLVED' || dispute.status.name() == 'REJECTED'}">
+                            <div class="p-6 bg-slate-800/50 rounded-2xl border border-border-glass text-center">
+                                <div
+                                    class="w-16 h-16 bg-emerald-500/10 rounded-full flex items-center justify-center text-emerald-500 text-2xl mx-auto mb-4">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                                <h4 class="text-lg font-bold text-white mb-2">Immutable Case Record</h4>
+                                <p class="text-sm text-muted mb-4 italic"
+                                    th:text="'&quot;' + ${dispute.resolutionNotes} + '&quot;'"></p>
+
+                                <div class="pt-4 border-t border-glass">
+                                    <form th:action="@{'/admin/disputes/' + ${dispute.id} + '/reopen'}" method="post">
+                                        <label
+                                            class="text-xs font-bold text-muted uppercase block text-left mb-1">Reversal
+                                            Reason</label>
+                                        <input type="text" name="reason" placeholder="Why must we reopen this?"
+                                            class="form-input-dark mb-3" required>
+                                        <button class="btn-action bg-slate-700 hover:bg-slate-600 text-slate-300">
+                                            <i class="fas fa-unlock"></i> Reopen Case
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
         </div>
     </div>
 </body>

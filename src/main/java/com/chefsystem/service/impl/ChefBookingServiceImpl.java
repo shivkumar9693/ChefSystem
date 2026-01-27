@@ -3,6 +3,8 @@ package com.chefsystem.service.impl;
 import com.chefsystem.dto.booking.BookingRequestDTO;
 import com.chefsystem.dto.booking.BookingSummaryDTO;
 import com.chefsystem.dto.booking.TimeSlotDTO;
+import com.chefsystem.admin.entity.BookingAuditLog;
+import com.chefsystem.admin.repository.BookingAuditLogRepository;
 import com.chefsystem.entity.*;
 import com.chefsystem.repository.BookingRepository;
 import com.chefsystem.repository.ChefAccountRepository;
@@ -16,6 +18,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,6 +35,7 @@ public class ChefBookingServiceImpl implements ChefBookingService {
     private final com.chefsystem.admin.repository.ChefRepository adminChefRepository;
     private final com.chefsystem.repository.ChefTransactionRepository chefTransactionRepository;
     private final com.chefsystem.service.NotificationService notificationService;
+    private final BookingAuditLogRepository auditLogRepository;
 
     private static final BigDecimal SERVICE_FEE_PERCENTAGE = new BigDecimal("0.05"); // 5%
     private static final BigDecimal TAX_PERCENTAGE = new BigDecimal("0.10"); // 10%
@@ -147,6 +151,8 @@ public class ChefBookingServiceImpl implements ChefBookingService {
 
         Booking savedBooking = bookingRepository.save(booking);
 
+        logAudit(savedBooking, "CREATED", "Booking created by customer: " + customer.getFullName());
+
         // Notify Chef about new booking
         try {
             String chefEmail = chef.getEmail();
@@ -190,8 +196,15 @@ public class ChefBookingServiceImpl implements ChefBookingService {
             paymentService.processRefund(booking, booking.getTotalAmount(), "Chef " + status);
         }
 
-        booking.setStatus(status);
+        // If chef tries to mark as COMPLETED, we set it to SERVICE_DONE
+        // until the customer confirms it.
+        BookingStatus targetStatus = (status == BookingStatus.COMPLETED) ? BookingStatus.SERVICE_DONE : status;
+
+        booking.setStatus(targetStatus);
         bookingRepository.save(booking);
+
+        logAudit(booking, "STATUS_CHANGE",
+                "Status updated by Chef " + booking.getChef().getFullName() + " to " + status);
 
         // Prepare Notification Data
         String chefTitle = "Booking Status Updated";
@@ -212,8 +225,10 @@ public class ChefBookingServiceImpl implements ChefBookingService {
         } else if (status == BookingStatus.IN_PROGRESS) {
             // CONSTRAINT: Can only start on the booking date
             if (!booking.getBookingDate().equals(LocalDate.now())) {
+                String formattedDate = booking.getBookingDate().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
                 throw new RuntimeException(
-                        "Service can only be started on the scheduled date (" + booking.getBookingDate() + ").");
+                        "Namaste Chef! This booking is scheduled for " + formattedDate
+                                + ". You can start the service on that day only. Thank you!");
             }
             booking.setActualStartTime(LocalDateTime.now());
 
@@ -228,15 +243,27 @@ public class ChefBookingServiceImpl implements ChefBookingService {
             // Ideally, we'd send an email to admin here too if strict requirement, but
             // logs/audit is usually sufficient.
 
-        } else if (status == BookingStatus.COMPLETED) {
-            booking.setActualEndTime(LocalDateTime.now());
+        } else if (targetStatus == BookingStatus.SERVICE_DONE) {
+            if (booking.getStatus() != BookingStatus.IN_PROGRESS && booking.getStatus() != BookingStatus.SERVICE_DONE) {
+                throw new RuntimeException("Service must be started before it can be marked as done.");
+            }
+            if (!booking.getBookingDate().equals(LocalDate.now())) {
+                String formattedDate = booking.getBookingDate().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
+                throw new RuntimeException(
+                        "Chef, this service can only be marked as done on its scheduled date ("
+                                + formattedDate + "). Thank you!");
+            }
+            if (booking.getActualEndTime() == null) {
+                booking.setActualEndTime(LocalDateTime.now());
+                bookingRepository.save(booking);
+            }
 
-            chefTitle = "Service Completed";
-            chefMessage = "Great job! You have completed booking #" + bookingId + ".";
+            chefTitle = "Service Marked as Done";
+            chefMessage = "You have finished the work for booking #" + bookingId + ". Awaiting customer confirmation.";
 
-            custTitle = "Service Completed";
-            custMessage = "Your booking with Chef " + booking.getChef().getFullName()
-                    + " is marked as completed. Please leave a review!";
+            custTitle = "Service Finished by Chef";
+            custMessage = "Chef " + booking.getChef().getFullName()
+                    + " has marked the service as done. Please confirm completion if you are satisfied.";
 
         } else if (status == BookingStatus.CANCELLED || status == BookingStatus.REJECTED) {
             chefTitle = "Booking " + status;
@@ -310,9 +337,26 @@ public class ChefBookingServiceImpl implements ChefBookingService {
             throw new RuntimeException("Unauthorized: This booking belongs to another customer.");
         }
 
-        // FR-7.1.2: Complete only for accepted/in-progress bookings
-        if (booking.getStatus() != BookingStatus.ACCEPTED && booking.getStatus() != BookingStatus.IN_PROGRESS) {
-            throw new RuntimeException("Only accepted or in-progress bookings can be marked as completed.");
+        // New Restriction: Only in-progress bookings on the scheduled date can be
+        // marked as completed
+        if (booking.getStatus() == BookingStatus.ACCEPTED) {
+            throw new RuntimeException("You cannot mark completed before service started.");
+        }
+
+        // New Restriction: Customer can only mark as completed AFTER chef has marked it
+        // as SERVICE_DONE
+        if (booking.getStatus() == BookingStatus.ACCEPTED || booking.getStatus() == BookingStatus.IN_PROGRESS) {
+            throw new RuntimeException("You can only mark as completed once the chef has finished the service.");
+        }
+
+        if (booking.getStatus() != BookingStatus.SERVICE_DONE) {
+            throw new RuntimeException("This booking is not in a state that can be marked as completed.");
+        }
+
+        if (!booking.getBookingDate().equals(LocalDate.now())) {
+            String formattedDate = booking.getBookingDate().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
+            throw new RuntimeException("Customer, this service can only be marked as completed on its scheduled date ("
+                    + formattedDate + "). Thank you!");
         }
 
         if (!booking.isPaid()) {
@@ -431,5 +475,16 @@ public class ChefBookingServiceImpl implements ChefBookingService {
     @Override
     public ChefReview getReview(Long bookingId) {
         return chefReviewRepository.findByBooking_Id(bookingId).orElse(null);
+    }
+
+    private void logAudit(Booking b, String action, String details) {
+        if (auditLogRepository == null)
+            return;
+        BookingAuditLog log = new BookingAuditLog();
+        log.setBooking(b);
+        log.setAction(action);
+        log.setDetails(details);
+        log.setAdminEmail(null); // Not an admin action
+        auditLogRepository.save(log);
     }
 }

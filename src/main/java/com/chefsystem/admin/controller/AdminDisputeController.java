@@ -35,10 +35,16 @@ public class AdminDisputeController {
     @PostMapping("/{id}/resolve/refund")
     public String resolveRefund(@PathVariable Long id, @RequestParam BigDecimal amount, @RequestParam String notes,
             RedirectAttributes redirectAttributes) {
-        // If amount == full booking amount -> Full Refund, else Partial
-        // Simplified Logic: always call partial logic if amount specified
-        disputeService.resolvePartialRefund(id, amount, notes);
-        redirectAttributes.addFlashAttribute("successMessage", "Dispute resolved via refund of " + amount);
+        Dispute dispute = disputeService.getDisputeById(id);
+        BigDecimal total = dispute.getBooking().getTotalAmount();
+
+        if (amount.compareTo(total) >= 0) {
+            disputeService.resolveFullRefund(id, notes);
+            redirectAttributes.addFlashAttribute("successMessage", "Dispute resolved via Full Refund of ₹" + total);
+        } else {
+            disputeService.resolvePartialRefund(id, amount, notes);
+            redirectAttributes.addFlashAttribute("successMessage", "Dispute resolved via Partial Refund of ₹" + amount);
+        }
         return "redirect:/admin/disputes/" + id;
     }
 

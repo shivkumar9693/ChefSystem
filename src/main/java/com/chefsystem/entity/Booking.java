@@ -1,5 +1,9 @@
 package com.chefsystem.entity;
 
+/**
+ * Booking Entity - Force Rebuild Trigger
+ */
+
 import jakarta.persistence.*;
 import lombok.Data;
 import java.math.BigDecimal;

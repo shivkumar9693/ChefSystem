@@ -176,6 +176,16 @@
                 </div>
             </header>
 
+            <!-- Success/Error Messages -->
+            <div th:if="${success}"
+                style="background: rgba(104, 211, 145, 0.2); border: 1px solid #68d391; color: #68d391; padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem;">
+                <i class="fa-solid fa-check-circle"></i> <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}"
+                style="background: rgba(252, 129, 129, 0.2); border: 1px solid #fc8181; color: #fc8181; padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem;">
+                <i class="fa-solid fa-exclamation-circle"></i> <span th:text="${error}"></span>
+            </div>
+
             <!-- Promo Banners (9.1.9) -->
             <div th:if="${!#lists.isEmpty(banners)}" class="promo-carousel-container mb-10">
                 <div class="carousel-wrapper">
@@ -345,16 +355,15 @@
                                     <span th:class="'status-badge status-' + ${b.status}"
                                         th:text="${b.status}">PENDING</span>
 
-                                    <!-- FR-6.1.1: Pay & Confirm for Pending -->
-                                    <a th:if="${b.status.name() == 'PENDING'}"
+                                    <!-- FR-6.1.1: Pay & Confirm for Pending/Accepted -->
+                                    <a th:if="${(b.status.name() == 'PENDING' or b.status.name() == 'ACCEPTED') and !b.paid}"
                                         th:href="@{/customer/bookings/success(id=${b.id})}" class="btn-primary"
                                         style="padding: 8px 16px; font-size: 0.85rem; border-radius: 8px;">
                                         Pay & Confirm
                                     </a>
 
-                                    <!-- FR-7.1.1: Complete Service for Accepted/In-Progress -->
-                                    <form
-                                        th:if="${(b.status.name() == 'ACCEPTED' or b.status.name() == 'IN_PROGRESS') and b.paid}"
+                                    <!-- FR-7.1.1: Complete Service only when chef marked as SERVICE_DONE -->
+                                    <form th:if="${b.status.name() == 'SERVICE_DONE' and b.paid}"
                                         th:action="@{'/customer/bookings/' + ${b.id} + '/complete'}" method="post"
                                         style="margin: 0;">
                                         <input type="hidden" th:name="${_csrf.parameterName}"
@@ -373,39 +382,44 @@
                                     </a>
                                 </div>
                             </div>
+                            <div style="margin-top: 1.5rem; text-align: right;">
+                                <a th:href="@{/customer/bookings/all}"
+                                    style="color: #6366f1; font-weight: 600; text-decoration: none;">
+                                    View All Activity <i class="fa-solid fa-arrow-right"></i>
+                                </a>
+                            </div>
                         </div>
                     </div>
+
+                    <!-- Wallet / Payments -->
+                    <a th:href="@{/customer/payments}" class="feature-card">
+                        <div>
+                            <div class="card-icon" style="color: #f6ad55; background: rgba(246, 173, 85, 0.2);">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                            <div class="card-title">Payments</div>
+                            <div class="card-desc">Manage your payment methods and view transaction history.</div>
+                        </div>
+                        <div style="margin-top: 20px; font-weight: 600; color: #f6ad55;">
+                            Transaction History <i class="fa-solid fa-arrow-right"></i>
+                        </div>
+                    </a>
+
+                    <!-- Profile -->
+                    <a th:href="@{/customer/profile}" class="feature-card">
+                        <div>
+                            <div class="card-icon" style="color: #d53f8c; background: rgba(213, 63, 140, 0.2);">
+                                <i class="fa-solid fa-user-pen"></i>
+                            </div>
+                            <div class="card-title">My Profile</div>
+                            <div class="card-desc">Update your bio, food preferences, and address details.</div>
+                        </div>
+                        <div style="margin-top: 20px; font-weight: 600; color: #d53f8c;">
+                            Edit Profile <i class="fa-solid fa-arrow-right"></i>
+                        </div>
+                    </a>
+
                 </div>
-
-                <!-- Wallet / Payments -->
-                <a th:href="@{/customer/payments}" class="feature-card">
-                    <div>
-                        <div class="card-icon" style="color: #f6ad55; background: rgba(246, 173, 85, 0.2);">
-                            <i class="fa-solid fa-wallet"></i>
-                        </div>
-                        <div class="card-title">Payments</div>
-                        <div class="card-desc">Manage your payment methods and view transaction history.</div>
-                    </div>
-                    <div style="margin-top: 20px; font-weight: 600; color: #f6ad55;">
-                        Transaction History <i class="fa-solid fa-arrow-right"></i>
-                    </div>
-                </a>
-
-                <!-- Profile -->
-                <a th:href="@{/customer/profile}" class="feature-card">
-                    <div>
-                        <div class="card-icon" style="color: #d53f8c; background: rgba(213, 63, 140, 0.2);">
-                            <i class="fa-solid fa-user-pen"></i>
-                        </div>
-                        <div class="card-title">My Profile</div>
-                        <div class="card-desc">Update your bio, food preferences, and address details.</div>
-                    </div>
-                    <div style="margin-top: 20px; font-weight: 600; color: #d53f8c;">
-                        Edit Profile <i class="fa-solid fa-arrow-right"></i>
-                    </div>
-                </a>
-
-            </div>
         </main>
     </div>
 

@@ -126,7 +126,8 @@
                     <div class="info-card" style="display: flex; justify-content: space-between; align-items: center;">
                         <div>
                             <span class="text-muted">Current Status</span>
-                            <h2 th:text="${booking.status}" style="color: #f97316;">PENDING</h2>
+                            <h2 th:text="${booking.status.name() == 'SERVICE_DONE' ? 'Awaiting Confirmation' : booking.status}"
+                                style="color: #f97316;">PENDING</h2>
                         </div>
 
                         <div class="actions">
@@ -231,6 +232,16 @@
                         <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
                             <span>Total Price</span>
                             <strong th:text="${'₹' + booking.totalAmount}">₹500</strong>
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid #eee;">
+                            <span>Payment Status</span>
+                            <span th:if="${booking.paid}" style="color: #16a34a; font-weight: bold;">
+                                <i class="fas fa-check-circle"></i> PAID
+                            </span>
+                            <span th:unless="${booking.paid}" style="color: #ef4444; font-weight: bold;">
+                                <i class="fas fa-clock"></i> UNPAID
+                            </span>
                         </div>
 
                         <div th:if="${invoice}" class="invoice-box" style="margin-top: 1rem;">

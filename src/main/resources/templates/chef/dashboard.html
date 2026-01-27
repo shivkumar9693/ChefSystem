@@ -421,7 +421,7 @@
                 <div class="glass-card" style="padding: 1.5rem; position: relative;" id="bookings-card">
                     <div
                         style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                        <h3>📅 Upcoming Bookings</h3>
+                        <h3>📅 Active & Upcoming Bookings</h3>
                         <span class="text-muted" th:text="${upcomingBookings.size() + ' Active'}">0 Active</span>
                     </div>
 
@@ -463,8 +463,18 @@
                                     </td>
                                     <td style="padding: 0.8rem;">Booking</td>
                                     <td style="padding: 0.8rem;">
-                                        <span th:class="'status-badge ' + 'status-' + ${booking.status}"
-                                            th:text="${booking.status}">PENDING</span>
+                                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                                            <span th:class="'status-badge ' + 'status-' + ${booking.status}"
+                                                th:text="${booking.status.name() == 'SERVICE_DONE' ? 'Awaiting Confirmation' : booking.status}">PENDING</span>
+                                            <span th:if="${booking.paid}"
+                                                style="font-size: 0.7rem; background: #dcfce7; color: #16a34a; padding: 2px 6px; border-radius: 4px; font-weight: bold; width: fit-content;">
+                                                <i class="fas fa-check-circle"></i> PAID
+                                            </span>
+                                            <span th:unless="${booking.paid}"
+                                                style="font-size: 0.7rem; background: #fee2e2; color: #ef4444; padding: 2px 6px; border-radius: 4px; font-weight: bold; width: fit-content;">
+                                                <i class="fas fa-clock"></i> UNPAID
+                                            </span>
+                                        </div>
                                     </td>
                                     <td style="padding: 0.8rem;">
                                         <!-- Actions based on Status -->
@@ -486,6 +496,11 @@
                                             <input type="hidden" name="status" value="COMPLETED">
                                             <button type="submit" class="btn-action btn-complete">Complete</button>
                                         </form>
+
+                                        <div th:if="${booking.status.name() == 'SERVICE_DONE'}"
+                                            style="font-size: 0.8rem; color: #4338ca; font-style: italic;">
+                                            Waiting for Customer...
+                                        </div>
 
                                         <a th:href="@{/chef/booking/{id}(id=${booking.id})}"
                                             style="margin-left: 5px; color: #666; text-decoration: none; border: 1px solid #ccc; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.8rem;">

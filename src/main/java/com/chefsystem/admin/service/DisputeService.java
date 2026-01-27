@@ -28,6 +28,12 @@ public class DisputeService {
     @Autowired
     private PayoutService payoutService;
 
+    @Autowired
+    private com.chefsystem.service.NotificationService notificationService;
+
+    @Autowired
+    private BookingAuditLogRepository bookingAuditLogRepository;
+
     public List<Dispute> getAllDisputes() {
         return disputeRepository.findAll();
     }
@@ -36,7 +42,7 @@ public class DisputeService {
         return disputeRepository.findById(id).orElseThrow(() -> new RuntimeException("Dispute not found"));
     }
 
-    // FR-8.1.1 Raise Dispute
+    // FR-8.1.1 Raise Dispute (Admin/Internal)
     public Dispute raiseDispute(Booking booking, User raiser, String reason, String evidenceUrl) {
         Dispute dispute = new Dispute();
         dispute.setBooking(booking);
@@ -46,7 +52,27 @@ public class DisputeService {
         dispute.setStatus(Dispute.DisputeStatus.OPEN);
 
         disputeRepository.save(dispute);
-        logAction(dispute, "CREATE", "Dispute raised by " + raiser.getFullName());
+        logAction(dispute, "CREATE", "Dispute raised by Admin/System: " + raiser.getFullName());
+
+        return dispute;
+    }
+
+    // New: Raise Dispute (Customer)
+    public Dispute raiseCustomerDispute(Booking booking, com.chefsystem.entity.Customer customer, String reason,
+            String evidenceUrl) {
+        if (!booking.isPaid()) {
+            throw new RuntimeException(
+                    "Cannot raise a dispute for an unpaid booking. Please complete payment first or contact support.");
+        }
+        Dispute dispute = new Dispute();
+        dispute.setBooking(booking);
+        dispute.setCustomer(customer);
+        dispute.setReason(reason);
+        dispute.setEvidenceUrl(evidenceUrl);
+        dispute.setStatus(Dispute.DisputeStatus.OPEN);
+
+        disputeRepository.save(dispute);
+        logAction(dispute, "CREATE_CUSTOMER", "Dispute raised by Customer: " + customer.getFullName());
 
         return dispute;
     }
@@ -54,6 +80,9 @@ public class DisputeService {
     // FR-8.1.7 Full Refund Resolution
     public void resolveFullRefund(Long disputeId, String notes) {
         Dispute dispute = getDisputeById(disputeId);
+        if (!dispute.getBooking().isPaid()) {
+            throw new RuntimeException("Resolution Failed: This booking was never paid, so no refund can be issued.");
+        }
         dispute.setStatus(Dispute.DisputeStatus.RESOLVED);
         dispute.setResolutionNotes(notes);
 
@@ -61,23 +90,64 @@ public class DisputeService {
         paymentService.processRefund(dispute.getBooking(), dispute.getBooking().getTotalAmount(),
                 "Dispute Resolution - Full Refund");
 
+        // FR-8.1.7: Deduct from Chef (Cancel Payout)
+        payoutService.cancelPayout(dispute.getBooking().getId(),
+                "Full refund issued to customer via dispute " + disputeId);
+
         disputeRepository.save(dispute);
         logAction(dispute, "RESOLVE_FULL_REFUND", notes);
+        logBookingAudit(dispute.getBooking(), "DISPUTE_REFUND_FULL",
+                "Booking fully refunded via dispute #" + disputeId + ". " + notes);
+
+        // Notify Parties
+        notificationService.sendNotification(dispute.getBooking().getCustomer().getEmail(),
+                com.chefsystem.entity.NotificationType.FINANCIAL, "Dispute Resolved: Full Refund",
+                "Your dispute for booking #" + dispute.getBooking().getId()
+                        + " has been resolved with a full refund of ₹"
+                        + dispute.getBooking().getTotalAmount(),
+                "/customer/bookings/" + dispute.getBooking().getId() + "/details");
+
+        notificationService.sendNotification(dispute.getBooking().getChef().getEmail(),
+                com.chefsystem.entity.NotificationType.FINANCIAL, "Dispute Resolution Alert",
+                "A full refund was issued for booking #" + dispute.getBooking().getId()
+                        + " due to a dispute. Payout has been cancelled.",
+                "/chef/dashboard");
     }
 
     // FR-8.1.8 Partial Refund
     public void resolvePartialRefund(Long disputeId, BigDecimal refundAmount, String notes) {
         Dispute dispute = getDisputeById(disputeId);
+        if (!dispute.getBooking().isPaid()) {
+            throw new RuntimeException("Resolution Failed: This booking was never paid, so no refund can be issued.");
+        }
         dispute.setStatus(Dispute.DisputeStatus.RESOLVED);
         dispute.setResolutionNotes(notes);
 
         // Execute Refund
         paymentService.processRefund(dispute.getBooking(), refundAmount, "Dispute Resolution - Partial Refund");
 
-        // If there's remaining execution, maybe payout to chef logic here
+        // FR-8.1.8: Deduct from Chef (Adjust Payout)
+        payoutService.adjustPayout(dispute.getBooking().getId(), refundAmount,
+                "Partial refund issued to customer via dispute #" + disputeId);
 
         disputeRepository.save(dispute);
         logAction(dispute, "RESOLVE_PARTIAL_REFUND", "Refund: " + refundAmount + ". " + notes);
+        logBookingAudit(dispute.getBooking(), "DISPUTE_REFUND_PARTIAL",
+                "Partial refund of ₹" + refundAmount + " issued via dispute #" + disputeId + ". " + notes);
+
+        // Notify Parties
+        notificationService.sendNotification(dispute.getBooking().getCustomer().getEmail(),
+                com.chefsystem.entity.NotificationType.FINANCIAL, "Dispute Resolved: Partial Refund",
+                "Your dispute for booking #" + dispute.getBooking().getId()
+                        + " has been resolved with a partial refund of ₹"
+                        + refundAmount,
+                "/customer/bookings/" + dispute.getBooking().getId() + "/details");
+
+        notificationService.sendNotification(dispute.getBooking().getChef().getEmail(),
+                com.chefsystem.entity.NotificationType.FINANCIAL, "Dispute Resolution Alert",
+                "A partial refund of ₹" + refundAmount + " was issued for booking #" + dispute.getBooking().getId()
+                        + " due to a dispute. Payout has been adjusted.",
+                "/chef/dashboard");
     }
 
     // FR-8.1.9 Release to Chef
@@ -93,6 +163,21 @@ public class DisputeService {
 
         disputeRepository.save(dispute);
         logAction(dispute, "RESOLVE_PAYOUT_CHEF", notes);
+        logBookingAudit(dispute.getBooking(), "DISPUTE_RELEASE_CHEF",
+                "Dispute #" + disputeId + " closed in favor of Chef. Funds released. " + notes);
+
+        // Notify Parties
+        notificationService.sendNotification(dispute.getBooking().getCustomer().getEmail(),
+                com.chefsystem.entity.NotificationType.SYSTEM, "Dispute Closed",
+                "The dispute for booking #" + dispute.getBooking().getId()
+                        + " has been reviewed and closed by admin. Decision: Funds released to chef.",
+                "/customer/bookings/" + dispute.getBooking().getId() + "/details");
+
+        notificationService.sendNotification(dispute.getBooking().getChef().getEmail(),
+                com.chefsystem.entity.NotificationType.FINANCIAL, "Dispute Dismissed",
+                "The dispute for booking #" + dispute.getBooking().getId()
+                        + " has been dismissed. Your payout remains active.",
+                "/chef/dashboard");
     }
 
     // FR-8.1.13 Reopen
@@ -128,5 +213,25 @@ public class DisputeService {
         }
 
         auditLogRepository.save(log);
+    }
+
+    private void logBookingAudit(Booking booking, String action, String details) {
+        BookingAuditLog log = new BookingAuditLog();
+        log.setBooking(booking);
+        log.setAction(action);
+        log.setDetails(details);
+
+        try {
+            Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            if (principal instanceof AdminUserDetails) {
+                log.setAdminEmail(((AdminUserDetails) principal).getUsername());
+            } else {
+                log.setAdminEmail("SYSTEM");
+            }
+        } catch (Exception e) {
+            log.setAdminEmail("SYSTEM");
+        }
+
+        bookingAuditLogRepository.save(log);
     }
 }

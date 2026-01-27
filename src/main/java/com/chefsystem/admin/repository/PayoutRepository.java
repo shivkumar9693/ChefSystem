@@ -9,4 +9,6 @@ public interface PayoutRepository extends JpaRepository<Payout, Long> {
 
     @Query("SELECT COALESCE(SUM(p.amount), 0) FROM Payout p WHERE p.status = 'PENDING'")
     BigDecimal calculatePendingPayouts();
+
+    java.util.Optional<Payout> findByBookingId(Long bookingId);
 }

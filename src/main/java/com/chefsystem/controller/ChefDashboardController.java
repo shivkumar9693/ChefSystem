@@ -59,7 +59,7 @@ public class ChefDashboardController {
             dashboardService.updateBookingStatus(id, status, userDetails.getUsername());
             redirectAttributes.addFlashAttribute("success", "Booking updated to " + status);
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Error updating booking: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/chef/dashboard";
     }

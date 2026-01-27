@@ -25,6 +25,8 @@ public interface BookingRepository extends JpaRepository<Booking, Long>, JpaSpec
 
         List<Booking> findByCustomerId(Long customerId);
 
+        List<Booking> findByCustomerIdAndStatusNotIn(Long customerId, List<BookingStatus> statuses);
+
         List<Booking> findByChefId(Long chefId);
 
         List<Booking> findByChef_Email(String email, Sort sort);

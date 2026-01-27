@@ -39,6 +39,16 @@ public class CustomerBookingHistoryController {
         return "customer/bookings/history";
     }
 
+    // New: Recent Activity View (Unified Hub)
+    @GetMapping("/bookings/all")
+    public String showAllBookings(@AuthenticationPrincipal CustomerUserDetails userDetails, Model model) {
+        List<Booking> allBookings = bookingHistoryService.getAllBookings(userDetails.getCustomer().getId());
+        model.addAttribute("bookings", allBookings);
+        model.addAttribute("user", userDetails.getCustomer());
+        model.addAttribute("bookingType", "all");
+        return "customer/bookings/history";
+    }
+
     // FR-8.1.3: Cancel booking
     @PostMapping("/bookings/{id}/cancel")
     public String cancelBooking(@PathVariable Long id,

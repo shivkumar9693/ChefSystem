@@ -59,11 +59,17 @@ public class PayoutService {
         // Attempt actual Stripe Payout if configured
         var settings = payoutSettingsRepository.findByChef_Id(payout.getChef().getId()).orElse(null);
         if (settings != null && settings.getStripeAccountId() != null && !settings.getStripeAccountId().isEmpty()) {
+            String stripeId = settings.getStripeAccountId();
+            if (!stripeId.startsWith("acct_")) {
+                throw new RuntimeException("Payout Blocked: Chef #" + payout.getChef().getId()
+                        + " has an invalid Stripe Account ID ('" + stripeId
+                        + "'). It must start with 'acct_'. Please ask the chef to update their profile settings.");
+            }
             try {
                 stripeService.createTransfer(
                         payout.getAmount().doubleValue(),
                         "inr",
-                        settings.getStripeAccountId(),
+                        stripeId,
                         "Payout for Booking BK-" + payout.getBooking().getId());
             } catch (Exception e) {
                 payout.setStatus(Payout.PayoutStatus.FAILED);
@@ -114,6 +120,44 @@ public class PayoutService {
         chefTransactionRepository.save(transaction);
     }
 
+    // FR-8.1.7: Cancel Payout (e.g., due to dispute)
+    public void cancelPayout(Long bookingId, String reason) {
+        payoutRepository.findByBookingId(bookingId).ifPresent(payout -> {
+            if (payout.getStatus() == Payout.PayoutStatus.PENDING
+                    || payout.getStatus() == Payout.PayoutStatus.ON_HOLD) {
+                payout.setStatus(Payout.PayoutStatus.FAILED);
+                payoutRepository.save(payout);
+                logTransaction(payout.getBooking(), Transaction.TransactionType.PAYOUT_OUT, payout.getAmount().negate(),
+                        "CANCEL_" + bookingId, "Payout cancelled due to: " + reason);
+
+                // --- CHEF NOTIFICATION BRIDGE ---
+                logChefTransaction(payout.getBooking(), ChefTransaction.TransactionType.DEBIT, payout.getAmount(),
+                        "Deduction due to Dispute: " + reason);
+            }
+        });
+    }
+
+    // FR-8.1.8: Adjust Payout (Partial refund case)
+    public void adjustPayout(Long bookingId, java.math.BigDecimal reductionAmount, String reason) {
+        payoutRepository.findByBookingId(bookingId).ifPresent(payout -> {
+            if (payout.getStatus() == Payout.PayoutStatus.PENDING
+                    || payout.getStatus() == Payout.PayoutStatus.ON_HOLD) {
+                java.math.BigDecimal newAmount = payout.getAmount().subtract(reductionAmount);
+                if (newAmount.compareTo(java.math.BigDecimal.ZERO) < 0)
+                    newAmount = java.math.BigDecimal.ZERO;
+
+                payout.setAmount(newAmount);
+                payoutRepository.save(payout);
+                logTransaction(payout.getBooking(), Transaction.TransactionType.PAYOUT_OUT, reductionAmount.negate(),
+                        "ADJUST_" + bookingId, "Payout reduced by " + reductionAmount + " due to: " + reason);
+
+                // --- CHEF NOTIFICATION BRIDGE ---
+                logChefTransaction(payout.getBooking(), ChefTransaction.TransactionType.DEBIT, reductionAmount,
+                        "Deduction due to Dispute: " + reason);
+            }
+        });
+    }
+
     private void logTransaction(Booking b, Transaction.TransactionType type, java.math.BigDecimal amt, String ref,
             String desc) {
         Transaction t = new Transaction();
@@ -123,5 +167,17 @@ public class PayoutService {
         t.setReferenceId(ref);
         t.setDescription(desc);
         transactionRepository.save(t);
+    }
+
+    private void logChefTransaction(Booking b, ChefTransaction.TransactionType type, java.math.BigDecimal amt,
+            String desc) {
+        ChefTransaction ct = new ChefTransaction();
+        ct.setChef(b.getChef());
+        ct.setBooking(b);
+        ct.setType(type);
+        ct.setAmount(amt);
+        ct.setDescription(desc);
+        ct.setStatus(ChefTransaction.TransactionStatus.COMPLETED);
+        chefTransactionRepository.save(ct);
     }
 }

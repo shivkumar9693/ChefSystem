@@ -79,6 +79,12 @@
             border: 1px solid #6366f1;
         }
 
+        .status-PARTIAL_REFUND {
+            background: rgba(236, 72, 153, 0.2);
+            color: #ec4899;
+            border: 1px solid #ec4899;
+        }
+
         .empty-state {
             text-align: center;
             padding: 3rem;
@@ -116,7 +122,14 @@
                                 <tr th:each="p : ${payments}">
                                     <td th:text="${#temporals.format(p.createdAt, 'dd MMM yyyy, HH:mm')}">Date</td>
                                     <td th:text="'Chef ' + ${p.booking.chef.fullName}">Chef Name</td>
-                                    <td th:text="${p.currency} + ' ' + ${p.amount}">INR 500</td>
+                                    <td>
+                                        <div th:text="${p.currency} + ' ' + ${p.amount}">INR 500</div>
+                                        <div th:if="${p.refundedAmount != null and p.refundedAmount > 0}"
+                                            style="font-size: 0.8rem; color: #fc8181; font-weight: 600;">
+                                            <i class="fas fa-undo"></i> Refunded: <span
+                                                th:text="${p.currency} + ' ' + ${p.refundedAmount}"></span>
+                                        </div>
+                                    </td>
                                     <td th:text="${p.paymentMethod != null ? p.paymentMethod : 'Razorpay'}">Razorpay
                                     </td>
                                     <td>

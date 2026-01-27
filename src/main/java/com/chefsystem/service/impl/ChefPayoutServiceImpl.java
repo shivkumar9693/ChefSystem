@@ -78,6 +78,12 @@ public class ChefPayoutServiceImpl implements ChefPayoutService {
         existing.setBankName(settings.getBankName());
         existing.setAccountHolderName(settings.getAccountHolderName());
         existing.setUpiId(settings.getUpiId());
+        if (settings.getStripeAccountId() != null && !settings.getStripeAccountId().isEmpty()) {
+            if (!settings.getStripeAccountId().startsWith("acct_")) {
+                throw new RuntimeException(
+                        "Invalid Stripe Account ID. It should start with 'acct_'. Please do not enter your email address here.");
+            }
+        }
         existing.setStripeAccountId(settings.getStripeAccountId());
         existing.setPreferredMethod(settings.getPreferredMethod());
 

@@ -31,7 +31,7 @@
                         <td th:text="'#' + ${d.id}">#1</td>
                         <td><a th:href="@{'/admin/bookings/' + ${d.booking.id}}" th:text="'BK-'+${d.booking.id}"></a>
                         </td>
-                        <td th:text="${d.raisedBy.fullName}">User</td>
+                        <td th:text="${d.raisedBy != null ? d.raisedBy.fullName : d.customer.fullName}">User</td>
                         <td th:text="${d.reason}">Reason...</td>
                         <td>
                             <span

@@ -33,7 +33,18 @@ public class Payment {
     private String status; // CREATED, PAID, FAILED
     private String paymentMethod; // Razorpay, Stripe
 
+    @Column(precision = 10, scale = 2)
+    private BigDecimal refundedAmount;
+
     // Getters and Setters
+    public BigDecimal getRefundedAmount() {
+        return refundedAmount;
+    }
+
+    public void setRefundedAmount(BigDecimal refundedAmount) {
+        this.refundedAmount = refundedAmount;
+    }
+
     public String getPaymentMethod() {
         return paymentMethod;
     }

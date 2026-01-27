@@ -36,6 +36,12 @@ public class CustomerBookingHistoryServiceImpl implements CustomerBookingHistory
                 Arrays.asList(BookingStatus.COMPLETED, BookingStatus.CANCELLED, BookingStatus.REJECTED));
     }
 
+    @Override
+    public List<Booking> getAllBookings(Long customerId) {
+        // Return everything for "Recent History" tab
+        return bookingRepository.findByCustomerIdAndStatusNotIn(customerId, java.util.Collections.emptyList());
+    }
+
     // FR-8.1.3, FR-8.1.4, FR-8.1.5, FR-8.1.6: Cancel booking with rules
     @Override
     @Transactional

@@ -48,7 +48,7 @@ public class ChefBookingController {
                     userDetails.getUsername());
             attrs.addFlashAttribute("success", "Booking accepted.");
         } catch (Exception e) {
-            attrs.addFlashAttribute("error", "Error: " + e.getMessage());
+            attrs.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/chef/booking/" + id;
     }
@@ -61,7 +61,7 @@ public class ChefBookingController {
                     userDetails.getUsername());
             attrs.addFlashAttribute("success", "Booking rejected.");
         } catch (Exception e) {
-            attrs.addFlashAttribute("error", "Error: " + e.getMessage());
+            attrs.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/chef/booking/" + id;
     }
@@ -74,7 +74,7 @@ public class ChefBookingController {
                     userDetails.getUsername());
             attrs.addFlashAttribute("success", "Service started.");
         } catch (Exception e) {
-            attrs.addFlashAttribute("error", "Error: " + e.getMessage());
+            attrs.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/chef/booking/" + id;
     }
@@ -87,7 +87,7 @@ public class ChefBookingController {
                     userDetails.getUsername());
             attrs.addFlashAttribute("success", "Service completed & invoice generated.");
         } catch (Exception e) {
-            attrs.addFlashAttribute("error", "Error: " + e.getMessage());
+            attrs.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/chef/booking/" + id;
     }
