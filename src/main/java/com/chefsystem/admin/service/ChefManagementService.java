@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Transactional
@@ -32,6 +33,18 @@ public class ChefManagementService {
 
     @Autowired
     private com.chefsystem.service.NotificationService notificationService;
+
+    @Autowired
+    private com.chefsystem.admin.repository.PaymentRepository paymentRepository;
+
+    @Autowired
+    private com.chefsystem.admin.repository.RefundRepository refundRepository;
+
+    @Autowired
+    private com.chefsystem.service.RazorpayService razorpayService;
+
+    @Autowired
+    private com.chefsystem.service.StripeService stripeService;
 
     // --- FR-3.1.1 View Chef Applications ---
     public List<Chef> getPendingApplications() {
@@ -283,7 +296,6 @@ public class ChefManagementService {
 
     private void notifyAffectedCustomers(Chef chef, String title, String message) {
         // Find corresponding App-side Chef Account by email to find bookings
-
         com.chefsystem.entity.ChefAccount appChef = chefAccountRepository.findByEmail(chef.getUser().getEmail())
                 .orElse(null);
         if (appChef == null)
@@ -292,10 +304,8 @@ public class ChefManagementService {
         List<com.chefsystem.entity.Booking> bookings = bookingRepository.findByChefId(appChef.getId());
 
         for (com.chefsystem.entity.Booking booking : bookings) {
-            if (booking.getStatus() == BookingStatus.PENDING ||
-                    booking.getStatus() == BookingStatus.ACCEPTED ||
-                    booking.getStatus() == BookingStatus.IN_PROGRESS) {
-
+            if (booking.getStatus() == BookingStatus.ACCEPTED) {
+                // If ACCEPTED, only notify (per user request)
                 if (booking.getCustomer() != null) {
                     notificationService.sendNotification(
                             booking.getCustomer().getEmail(),
@@ -304,7 +314,72 @@ public class ChefManagementService {
                             message + " (Booking #" + booking.getId() + ")",
                             "/customer/bookings");
                 }
+            } else if (booking.getStatus() == BookingStatus.PENDING
+                    || booking.getStatus() == BookingStatus.IN_PROGRESS) {
+                // For others (PENDING/IN_PROGRESS), automatically cancel and refund if paid
+                booking.setStatus(BookingStatus.CANCELLED);
+                booking.setRejectionReason("Chef suspended/blocked by administration");
+                bookingRepository.save(booking);
+
+                String refundMsg = "";
+                if (booking.isPaid()) {
+                    try {
+                        processRefund(booking);
+                        refundMsg = ". A full refund has been initiated.";
+                    } catch (Exception e) {
+                        refundMsg = ". Our support team will contact you regarding your refund.";
+                        // Log error - in a real app, use a logger
+                        System.err.println("Refund failed for booking " + booking.getId() + ": " + e.getMessage());
+                    }
+                }
+
+                if (booking.getCustomer() != null) {
+                    notificationService.sendNotification(
+                            booking.getCustomer().getEmail(),
+                            com.chefsystem.entity.NotificationType.SYSTEM_ALERT,
+                            "Booking Cancelled",
+                            "The chef for your upcoming booking #" + booking.getId()
+                                    + " is no longer available. Your booking has been cancelled" + refundMsg,
+                            "/customer/bookings/history");
+                }
             }
+        }
+    }
+
+    private void processRefund(com.chefsystem.entity.Booking booking) throws Exception {
+        Payment payment = paymentRepository.findByBookingId(booking.getId()).orElse(null);
+        if (payment == null || !"PAID".equals(payment.getStatus()))
+            return;
+
+        double amount = payment.getAmount().doubleValue();
+        String refundId = null;
+
+        if ("Razorpay".equalsIgnoreCase(payment.getPaymentMethod())) {
+            com.razorpay.Refund rpRefund = razorpayService.refund(payment.getRazorpayPaymentId(), amount);
+            refundId = rpRefund.get("id");
+        } else if ("Stripe".equalsIgnoreCase(payment.getPaymentMethod())) {
+            com.stripe.model.Refund stripeRefund = stripeService.refund(payment.getStripePaymentIntentId(), amount);
+            refundId = stripeRefund.getId();
+        }
+
+        if (refundId != null) {
+            Refund refundRecord = new Refund();
+            refundRecord.setPayment(payment);
+            refundRecord.setAmount(payment.getAmount());
+            refundRecord.setStatus("PROCESSED");
+            refundRecord.setReason("Chef suspension/block auto-refund");
+
+            if ("Razorpay".equalsIgnoreCase(payment.getPaymentMethod())) {
+                refundRecord.setRazorpayRefundId(refundId);
+            } else {
+                refundRecord.setStripeRefundId(refundId);
+            }
+
+            refundRepository.save(refundRecord);
+
+            payment.setStatus("REFUNDED");
+            payment.setRefundedAmount(payment.getAmount());
+            paymentRepository.save(payment);
         }
     }
 

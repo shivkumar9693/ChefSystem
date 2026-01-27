@@ -204,15 +204,25 @@ function renderChefList(chefs) {
         const card = document.createElement('div');
         card.className = 'chef-list-card';
 
-        let statusColor = '#a0aec0'; // Offline
-        if (chef.availabilityStatus === 'ONLINE') statusColor = '#68d391';
-        if (chef.availabilityStatus === 'BUSY') statusColor = '#fc8181';
+        let statusColor = '#94a3b8'; // OFFLINE
+        let statusMsg = 'Currently Offline';
+        let statusIcon = 'fa-moon';
+
+        if (chef.availabilityStatus === 'AVAILABLE') {
+            statusColor = '#10b981'; // Green
+            statusMsg = 'Ready for Orders';
+            statusIcon = 'fa-circle-check';
+        } else if (chef.availabilityStatus === 'BUSY') {
+            statusColor = '#ef4444'; // Red
+            statusMsg = 'Busy with Service';
+            statusIcon = 'fa-clock';
+        }
 
         card.innerHTML = `
             <div class="chef-card-header">
                 <div class="chef-img-wrapper">
                     <img src="${chef.profilePhotoUrl || 'https://placehold.co/60'}" class="chef-mini-img">
-                    <div class="online-indicator" style="background: ${statusColor};"></div>
+                    <div class="online-indicator" style="background: ${statusColor}; border-color: #1a1a2e;"></div>
                 </div>
                 <div class="chef-core-info">
                     <h5>
@@ -220,12 +230,15 @@ function renderChefList(chefs) {
                         <i class="fa-solid fa-circle-check" style="color: #3b82f6; font-size: 0.85rem;" title="Verified Chef"></i>
                     </h5>
                     <div class="specialty-tag">${chef.specialties || 'Culinary Specialist'}</div>
+                    <div class="availability-text" style="color: ${statusColor}; font-size: 0.75rem; font-weight: 600; margin-top: 4px; display: flex; align-items: center; gap: 4px;">
+                        <i class="fa-solid ${statusIcon}"></i> ${statusMsg}
+                    </div>
                 </div>
             </div>
             
             <div class="chef-card-stats">
                 <div class="stat-item"><i class="fa-solid fa-map-marker-alt"></i> ${chef.city || 'Location N/A'}</div>
-                <div class="stat-item price-box">$${chef.hourlyRate}/hr</div>
+                <div class="stat-item price-box">₹${chef.hourlyRate}/hr</div>
             </div>
 
             <a href="/customer/chef/${chef.id}" class="view-profile-link">View Profile</a>
@@ -242,9 +255,16 @@ function toggleResultsPanel() {
 function renderChefMarker(chef) {
     if (!map) return;
 
-    let statusColor = '#a0aec0'; // Offline
-    if (chef.availabilityStatus === 'ONLINE') statusColor = '#68d391';
-    if (chef.availabilityStatus === 'BUSY') statusColor = '#fc8181';
+    let statusColor = '#94a3b8'; // OFFLINE
+    let statusMsg = 'Currently Offline';
+
+    if (chef.availabilityStatus === 'AVAILABLE') {
+        statusColor = '#10b981';
+        statusMsg = 'Ready for Orders';
+    } else if (chef.availabilityStatus === 'BUSY') {
+        statusColor = '#ef4444';
+        statusMsg = 'Busy';
+    }
 
     // Create custom divIcon for the marker
     const chefIcon = L.divIcon({
@@ -274,11 +294,14 @@ function renderChefMarker(chef) {
                         <i class="fa-solid fa-circle-check" style="color: #3b82f6; font-size: 0.85rem;" title="Verified Chef"></i>
                     </div>
                     <div style="font-size: 0.75rem; color: #a0aec0;">${chef.specialties || 'Chef'}</div>
+                    <div style="font-size: 0.7rem; color: ${statusColor}; font-weight: 700; text-transform: uppercase; margin-top: 2px;">
+                        ${statusMsg}
+                    </div>
                 </div>
             </div>
             <div style="margin-top: 12px; font-size: 0.85rem; color: #cbd5e0; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
-                <i class="fa-solid fa-location-dot" style="color: #6366f1;"></i> ${chef.city}, ${chef.country}<br>
-                <i class="fa-solid fa-bolt" style="color: #68d391;"></i> $${chef.hourlyRate}/hr
+                <i class="fa-solid fa-location-dot" style="color: #6366f1;"></i> ${chef.city || 'Location N/A'}<br>
+                <i class="fa-solid fa-bolt" style="color: #10b981;"></i> ₹${chef.hourlyRate}/hr
             </div>
             <a href="/customer/chef/${chef.id}" class="chef-popup-btn">View Profile</a>
         </div>

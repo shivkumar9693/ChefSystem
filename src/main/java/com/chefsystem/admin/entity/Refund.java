@@ -18,6 +18,7 @@ public class Refund {
     private Payment payment;
 
     private String razorpayRefundId;
+    private String stripeRefundId;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal amount;
