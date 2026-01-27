@@ -77,6 +77,8 @@ public class Booking {
     @Column(columnDefinition = "TEXT")
     private String rejectionReason;
 
+    private boolean preStartReminderSent = false;
+
     // Timestamps
     private LocalDateTime createdAt = LocalDateTime.now();
     private LocalDateTime updatedAt = LocalDateTime.now();

@@ -388,6 +388,11 @@
                             </button>
                         </form>
 
+                        <button th:if="${booking.status.name() == 'PENDING' or booking.status.name() == 'ACCEPTED'}"
+                            onclick="openCancelModal()" class="btn btn-danger">
+                            <i class="fa-solid fa-ban"></i> Cancel Booking
+                        </button>
+
                         <button
                             th:if="${booking.status.name() != 'CANCELLED' and booking.status.name() != 'REJECTED' and booking.paid}"
                             onclick="openDisputeModal()" class="btn btn-outline"
@@ -414,6 +419,14 @@
                 <input type="hidden" name="bookingId" th:value="${booking.id}" />
                 <div class="form-group">
                     <label>Reason for Dispute</label>
+                    <div
+                        style="margin-bottom: 1rem; padding: 0.75rem; background: rgba(239, 68, 68, 0.1); border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.2);">
+                        <label
+                            style="display: flex; align-items: center; gap: 10px; cursor: pointer; color: #fca5a5; font-weight: 600;">
+                            <input type="checkbox" name="isNoShow" value="true" style="width: 18px; height: 18px;">
+                            CHEF DID NOT ARRIVE (NO-SHOW)
+                        </label>
+                    </div>
                     <textarea name="reason" rows="4" class="form-control" required
                         placeholder="Describe the problem in detail..."></textarea>
                 </div>
@@ -431,6 +444,24 @@
         </div>
     </div>
 
+    <!-- Cancellation Modal -->
+    <div id="cancelModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="color: #fc8181;">Cancel Booking?</h2>
+                <p style="opacity: 0.7; font-size: 0.9rem;">Are you sure you want to cancel this booking? This action
+                    cannot be undone.</p>
+            </div>
+            <form th:action="@{'/customer/bookings/' + ${booking.id} + '/cancel'}" method="post">
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-danger" style="flex: 1;">Confirm Cancellation</button>
+                    <button type="button" onclick="closeCancelModal()" class="btn btn-outline" style="flex: 1;">Keep
+                        Booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script th:inline="javascript">
         function openDisputeModal() {
             document.getElementById('disputeModal').style.display = 'block';
@@ -440,11 +471,23 @@
             document.getElementById('disputeModal').style.display = 'none';
         }
 
+        function openCancelModal() {
+            document.getElementById('cancelModal').style.display = 'block';
+        }
+
+        function closeCancelModal() {
+            document.getElementById('cancelModal').style.display = 'none';
+        }
+
         // Close if clicked outside
         window.onclick = function (event) {
-            let modal = document.getElementById('disputeModal');
-            if (event.target == modal) {
+            let disputeModal = document.getElementById('disputeModal');
+            let cancelModal = document.getElementById('cancelModal');
+            if (event.target == disputeModal) {
                 closeDisputeModal();
+            }
+            if (event.target == cancelModal) {
+                closeCancelModal();
             }
         }
     </script>

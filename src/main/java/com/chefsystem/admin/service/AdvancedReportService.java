@@ -29,9 +29,6 @@ public class AdvancedReportService {
     private PaymentRepository paymentRepository;
 
     @Autowired
-    private TransactionRepository transactionRepository;
-
-    @Autowired
     private PayoutRepository payoutRepository;
 
     @Autowired

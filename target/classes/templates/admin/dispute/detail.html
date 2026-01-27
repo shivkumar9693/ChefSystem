@@ -333,6 +333,24 @@
                             </div>
                         </div>
 
+                        <!-- New: Chef's side of the story -->
+                        <div th:if="${dispute.chefResponse}"
+                            style="margin-top: 2rem; padding: 1.5rem; background: rgba(249, 115, 22, 0.1); border-radius: 16px; border: 1px solid rgba(249, 115, 22, 0.2);">
+                            <label class="data-label" style="color: #f97316;">Chef's Official Explanation</label>
+                            <div class="data-value"
+                                style="font-size: 1.1rem; line-height: 1.6; color: #fff; font-style: italic;">
+                                <span th:text="${dispute.chefResponse}">No response provided yet.</span>
+                            </div>
+                            <div class="mt-4 text-xs font-bold text-slate-400">
+                                <i class="fas fa-clock mr-1"></i> RESPONDED ON: <span
+                                    th:text="${#temporals.format(dispute.chefResponseAt, 'dd MMM, HH:mm')}">Time</span>
+                            </div>
+                        </div>
+                        <div th:unless="${dispute.chefResponse}"
+                            style="margin-top: 2rem; padding: 1.5rem; background: rgba(0, 0, 0, 0.2); border-radius: 16px; text-align: center;">
+                            <p class="text-sm text-muted italic">Waiting for Chef's explanation...</p>
+                        </div>
+
                         <!-- Attachments -->
                         <div th:if="${dispute.evidenceUrl}" class="evidence-box">
                             <h4 class="text-left mb-4 text-slate-300"><i class="fas fa-images mr-2"></i> Filed Evidence

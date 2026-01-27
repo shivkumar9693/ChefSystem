@@ -18,6 +18,7 @@ public class CustomerBookingHistoryServiceImpl implements CustomerBookingHistory
 
     private final BookingRepository bookingRepository;
     private final com.chefsystem.admin.service.PaymentService paymentService;
+    private final com.chefsystem.repository.ChefAvailabilitySlotRepository availabilitySlotRepository;
 
     // FR-8.1.1 & FR-8.1.2: Display upcoming bookings with details
     @Override
@@ -63,6 +64,14 @@ public class CustomerBookingHistoryServiceImpl implements CustomerBookingHistory
         // FR-8.1.5: Update status to CANCELLED
         booking.setStatus(BookingStatus.CANCELLED);
         bookingRepository.save(booking);
+
+        // RELEASE SLOTS (Free up chef's time)
+        List<com.chefsystem.entity.ChefAvailabilitySlot> slots = availabilitySlotRepository.findByBookingId(bookingId);
+        for (com.chefsystem.entity.ChefAvailabilitySlot slot : slots) {
+            slot.setBooked(false);
+            slot.setBookingId(null);
+            availabilitySlotRepository.save(slot);
+        }
 
         // Process refund if payment was made
         paymentService.processRefund(booking, booking.getTotalAmount(),

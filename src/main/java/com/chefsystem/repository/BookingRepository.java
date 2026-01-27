@@ -23,6 +23,11 @@ public interface BookingRepository extends JpaRepository<Booking, Long>, JpaSpec
                         @Param("date") LocalDate date,
                         @Param("statuses") List<BookingStatus> statuses);
 
+        List<Booking> findByBookingDateAndStatus(LocalDate date, BookingStatus status);
+
+        List<Booking> findByBookingDateAndStatusAndStartTimeBetweenAndPreStartReminderSentFalse(
+                        LocalDate date, BookingStatus status, java.time.LocalTime start, java.time.LocalTime end);
+
         List<Booking> findByCustomerId(Long customerId);
 
         List<Booking> findByCustomerIdAndStatusNotIn(Long customerId, List<BookingStatus> statuses);

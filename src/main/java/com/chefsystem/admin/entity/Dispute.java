@@ -32,11 +32,34 @@ public class Dispute extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String resolutionNotes;
 
+    // Chef's side of the story
+    @Column(columnDefinition = "TEXT")
+    private String chefResponse;
+
+    private LocalDateTime chefResponseAt;
+
     // FR-8.1.13 Reopen
     private boolean reopened = false;
 
     public enum DisputeStatus {
         OPEN, UNDER_REVIEW, RESOLVED, REJECTED
+    }
+
+    // Getters and Setters ...
+    public String getChefResponse() {
+        return chefResponse;
+    }
+
+    public void setChefResponse(String chefResponse) {
+        this.chefResponse = chefResponse;
+    }
+
+    public LocalDateTime getChefResponseAt() {
+        return chefResponseAt;
+    }
+
+    public void setChefResponseAt(LocalDateTime chefResponseAt) {
+        this.chefResponseAt = chefResponseAt;
     }
 
     // Getters

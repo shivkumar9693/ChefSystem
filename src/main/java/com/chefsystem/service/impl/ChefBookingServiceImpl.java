@@ -36,6 +36,7 @@ public class ChefBookingServiceImpl implements ChefBookingService {
     private final com.chefsystem.repository.ChefTransactionRepository chefTransactionRepository;
     private final com.chefsystem.service.NotificationService notificationService;
     private final BookingAuditLogRepository auditLogRepository;
+    private final com.chefsystem.repository.ChefAvailabilitySlotRepository availabilitySlotRepository;
 
     private static final BigDecimal SERVICE_FEE_PERCENTAGE = new BigDecimal("0.05"); // 5%
     private static final BigDecimal TAX_PERCENTAGE = new BigDecimal("0.10"); // 10%
@@ -142,14 +143,27 @@ public class ChefBookingServiceImpl implements ChefBookingService {
         booking.setSpecialRequests(request.getSpecialRequests());
         booking.setStatus(BookingStatus.PENDING); // FR-5.4.3
 
+        // Save booking first to get ID
+        Booking savedBooking = bookingRepository.save(booking);
+
+        // LOCK SLOTS (FR-5.1.4 & Slot management)
+        List<ChefAvailabilitySlot> slots = availabilitySlotRepository.findOverlappingSlots(
+                chef.getId(), savedBooking.getBookingDate(), savedBooking.getStartTime(), savedBooking.getEndTime());
+
+        for (ChefAvailabilitySlot slot : slots) {
+            slot.setBooked(true);
+            slot.setBookingId(savedBooking.getId());
+            availabilitySlotRepository.save(slot);
+        }
+
+        // --- AUDIT LOG ---
+
         // Update customer's profile location if provided during booking
         if (request.getLatitude() != null && request.getLongitude() != null) {
             customer.setLatitude(request.getLatitude());
             customer.setLongitude(request.getLongitude());
             customerRepository.save(customer);
         }
-
-        Booking savedBooking = bookingRepository.save(booking);
 
         logAudit(savedBooking, "CREATED", "Booking created by customer: " + customer.getFullName());
 
@@ -194,17 +208,19 @@ public class ChefBookingServiceImpl implements ChefBookingService {
         // FR-6.1.2 Escrow logic: If rejected/cancelled, refund if paid
         if (status == BookingStatus.REJECTED || status == BookingStatus.CANCELLED) {
             paymentService.processRefund(booking, booking.getTotalAmount(), "Chef " + status);
+
+            // RELEASE SLOTS (Free up chef's time)
+            List<ChefAvailabilitySlot> slots = availabilitySlotRepository.findByBookingId(bookingId);
+            for (ChefAvailabilitySlot slot : slots) {
+                slot.setBooked(false);
+                slot.setBookingId(null);
+                availabilitySlotRepository.save(slot);
+            }
         }
 
         // If chef tries to mark as COMPLETED, we set it to SERVICE_DONE
         // until the customer confirms it.
         BookingStatus targetStatus = (status == BookingStatus.COMPLETED) ? BookingStatus.SERVICE_DONE : status;
-
-        booking.setStatus(targetStatus);
-        bookingRepository.save(booking);
-
-        logAudit(booking, "STATUS_CHANGE",
-                "Status updated by Chef " + booking.getChef().getFullName() + " to " + status);
 
         // Prepare Notification Data
         String chefTitle = "Booking Status Updated";
@@ -224,38 +240,54 @@ public class ChefBookingServiceImpl implements ChefBookingService {
 
         } else if (status == BookingStatus.IN_PROGRESS) {
             // CONSTRAINT: Can only start on the booking date
-            if (!booking.getBookingDate().equals(LocalDate.now())) {
+            LocalDate today = LocalDate.now();
+            if (!booking.getBookingDate().equals(today)) {
                 String formattedDate = booking.getBookingDate().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
                 throw new RuntimeException(
                         "Namaste Chef! This booking is scheduled for " + formattedDate
                                 + ". You can start the service on that day only. Thank you!");
             }
+
+            // NEW CONSTRAINT: Can only start at or after the scheduled time
+            LocalTime nowTime = LocalTime.now();
+            if (nowTime.isBefore(booking.getStartTime())) {
+                throw new RuntimeException(
+                        "Chef, it's still early! This booking is scheduled for " + booking.getStartTime()
+                                + ". Please wait until the start time to begin. Shubh Din!");
+            }
+
             booking.setActualStartTime(LocalDateTime.now());
 
             chefTitle = "Service Started";
             chefMessage = "You have started the service for booking #" + bookingId + ".";
 
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy hh:mm:ss a");
             custTitle = "Chef is active";
             custMessage = "Chef " + booking.getChef().getFullName() + " has started the service. Actual start time: "
-                    + booking.getActualStartTime().toLocalTime();
-
-            // Notify Admin (via simple logged Action or separate mechanism if needed)
-            // Ideally, we'd send an email to admin here too if strict requirement, but
-            // logs/audit is usually sufficient.
+                    + booking.getActualStartTime().format(formatter);
 
         } else if (targetStatus == BookingStatus.SERVICE_DONE) {
-            if (booking.getStatus() != BookingStatus.IN_PROGRESS && booking.getStatus() != BookingStatus.SERVICE_DONE) {
-                throw new RuntimeException("Service must be started before it can be marked as done.");
+            if (booking.getStatus() != BookingStatus.IN_PROGRESS) {
+                throw new RuntimeException("Service must be 'In Progress' before it can be marked as done.");
             }
-            if (!booking.getBookingDate().equals(LocalDate.now())) {
-                String formattedDate = booking.getBookingDate().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
-                throw new RuntimeException(
-                        "Chef, this service can only be marked as done on its scheduled date ("
-                                + formattedDate + "). Thank you!");
+
+            // NEW CONSTRAINT: Must wait for the duration to complete
+            if (booking.getActualStartTime() != null) {
+                LocalDateTime completionTimeAllowed = booking.getActualStartTime()
+                        .plusHours(booking.getDurationHours());
+                if (LocalDateTime.now().isBefore(completionTimeAllowed)) {
+                    long minutesLeft = java.time.Duration.between(LocalDateTime.now(), completionTimeAllowed)
+                            .toMinutes();
+                    throw new RuntimeException(
+                            "Chef, it seems you're finishing early! The booking duration is "
+                                    + booking.getDurationHours()
+                                    + " hours. Please continue the service for " + minutesLeft
+                                    + " more minutes. Thank you!");
+                }
             }
+
             if (booking.getActualEndTime() == null) {
                 booking.setActualEndTime(LocalDateTime.now());
-                bookingRepository.save(booking);
             }
 
             chefTitle = "Service Marked as Done";
@@ -273,6 +305,13 @@ public class ChefBookingServiceImpl implements ChefBookingService {
             custMessage = "Your booking with Chef " + booking.getChef().getFullName() + " has been " + status + ".";
             type = com.chefsystem.entity.NotificationType.BOOKING_REJECTED;
         }
+
+        // Final Save after all validations
+        booking.setStatus(targetStatus);
+        bookingRepository.save(booking);
+
+        logAudit(booking, "STATUS_CHANGE",
+                "Status updated by Chef " + booking.getChef().getFullName() + " to " + status);
 
         try {
             // Notify Chef

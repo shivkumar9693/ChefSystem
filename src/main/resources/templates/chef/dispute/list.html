@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Disputes & Issues - ChefSystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body style="background: #fdf2f8;">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);">
+            <h2 class="brand-logo" style="justify-content: space-between;">
+                👨‍🍳 ChefPortal
+                <span id="sidebarClose" style="cursor: pointer; display: none; font-size: 1.5rem;">&times;</span>
+            </h2>
+            <div class="sidebar-scroll-area">
+                <a href="/chef/dashboard" class="nav-link">📊 Dashboard</a>
+                <a href="/chef/dashboard#bookings-card" class="nav-link">📖 Bookings</a>
+                <a href="/chef/profile" class="nav-link">📝 My Profile</a>
+                <a href="/chef/availability" class="nav-link">📅 Availability</a>
+                <a href="/chef/profile#verification" class="nav-link">📑 Verification</a>
+                <a href="/chef/dashboard#menu-management" class="nav-link">🍲 Menu Items</a>
+                <a href="/chef/payouts" class="nav-link">💳 Payouts</a>
+                <a href="/chef/disputes" class="nav-link active">⚠️ Issues/Disputes</a>
+                <a href="/chef/reviews" class="nav-link">⭐ Reviews</a>
+                <a href="/chef/notifications" class="nav-link">🔔 Notifications</a>
+                <a href="/chef/security" class="nav-link">🔒 Security</a>
+            </div>
+            <div class="logout-container">
+                <form th:action="@{/chef/logout}" method="post">
+                    <button type="submit" class="logout-btn"
+                        style="background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);">
+                        <span>🚪</span> Logout
+                    </button>
+                </form>
+            </div>
+        </nav>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="sidebarToggle" class="btn btn-primary"
+            style="position: fixed; top: 1rem; left: 1rem; z-index: 1001; padding: 0.5rem; display: none; background: #ea580c; border:none; border-radius: 8px;">
+            <span style="font-size: 1.5rem;">☰</span>
+        </button>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const toggle = document.getElementById('sidebarToggle');
+                const close = document.getElementById('sidebarClose');
+                const sidebar = document.getElementById('sidebar');
+
+                function checkMobile() {
+                    if (window.innerWidth <= 1024) {
+                        toggle.style.display = 'block';
+                        close.style.display = 'block';
+                    } else {
+                        toggle.style.display = 'none';
+                        close.style.display = 'none';
+                        sidebar.classList.remove('show');
+                    }
+                }
+
+                window.addEventListener('resize', checkMobile);
+                checkMobile();
+
+                toggle.addEventListener('click', () => {
+                    sidebar.classList.toggle('show');
+                });
+
+                close.addEventListener('click', () => {
+                    sidebar.classList.remove('show');
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (window.innerWidth <= 1024 && sidebar.classList.contains('show')) {
+                        if (!sidebar.contains(e.target) && !toggle.contains(e.target)) {
+                            sidebar.classList.remove('show');
+                        }
+                    }
+                });
+            });
+        </script>
+
+        <main class="main-content" style="padding: 2rem;">
+            <div style="margin-bottom: 2rem;">
+                <h1 style="font-weight: 800; color: #1f2937;">Namaste! Issues & Disputes</h1>
+                <p class="text-muted">Review and respond to customer concerns or missing service reports.</p>
+            </div>
+
+            <div th:if="${success}"
+                style="padding: 1rem; background: #dcfce7; color: #16a34a; border-radius: 12px; margin-bottom: 1.5rem; border: 1px solid #bbf7d0;">
+                <i class="fas fa-check-circle"></i> <span th:text="${success}"></span>
+            </div>
+
+            <!-- Disputes Card -->
+            <div class="card"
+                style="background: white; border-radius: 1rem; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: hidden;">
+                <div
+                    style="padding: 1.5rem; border-bottom: 1px solid #f3f4f6; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="margin: 0; font-weight: 700; color: #374151;">All Reported Issues</h3>
+                    <span class="badge" th:text="${disputes.size() + ' Total'}">0 Total</span>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead style="background: #f9fafb;">
+                            <tr>
+                                <th
+                                    style="padding: 1rem; text-align: left; font-size: 0.85rem; color: #6b7280; font-weight: 600;">
+                                    Booking ID</th>
+                                <th
+                                    style="padding: 1rem; text-align: left; font-size: 0.85rem; color: #6b7280; font-weight: 600;">
+                                    Customer</th>
+                                <th
+                                    style="padding: 1rem; text-align: left; font-size: 0.85rem; color: #6b7280; font-weight: 600;">
+                                    Issue Date</th>
+                                <th
+                                    style="padding: 1rem; text-align: left; font-size: 0.85rem; color: #6b7280; font-weight: 600;">
+                                    Status</th>
+                                <th
+                                    style="padding: 1rem; text-align: left; font-size: 0.85rem; color: #6b7280; font-weight: 600;">
+                                    Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="d : ${disputes}" style="border-bottom: 1px solid #f3f4f6;">
+                                <td style="padding: 1rem; font-weight: 600; color: #4f46e5;"
+                                    th:text="${'#' + d.booking.id}">#123</td>
+                                <td style="padding: 1rem; color: #374151;">
+                                    <span th:text="${d.booking.customer.fullName}">Customer Name</span>
+                                </td>
+                                <td style="padding: 1rem; color: #6b7280;"
+                                    th:text="${#temporals.format(d.createdAt, 'dd MMM yyyy, hh:mm a')}">Date</td>
+                                <td style="padding: 1rem;">
+                                    <span th:class="${'status-badge status-' + d.status}"
+                                        th:text="${d.status}">OPEN</span>
+                                </td>
+                                <td style="padding: 1rem;">
+                                    <a th:href="@{/chef/disputes/{id}(id=${d.id})}" class="btn-action btn-complete"
+                                        style="text-decoration: none;">View Details</a>
+                                </td>
+                            </tr>
+                            <tr th:if="${disputes.isEmpty()}">
+                                <td colspan="5" style="padding: 3rem; text-align: center; color: #9ca3af;">
+                                    <div style="font-size: 2.5rem; margin-bottom: 1rem;">😊</div>
+                                    <p>No issues reported against you. Keep up the great work!</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <style>
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-OPEN {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        .status-UNDER_REVIEW {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .status-RESOLVED {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .btn-action {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+        }
+
+        .btn-complete {
+            background: #f97316;
+            color: white;
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            font-weight: 700;
+        }
+    </style>
+</body>
+
+</html>

@@ -1,6 +1,5 @@
 package com.chefsystem.admin.controller;
 
-import com.chefsystem.entity.Booking;
 import com.chefsystem.entity.BookingStatus;
 import com.chefsystem.admin.service.AdvancedReportService;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Issue Details - ChefSystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body style="background: #fdf2f8;">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);">
+            <h2 class="brand-logo" style="justify-content: space-between;">
+                👨‍🍳 ChefPortal
+                <span id="sidebarClose" style="cursor: pointer; display: none; font-size: 1.5rem;">&times;</span>
+            </h2>
+            <div class="sidebar-scroll-area">
+                <a href="/chef/dashboard" class="nav-link">📊 Dashboard</a>
+                <a href="/chef/dashboard#bookings-card" class="nav-link">📖 Bookings</a>
+                <a href="/chef/profile" class="nav-link">📝 My Profile</a>
+                <a href="/chef/availability" class="nav-link">📅 Availability</a>
+                <a href="/chef/profile#verification" class="nav-link">📑 Verification</a>
+                <a href="/chef/dashboard#menu-management" class="nav-link">🍲 Menu Items</a>
+                <a href="/chef/payouts" class="nav-link">💳 Payouts</a>
+                <a href="/chef/disputes" class="nav-link active">⚠️ Issues/Disputes</a>
+                <a href="/chef/reviews" class="nav-link">⭐ Reviews</a>
+                <a href="/chef/notifications" class="nav-link">🔔 Notifications</a>
+                <a href="/chef/security" class="nav-link">🔒 Security</a>
+            </div>
+            <div class="logout-container">
+                <form th:action="@{/chef/logout}" method="post">
+                    <button type="submit" class="logout-btn"
+                        style="background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);">
+                        <span>🚪</span> Logout
+                    </button>
+                </form>
+            </div>
+        </nav>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="sidebarToggle" class="btn btn-primary"
+            style="position: fixed; top: 1rem; left: 1rem; z-index: 1001; padding: 0.5rem; display: none; background: #ea580c; border:none; border-radius: 8px;">
+            <span style="font-size: 1.5rem;">☰</span>
+        </button>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const toggle = document.getElementById('sidebarToggle');
+                const close = document.getElementById('sidebarClose');
+                const sidebar = document.getElementById('sidebar');
+
+                function checkMobile() {
+                    if (window.innerWidth <= 1024) {
+                        toggle.style.display = 'block';
+                        close.style.display = 'block';
+                    } else {
+                        toggle.style.display = 'none';
+                        close.style.display = 'none';
+                        sidebar.classList.remove('show');
+                    }
+                }
+
+                window.addEventListener('resize', checkMobile);
+                checkMobile();
+
+                toggle.addEventListener('click', () => {
+                    sidebar.classList.toggle('show');
+                });
+
+                close.addEventListener('click', () => {
+                    sidebar.classList.remove('show');
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (window.innerWidth <= 1024 && sidebar.classList.contains('show')) {
+                        if (!sidebar.contains(e.target) && !toggle.contains(e.target)) {
+                            sidebar.classList.remove('show');
+                        }
+                    }
+                });
+            });
+        </script>
+
+        <main class="main-content" style="padding: 2rem;">
+            <div style="margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem;">
+                <a href="/chef/disputes" style="color: #6b7280; text-decoration: none;"><i
+                        class="fas fa-arrow-left"></i> Back</a>
+                <h1 style="font-weight: 800; color: #1f2937; margin: 0;">Issue with Booking <span
+                        th:text="${'#' + dispute.booking.id}">#123</span></h1>
+            </div>
+
+            <div th:if="${success}"
+                style="padding: 1rem; background: #dcfce7; color: #16a34a; border-radius: 12px; margin-bottom: 1.5rem; border: 1px solid #bbf7d0;">
+                <i class="fas fa-check-circle"></i> <span th:text="${success}"></span>
+            </div>
+
+            <div class="dispute-grid">
+                <!-- Main Info -->
+                <div style="display: flex; flex-direction: column; gap: 2rem;">
+
+                    <!-- Customer Context -->
+                    <div class="card"
+                        style="background: white; padding: 2rem; border-radius: 1rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <div style="display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem;">
+                            <img th:src="'https://ui-avatars.com/api/?name=' + ${dispute.booking.customer.fullName} + '&background=6366f1&color=fff'"
+                                style="width: 64px; height: 64px; border-radius: 50%;">
+                            <div>
+                                <h3 style="margin: 0; color: #111827;" th:text="${dispute.booking.customer.fullName}">
+                                    Customer Name</h3>
+                                <p style="margin: 0; color: #6b7280;">Raised an issue regarding your service on <span
+                                        th:text="${#temporals.format(dispute.booking.bookingDate, 'dd MMM yyyy')}">Date</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div
+                            style="background: #f9fafb; padding: 1.5rem; border-radius: 12px; border: 1px solid #f3f4f6;">
+                            <h4
+                                style="margin-top: 0; color: #374151; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em;">
+                                Reason for Issue</h4>
+                            <p style="margin-bottom: 0; color: #4b5563; line-height: 1.6; font-style: italic;"
+                                th:text="${dispute.reason}">"Chef did not show up on time..."</p>
+                        </div>
+                    </div>
+
+                    <!-- Chef Response Form -->
+                    <div class="card"
+                        style="background: white; padding: 2rem; border-radius: 1rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <h3 style="margin-top: 0; margin-bottom: 1.5rem; color: #1f2937;">Apka Paksh (Your Explanation)
+                        </h3>
+
+                        <div th:if="${dispute.chefResponse == null}">
+                            <form th:action="@{/chef/disputes/{id}/respond(id=${dispute.id})}" method="post">
+                                <p style="color: #6b7280; font-size: 0.95rem; margin-bottom: 1.5rem;">
+                                    Chef, customer has reported an issue. Please provide your explanation or reason
+                                    honestly. Admin will review this before deciding on any refunds.
+                                </p>
+                                <textarea name="response" rows="5" required
+                                    placeholder="Write your side of the story here..."
+                                    style="width: 100%; padding: 1rem; border: 1px solid #e5e7eb; border-radius: 12px; font-family: inherit; margin-bottom: 1.5rem;"></textarea>
+                                <button type="submit" class="btn-primary"
+                                    style="background: #f97316; border: none; padding: 1rem 2rem; border-radius: 8px; font-weight: 700; cursor: pointer;">
+                                    Submit Explanation
+                                </button>
+                            </form>
+                        </div>
+
+                        <div th:unless="${dispute.chefResponse == null}"
+                            style="padding: 1rem; background: #eff6ff; border-left: 4px solid #3b82f6; border-radius: 4px;">
+                            <h4 style="margin-top: 0; color: #1e40af;">Explanation Submitted</h4>
+                            <p style="color: #1e3a8a; margin-bottom: 0.5rem;" th:text="${dispute.chefResponse}"></p>
+                            <small
+                                th:text="'Submitted on ' + ${#temporals.format(dispute.chefResponseAt, 'dd MMM yyyy, hh:mm a')}"
+                                style="color: #60a5fa;"></small>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Sidebar Summary -->
+                <div>
+                    <div class="card"
+                        style="background: white; padding: 1.5rem; border-radius: 1rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <h4
+                            style="margin-top: 0; color: #374151; border-bottom: 1px solid #f3f4f6; padding-bottom: 0.75rem; margin-bottom: 1rem;">
+                            Booking Details</h4>
+                        <div style="display: grid; gap: 0.75rem; font-size: 0.9rem;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: #6b7280;">Status:</span>
+                                <span th:text="${dispute.booking.status}"
+                                    style="font-weight: 600; color: #1f2937;">ACCEPTED</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: #6b7280;">Date:</span>
+                                <span th:text="${#temporals.format(dispute.booking.bookingDate, 'dd MMM yyyy')}"
+                                    style="color: #1f2937;">20 Jan 2026</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: #6b7280;">Time:</span>
+                                <span th:text="${dispute.booking.startTime}" style="color: #1f2937;">12:00 PM</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: #6b7280;">Amount:</span>
+                                <span th:text="'₹' + ${dispute.booking.totalAmount}"
+                                    style="font-weight: 700; color: #16a34a;">₹1500</span>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #f3f4f6;">
+                            <h4 style="margin-top: 0; color: #374151; font-size: 0.85rem; margin-bottom: 0.5rem;">Issue
+                                Status</h4>
+                            <span th:class="${'status-badge status-' + dispute.status}"
+                                th:text="${dispute.status}">OPEN</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <style>
+        .dispute-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .dispute-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-OPEN {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        .status-UNDER_REVIEW {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .status-RESOLVED {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            font-weight: 700;
+        }
+    </style>
+</body>
+
+</html>

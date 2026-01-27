@@ -180,6 +180,27 @@ public class DisputeService {
                 "/chef/dashboard");
     }
 
+    // New: Submission of Chef's side of the story
+    public void submitChefResponse(Long disputeId, String chefEmail, String response) {
+        Dispute dispute = getDisputeById(disputeId);
+
+        // Security Check
+        if (!dispute.getBooking().getChef().getEmail().equals(chefEmail)) {
+            throw new RuntimeException("Unauthorized: You are not the chef for this booking.");
+        }
+
+        dispute.setChefResponse(response);
+        dispute.setChefResponseAt(java.time.LocalDateTime.now());
+        if (dispute.getStatus() == Dispute.DisputeStatus.OPEN) {
+            dispute.setStatus(Dispute.DisputeStatus.UNDER_REVIEW);
+        }
+
+        disputeRepository.save(dispute);
+        logAction(dispute, "CHEF_RESPONSE", "Chef provided an explanation: " + response);
+        logBookingAudit(dispute.getBooking(), "DISPUTE_CHEF_RESPONSE",
+                "Chef submitted a response to dispute #" + disputeId);
+    }
+
     // FR-8.1.13 Reopen
     public void reopenDispute(Long disputeId, String reason) {
         Dispute dispute = getDisputeById(disputeId);
