@@ -22,16 +22,16 @@ public class CustomerAuthController {
     }
 
     @PostMapping("/register")
-    public String register(@ModelAttribute CustomerRegistrationDTO dto, RedirectAttributes ra, Model model) {
+    public String register(@ModelAttribute CustomerRegistrationDTO dto, jakarta.servlet.http.HttpSession session,
+            RedirectAttributes ra, Model model) {
         try {
-            customerService.register(dto);
-            ra.addFlashAttribute("message", "Registration successful! Please check your email for OTP.");
+            customerService.initiateRegistration(dto.getEmail(), dto.getPhone());
+
+            // Store registration details in session until OTP is verified
+            session.setAttribute("PENDING_CUSTOMER_REG", dto);
+
+            ra.addFlashAttribute("message", "A verification code has been sent to your email.");
             return "redirect:/auth/verify?email=" + dto.getEmail();
-        } catch (org.springframework.dao.DataIntegrityViolationException e) {
-            model.addAttribute("error",
-                    "This email or phone number is already registered. Please login or use a different one.");
-            model.addAttribute("customer", dto);
-            return "auth/register";
         } catch (Exception e) {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("customer", dto);
@@ -46,9 +46,19 @@ public class CustomerAuthController {
     }
 
     @PostMapping("/verify")
-    public String verifyOtp(@RequestParam String email, @RequestParam String otp, RedirectAttributes ra, Model model) {
+    public String verifyOtp(@RequestParam String email, @RequestParam String otp,
+            jakarta.servlet.http.HttpSession session, RedirectAttributes ra, Model model) {
         try {
-            customerService.verifyOtp(email, otp);
+            CustomerRegistrationDTO dto = (CustomerRegistrationDTO) session.getAttribute("PENDING_CUSTOMER_REG");
+            if (dto == null || !dto.getEmail().equalsIgnoreCase(email)) {
+                throw new RuntimeException("Registration session expired or invalid email.");
+            }
+
+            customerService.completeRegistration(dto, otp);
+
+            // Success - Clear sessions
+            session.removeAttribute("PENDING_CUSTOMER_REG");
+
             ra.addFlashAttribute("message", "Account verified! You can now login.");
             return "redirect:/auth/login";
         } catch (Exception e) {

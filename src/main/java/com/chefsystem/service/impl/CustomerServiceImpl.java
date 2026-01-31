@@ -27,12 +27,13 @@ public class CustomerServiceImpl implements CustomerService {
     private final PasswordEncoder passwordEncoder;
     private final com.chefsystem.service.MailService mailService;
     private final com.chefsystem.service.OtpService otpService;
+    private final com.chefsystem.repository.CustomerOtpRepository customerOtpRepository;
 
     @Override
     @Transactional
-    public Customer register(CustomerRegistrationDTO dto) {
-        String email = dto.getEmail().trim().toLowerCase();
-        String phone = dto.getPhone().trim();
+    public void initiateRegistration(String email, String phone) {
+        email = email.trim().toLowerCase();
+        phone = phone.trim();
 
         if (customerRepository.existsByEmailIgnoreCase(email)) {
             throw new RuntimeException("Email already registered as a customer");
@@ -50,6 +51,47 @@ public class CustomerServiceImpl implements CustomerService {
             throw new RuntimeException("Phone number already registered with a Chef account");
         }
 
+        // Generate OTP
+        String otp = String.format("%06d", new java.util.Random().nextInt(999999));
+
+        // Save OTP for temporary use
+        com.chefsystem.entity.CustomerOtp customerOtp = new com.chefsystem.entity.CustomerOtp();
+        customerOtp.setEmail(email);
+        customerOtp.setOtpCode(otp);
+        customerOtp.setExpiryTime(LocalDateTime.now().plusMinutes(10));
+
+        customerOtpRepository.deleteByEmail(email);
+        customerOtpRepository.save(customerOtp);
+
+        String htmlBody = com.chefsystem.util.EmailTemplates.getOtpTemplate("Customer", otp, "registration");
+        mailService.sendHtml(email, "ChefSystem - Verification Code", htmlBody);
+    }
+
+    @Override
+    @Transactional
+    public Customer completeRegistration(CustomerRegistrationDTO dto, String otpCode) {
+        String email = dto.getEmail().trim().toLowerCase();
+        String phone = dto.getPhone().trim();
+
+        // 1. Verify OTP first
+        com.chefsystem.entity.CustomerOtp customerOtp = customerOtpRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("No registration session found for this email."));
+
+        if (!customerOtp.getOtpCode().equals(otpCode)) {
+            throw new RuntimeException("Invalid OTP code.");
+        }
+
+        if (customerOtp.getExpiryTime().isBefore(LocalDateTime.now())) {
+            throw new RuntimeException("OTP code has expired.");
+        }
+
+        // 2. Final check on duplicates (in case someone registered while we waited for
+        // OTP)
+        if (customerRepository.existsByEmailIgnoreCase(email)) {
+            throw new RuntimeException("Email already registered as a customer");
+        }
+
+        // 3. Create and Save Customer
         Customer customer = new Customer();
         customer.setFullName(dto.getFullName());
         customer.setEmail(email);
@@ -58,12 +100,11 @@ public class CustomerServiceImpl implements CustomerService {
         customer.setCountry(dto.getCountry());
         customer.setCity(dto.getCity());
         customer.setPreferredLanguage(dto.getPreferredLanguage());
-        customer.setStatus(CustomerStatus.PENDING_OTP);
+        customer.setStatus(CustomerStatus.ACTIVE); // Immediately active since OTP is verified
 
-        // Save first to catch DB constraints BEFORE sending email
-        customer = customerRepository.saveAndFlush(customer);
+        customer = customerRepository.save(customer);
 
-        // Create shadow User entity for common auth features (like common OTP)
+        // 4. Create shadow User entity
         com.chefsystem.admin.entity.User shadowUser = new com.chefsystem.admin.entity.User();
         shadowUser.setEmail(email);
         shadowUser.setFullName(dto.getFullName());
@@ -73,32 +114,17 @@ public class CustomerServiceImpl implements CustomerService {
         shadowUser.setEnabled(true);
         userRepository.save(shadowUser);
 
-        generateAndSendOtp(customer);
+        // 5. Cleanup OTP
+        customerOtpRepository.delete(customerOtp);
 
-        return customerRepository.save(customer);
+        return customer;
     }
 
     @Override
     @Transactional
     public void verifyOtp(String email, String otp) {
-        Customer customer = customerRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        if (customer.getOtp() == null || !customer.getOtp().equals(otp)) {
-            throw new RuntimeException("Invalid OTP");
-        }
-
-        if (customer.getOtpExpiry().isBefore(LocalDateTime.now())) {
-            throw new RuntimeException("OTP Expired");
-        }
-
-        // OTP Valid
-        customer.setOtp(null);
-        customer.setOtpExpiry(null);
-        if (customer.getStatus() == CustomerStatus.PENDING_OTP) {
-            customer.setStatus(CustomerStatus.ACTIVE);
-            log.info("Customer account activated: " + email);
-        }
+        // This method is now handled by completeRegistration for signup
+        // or OtpService for other purposes.
     }
 
     @Override
@@ -150,19 +176,6 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     @Transactional
     public void resendOtp(String email) {
-        Customer customer = customerRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        generateAndSendOtp(customer);
-        customerRepository.save(customer);
-    }
-
-    private void generateAndSendOtp(Customer customer) {
-        String otp = String.format("%06d", new java.util.Random().nextInt(999999));
-        customer.setOtp(otp);
-        customer.setOtpExpiry(LocalDateTime.now().plusMinutes(10));
-
-        String htmlBody = com.chefsystem.util.EmailTemplates.getOtpTemplate(customer.getFullName(), otp,
-                "registration");
-        mailService.sendHtml(customer.getEmail(), "ChefSystem - Verification Code", htmlBody);
+        initiateRegistration(email, ""); // Phone will be empty but check will handle it
     }
 }

@@ -35,11 +35,7 @@ public class Customer {
     private String currentAddress;
 
     @Enumerated(EnumType.STRING)
-    private CustomerStatus status = CustomerStatus.PENDING_OTP;
-
-    // OTP Logic
-    private String otp;
-    private LocalDateTime otpExpiry;
+    private CustomerStatus status = CustomerStatus.ACTIVE;
 
     // Auditing
     private LocalDateTime createdAt = LocalDateTime.now();
