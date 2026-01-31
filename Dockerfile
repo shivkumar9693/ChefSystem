@@ -1,0 +1,27 @@
+# Build stage
+FROM maven:3.8.5-openjdk-17 AS build
+WORKDIR /app
+COPY pom.xml .
+# Download dependencies first to leverage Docker cache
+RUN mvn dependency:go-offline -B
+COPY src ./src
+RUN mvn clean package -DskipTests
+
+# Run stage
+FROM openjdk:17-jdk-slim
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+
+# Create a directory for uploads if needed
+RUN mkdir -p uploads upload-dir
+
+# Expose the port (Render will provide the PORT env var)
+EXPOSE 8080
+
+# Environment variables with sensible defaults for local testing
+# These should be overridden in Render/Railway environments
+ENV SERVER_PORT=8080
+ENV SPRING_PROFILES_ACTIVE=prod
+
+# Run the application
+ENTRYPOINT ["java", "-Xmx512m", "-Dserver.port=${PORT}", "-jar", "app.jar"]

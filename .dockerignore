@@ -1,0 +1,24 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/resources/favicon.ico
+
+# IDEs and Editors
+.idea/
+.vscode/
+*.iml
+
+# Logs
+logs/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Misc
+.git/
+.gitignore
+.dockerignore
+Dockerfile
+README.md
+*.md
