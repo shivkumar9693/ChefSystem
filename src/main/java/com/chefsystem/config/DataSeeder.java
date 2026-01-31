@@ -41,31 +41,25 @@ public class DataSeeder implements CommandLineRunner {
         } catch (Exception ignored) {
         }
 
-        // Check if a Super Admin already exists in the database
-        long superAdminCount = adminUserRepository.findAll().stream()
-                .filter(u -> u.getRoles().contains(AdminRole.SUPER_ADMIN))
-                .count();
-
-        if (superAdminCount > 0) {
-            return;
-        }
-
-        // Seeding logic (only if no admin exists)
-        AdminUser admin = new AdminUser();
-        admin.setEmail(adminEmail);
-        admin.setCreatedAt(Instant.now());
+        // Seed or Update Super Admin
+        AdminUser admin = adminUserRepository.findByEmail(adminEmail)
+                .orElseGet(() -> {
+                    AdminUser newUser = new AdminUser();
+                    newUser.setEmail(adminEmail);
+                    newUser.setCreatedAt(Instant.now());
+                    newUser.setRoles(Collections.singleton(AdminRole.SUPER_ADMIN));
+                    newUser.setFailedLoginAttempts(0);
+                    newUser.setTwoFactorEnabled(true);
+                    return newUser;
+                });
 
         String encodedPassword = passwordEncoder.encode(adminPassword);
         admin.setPasswordHash(encodedPassword);
         admin.setEnabled(true);
-        admin.setTwoFactorEnabled(true);
-
-        admin.setFailedLoginAttempts(0);
-        admin.setLockedUntil(null);
         admin.setUpdatedAt(Instant.now());
-        admin.setRoles(Collections.singleton(AdminRole.SUPER_ADMIN));
         adminUserRepository.save(admin);
 
+        // Sync with Shadow User (Legacy/Admin Auth Module)
         com.chefsystem.admin.entity.User shadowUser = userRepository.findByEmail(adminEmail)
                 .orElseGet(() -> {
                     com.chefsystem.admin.entity.User newUser = new com.chefsystem.admin.entity.User();
