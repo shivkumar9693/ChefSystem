@@ -42,7 +42,7 @@ spring:
           fetch_size: 100
 
   mail:
-    host: smtp.gmail.com
+    host: smtp.googlemail.com
     port: 587
     username: ${MAIL_USERNAME}
     password: ${MAIL_PASSWORD}
@@ -57,9 +57,9 @@ spring:
           ssl:
             trust: "*"
             protocols: TLSv1.2 TLSv1.3
-          connectiontimeout: 10000
-          timeout: 10000
-          writetimeout: 10000
+          connectiontimeout: 30000
+          timeout: 30000
+          writetimeout: 30000
 
 app:
   security:
