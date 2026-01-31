@@ -43,20 +43,19 @@ spring:
 
   mail:
     host: smtp.gmail.com
-    port: 587
+    port: 465
     username: ${MAIL_USERNAME:shivkumarthakur9693@gmail.com}
     password: ${MAIL_PASSWORD:ycto byoh xoyq udzd}
     properties:
       mail:
         smtp:
           auth: true
-          starttls:
+          ssl:
             enable: true
+            trust: smtp.gmail.com
           timeout: 15000
           connectiontimeout: 15000
           writetimeout: 15000
-          ssl:
-            trust: smtp.gmail.com
 
 app:
   security:
