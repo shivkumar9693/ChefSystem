@@ -70,7 +70,7 @@ app:
       ttlMinutes: 5
   seed:
     superAdminEmail: shivkumarthakur9693@gmail.com
-    superAdminPassword: 'shiv8340525146'
+    superAdminPassword: '12345'
 
 logging:
   level:
