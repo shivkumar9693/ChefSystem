@@ -52,9 +52,11 @@ spring:
           auth: true
           starttls:
             enable: true
-          timeout: 5000
-          connectiontimeout: 5000
-          writetimeout: 5000
+          timeout: 15000
+          connectiontimeout: 15000
+          writetimeout: 15000
+          ssl:
+            trust: smtp.gmail.com
 
 app:
   security:
