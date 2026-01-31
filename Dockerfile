@@ -24,4 +24,4 @@ ENV SERVER_PORT=8080
 ENV SPRING_PROFILES_ACTIVE=prod
 
 # Run the application
-ENTRYPOINT ["sh", "-c", "java -Xmx384m -Djava.net.preferIPv4Stack=true -Dserver.port=${PORT:-8080} -jar app.jar"]
+ENTRYPOINT ["sh", "-c", "java -Xmx384m -Djava.net.preferIPv4Stack=true -Djava.net.preferIPv4Addresses=true -Dsun.net.inetaddr.ttl=60 -Dserver.port=${PORT:-8080} -jar app.jar"]
