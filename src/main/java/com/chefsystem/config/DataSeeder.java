@@ -42,7 +42,7 @@ public class DataSeeder implements CommandLineRunner {
         }
 
         // Seed or Update Super Admin
-        AdminUser admin = adminUserRepository.findByEmail(adminEmail)
+        AdminUser admin = adminUserRepository.findByEmailIgnoreCase(adminEmail)
                 .orElseGet(() -> {
                     AdminUser newUser = new AdminUser();
                     newUser.setEmail(adminEmail);
@@ -53,24 +53,30 @@ public class DataSeeder implements CommandLineRunner {
                     return newUser;
                 });
 
-        String encodedPassword = passwordEncoder.encode(adminPassword);
-        admin.setPasswordHash(encodedPassword);
+        // SMART PASSWORD UPDATE: Only update if it's the default '12345' or brand new
+        boolean isNew = admin.getId() == null;
+        boolean isDefault = !isNew && passwordEncoder.matches("12345", admin.getPasswordHash());
+
+        if (isNew || isDefault) {
+            String encodedPassword = passwordEncoder.encode(adminPassword);
+            admin.setPasswordHash(encodedPassword);
+
+            // Sync with Shadow User (Legacy/Admin Auth Module)
+            com.chefsystem.admin.entity.User shadowUser = userRepository.findByEmail(adminEmail)
+                    .orElseGet(() -> {
+                        com.chefsystem.admin.entity.User newUser = new com.chefsystem.admin.entity.User();
+                        newUser.setEmail(adminEmail);
+                        newUser.setFullName("Super Admin");
+                        newUser.setRole(com.chefsystem.admin.entity.User.Role.ADMIN);
+                        newUser.setStatus(com.chefsystem.admin.entity.AccountStatus.ACTIVE);
+                        return newUser;
+                    });
+            shadowUser.setPassword(encodedPassword);
+            userRepository.save(shadowUser);
+        }
+
         admin.setEnabled(true);
         admin.setUpdatedAt(Instant.now());
         adminUserRepository.save(admin);
-
-        // Sync with Shadow User (Legacy/Admin Auth Module)
-        com.chefsystem.admin.entity.User shadowUser = userRepository.findByEmail(adminEmail)
-                .orElseGet(() -> {
-                    com.chefsystem.admin.entity.User newUser = new com.chefsystem.admin.entity.User();
-                    newUser.setEmail(adminEmail);
-                    newUser.setFullName("Super Admin");
-                    newUser.setRole(com.chefsystem.admin.entity.User.Role.ADMIN);
-                    newUser.setStatus(com.chefsystem.admin.entity.AccountStatus.ACTIVE);
-                    return newUser;
-                });
-
-        shadowUser.setPassword(encodedPassword);
-        userRepository.save(shadowUser);
     }
 }
