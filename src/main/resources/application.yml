@@ -26,6 +26,8 @@ spring:
       idle-timeout: 600000
       max-lifetime: 1800000
       keepalive-time: 60000
+      connection-test-query: SELECT 1
+      validation-timeout: 5000
 
   jpa:
     database: mysql
@@ -39,6 +41,8 @@ spring:
         format_sql: true
         temp:
           use_jdbc_metadata_defaults: false
+        # Fix for "Communications link failure" during handshake
+        hibernate.hikari.leakDetectionThreshold: 2000
         jdbc:
           batch_size: 20
           fetch_size: 100
