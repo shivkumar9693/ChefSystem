@@ -12,6 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.chefsystem.entity.CustomerOtp;
+import com.chefsystem.repository.CustomerOtpRepository;
 
 import java.time.LocalDateTime;
 
@@ -27,7 +29,7 @@ public class CustomerServiceImpl implements CustomerService {
     private final PasswordEncoder passwordEncoder;
     private final com.chefsystem.service.MailService mailService;
     private final com.chefsystem.service.OtpService otpService;
-    private final com.chefsystem.repository.CustomerOtpRepository customerOtpRepository;
+    private final CustomerOtpRepository customerOtpRepository;
 
     @Override
     @Transactional
@@ -55,7 +57,7 @@ public class CustomerServiceImpl implements CustomerService {
         String otp = String.format("%06d", new java.util.Random().nextInt(999999));
 
         // Save OTP for temporary use
-        com.chefsystem.entity.CustomerOtp customerOtp = new com.chefsystem.entity.CustomerOtp();
+        CustomerOtp customerOtp = new CustomerOtp();
         customerOtp.setEmail(email);
         customerOtp.setOtpCode(otp);
         customerOtp.setExpiryTime(LocalDateTime.now().plusMinutes(10));
@@ -74,7 +76,7 @@ public class CustomerServiceImpl implements CustomerService {
         String phone = dto.getPhone().trim();
 
         // 1. Verify OTP first
-        com.chefsystem.entity.CustomerOtp customerOtp = customerOtpRepository.findByEmail(email)
+        CustomerOtp customerOtp = customerOtpRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("No registration session found for this email."));
 
         if (!customerOtp.getOtpCode().equals(otpCode)) {
