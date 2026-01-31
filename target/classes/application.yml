@@ -13,7 +13,7 @@ spring:
   main:
     allow-bean-definition-overriding: true
   thymeleaf:
-    cache: false
+    cache: true
 
   datasource:
     url: ${DB_URL}
@@ -44,14 +44,17 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    username: shivkumarthakur9693@gmail.com
-    password: ycto byoh xoyq udzd
+    username: ${MAIL_USERNAME:shivkumarthakur9693@gmail.com}
+    password: ${MAIL_PASSWORD:ycto byoh xoyq udzd}
     properties:
       mail:
         smtp:
           auth: true
           starttls:
             enable: true
+          timeout: 5000
+          connectiontimeout: 5000
+          writetimeout: 5000
 
 app:
   security:
@@ -75,7 +78,7 @@ app:
 logging:
   level:
     org.springframework.security: INFO
-    com.chefsystem: DEBUG
+    com.chefsystem: INFO
 
 razorpay:
   key:
@@ -84,8 +87,8 @@ razorpay:
 
 stripe:
   api:
-    public-key: pk_test_51StXhS84DVOaveEmB8PvcUIgjxEi8Mdb4goEBirT2sJhGyNHSCwfpYC3f8wprWbchgZOkcPsfSo85WQRtBfpaud4007vvOh7kz
-    secret-key: sk_test_51StXhS84DVOaveEmvJtXpNuEi0sqH6lJCpNT786FTYojcrhuMuM25uhkUUWZ9BxnFUrYFpPEw2kBWBnOQCRW1qNm00gIDtVh16
+    public-key: ${STRIPE_PUBLIC_KEY:pk_test_51StXhS84DVOaveEmB8PvcUIgjxEi8Mdb4goEBirT2sJhGyNHSCwfpYC3f8wprWbchgZOkcPsfSo85WQRtBfpaud4007vvOh7kz}
+    secret-key: ${STRIPE_SECRET_KEY:sk_test_51StXhS84DVOaveEmvJtXpNuEi0sqH6lJCpNT786FTYojcrhuMuM25uhkUUWZ9BxnFUrYFpPEw2kBWBnOQCRW1qNm00gIDtVh16}
 
 google:
   maps:
