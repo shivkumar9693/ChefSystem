@@ -42,22 +42,23 @@ spring:
           fetch_size: 100
 
   
+   
   mail:
     host: smtp-relay.brevo.com
     port: 2525
     username: ${SPRING_MAIL_USERNAME}
     password: ${SPRING_MAIL_PASSWORD}
+    protocol: smtp
     properties:
       mail:
-        from: noreply@chefservice.in
         smtp:
           auth: true
           starttls:
             enable: true
-            required: true
           connectiontimeout: 15000
           timeout: 15000
           writetimeout: 15000
+
 
 
 app:
