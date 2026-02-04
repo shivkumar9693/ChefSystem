@@ -43,12 +43,13 @@ spring:
 
   
   mail:
-    host: smtp.gmail.com
+    host: smtp-relay.brevo.com
     port: 587
-    username: ${MAIL_USERNAME}
-    password: ${MAIL_PASSWORD}
+    username: ${BREVO_USER}
+    password: ${BREVO_PASS}
     properties:
       mail:
+        from: noreply@chefservice.in
         smtp:
           auth: true
           starttls:

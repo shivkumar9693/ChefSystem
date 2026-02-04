@@ -57,6 +57,9 @@ public class NotificationServiceImpl implements NotificationService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private org.springframework.mail.javamail.JavaMailSender mailSender;
 
+    @org.springframework.beans.factory.annotation.Value("${spring.mail.properties.mail.from:noreply@chefservice.in}")
+    private String fromEmail;
+
     private void sendEmail(String to, String subject, String body, String link) {
         if (mailSender == null)
             return; // Skip if no mail config
@@ -67,6 +70,7 @@ public class NotificationServiceImpl implements NotificationService {
                     mimeMessage, true, "UTF-8");
 
             helper.setTo(to);
+            helper.setFrom(fromEmail);
             helper.setSubject(subject + " - ChefSystem");
 
             String htmlContent = com.chefsystem.util.EmailTemplates.getNotificationTemplate(subject, body,
@@ -84,7 +88,7 @@ public class NotificationServiceImpl implements NotificationService {
         List<Notification> chefNotes = notificationRepository.findByRecipient_EmailOrderByCreatedAtDesc(email);
         List<Notification> custNotes = notificationRepository.findByCustomer_EmailOrderByCreatedAtDesc(email);
         chefNotes.addAll(custNotes);
-        chefNotes.sort((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()));
+        chefNotes.sort(java.util.Comparator.comparing(Notification::getCreatedAt).reversed());
         return chefNotes;
     }
 

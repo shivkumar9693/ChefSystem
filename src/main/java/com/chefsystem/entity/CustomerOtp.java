@@ -14,5 +14,13 @@ public class CustomerOtp {
 
     private String email;
     private String otpCode;
-    private LocalDateTime expiryTime;
+    private java.time.LocalDateTime expiryTime;
+
+    public java.time.LocalDateTime getExpiryTime() {
+        return expiryTime;
+    }
+
+    public void setExpiryTime(java.time.LocalDateTime expiryTime) {
+        this.expiryTime = expiryTime;
+    }
 }

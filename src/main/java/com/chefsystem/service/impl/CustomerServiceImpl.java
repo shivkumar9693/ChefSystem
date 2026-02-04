@@ -2,9 +2,11 @@ package com.chefsystem.service.impl;
 
 import com.chefsystem.dto.CustomerRegistrationDTO;
 import com.chefsystem.entity.Customer;
+import com.chefsystem.entity.CustomerOtp;
 import com.chefsystem.entity.CustomerStatus;
 import com.chefsystem.repository.AdminUserRepository;
 import com.chefsystem.repository.ChefAccountRepository;
+import com.chefsystem.repository.CustomerOtpRepository;
 import com.chefsystem.repository.CustomerRepository;
 import com.chefsystem.service.CustomerService;
 import lombok.RequiredArgsConstructor;
@@ -12,10 +14,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.chefsystem.entity.CustomerOtp;
-import com.chefsystem.repository.CustomerOtpRepository;
-
-import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -60,7 +58,7 @@ public class CustomerServiceImpl implements CustomerService {
         CustomerOtp customerOtp = new CustomerOtp();
         customerOtp.setEmail(email);
         customerOtp.setOtpCode(otp);
-        customerOtp.setExpiryTime(LocalDateTime.now().plusMinutes(10));
+        customerOtp.setExpiryTime(java.time.LocalDateTime.now().plusMinutes(10));
 
         customerOtpRepository.deleteByEmail(email);
         customerOtpRepository.save(customerOtp);
@@ -76,19 +74,21 @@ public class CustomerServiceImpl implements CustomerService {
         String phone = dto.getPhone().trim();
 
         // 1. Verify OTP first
-        CustomerOtp customerOtp = customerOtpRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("No registration session found for this email."));
+        java.util.Optional<CustomerOtp> otpOptional = customerOtpRepository.findByEmail(email);
+        if (otpOptional.isEmpty()) {
+            throw new RuntimeException("No registration session found for this email.");
+        }
+        CustomerOtp customerOtp = otpOptional.get();
 
         if (!customerOtp.getOtpCode().equals(otpCode)) {
             throw new RuntimeException("Invalid OTP code.");
         }
 
-        if (customerOtp.getExpiryTime().isBefore(LocalDateTime.now())) {
+        if (customerOtp.getExpiryTime().isBefore(java.time.LocalDateTime.now())) {
             throw new RuntimeException("OTP code has expired.");
         }
 
-        // 2. Final check on duplicates (in case someone registered while we waited for
-        // OTP)
+        // 2. Final check on duplicates
         if (customerRepository.existsByEmailIgnoreCase(email)) {
             throw new RuntimeException("Email already registered as a customer");
         }
@@ -102,7 +102,7 @@ public class CustomerServiceImpl implements CustomerService {
         customer.setCountry(dto.getCountry());
         customer.setCity(dto.getCity());
         customer.setPreferredLanguage(dto.getPreferredLanguage());
-        customer.setStatus(CustomerStatus.ACTIVE); // Immediately active since OTP is verified
+        customer.setStatus(CustomerStatus.ACTIVE);
 
         customer = customerRepository.save(customer);
 
@@ -125,27 +125,29 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     @Transactional
     public void verifyOtp(String email, String otp) {
-        // This method is now handled by completeRegistration for signup
-        // or OtpService for other purposes.
+        // Handled by completeRegistration
     }
 
     @Override
     @Transactional
     public void initiateForgotPassword(String email) {
-        customerRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+        if (!customerRepository.findByEmail(email).isPresent()) {
+            throw new RuntimeException("Customer not found");
+        }
 
-        // Ensure shadow user exists (migration for existing users)
-        userRepository.findByEmail(email).orElseGet(() -> {
-            Customer c = customerRepository.findByEmail(email).get();
+        // Ensure shadow user exists
+        java.util.Optional<com.chefsystem.admin.entity.User> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isEmpty()) {
+            Customer c = customerRepository.findByEmail(email)
+                    .orElseThrow(() -> new RuntimeException("Customer not found"));
             com.chefsystem.admin.entity.User u = new com.chefsystem.admin.entity.User();
             u.setEmail(c.getEmail());
             u.setFullName(c.getFullName());
             u.setPassword(c.getPasswordHash());
             u.setRole(com.chefsystem.admin.entity.User.Role.CUSTOMER);
             u.setEnabled(true);
-            return userRepository.save(u);
-        });
+            userRepository.save(u);
+        }
 
         otpService.generatePasswordResetOtp(email);
     }
@@ -164,12 +166,14 @@ public class CustomerServiceImpl implements CustomerService {
         customer.setPasswordHash(encodedPassword);
         customerRepository.save(customer);
 
-        // Sync with Shadow User entity
-        userRepository.findByEmail(email).ifPresent(user -> {
+        // Sync with Shadow User entity - using explicit block to avoid lambda issues
+        java.util.Optional<com.chefsystem.admin.entity.User> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isPresent()) {
+            com.chefsystem.admin.entity.User user = userOpt.get();
             user.setPassword(encodedPassword);
-            user.setLastPasswordChange(LocalDateTime.now());
+            user.setLastPasswordChange(java.time.LocalDateTime.now());
             userRepository.save(user);
-        });
+        }
 
         otpService.markOtpAsUsed(email, otp, com.chefsystem.entity.Otp.OtpPurpose.PASSWORD_RESET);
         log.info("Password reset for: " + email);
@@ -178,6 +182,6 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     @Transactional
     public void resendOtp(String email) {
-        initiateRegistration(email, ""); // Phone will be empty but check will handle it
+        initiateRegistration(email, "");
     }
 }

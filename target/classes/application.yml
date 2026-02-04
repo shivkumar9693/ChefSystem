@@ -41,27 +41,24 @@ spring:
           batch_size: 20
           fetch_size: 100
 
+  
   mail:
-    host: smtp.gmail.com
-    port: 465
-    protocol: smtps
-    username: ${MAIL_USERNAME}
-    password: ${MAIL_PASSWORD}
+    host: smtp-relay.brevo.com
+    port: 587
+    username: ${BREVO_USER}
+    password: ${BREVO_PASS}
     properties:
       mail:
-        debug: true
-        smtps:
+        from: noreply@chefservice.in
+        smtp:
           auth: true
-          ssl:
+          starttls:
             enable: true
-            trust: "*"
-          socketFactory:
-            port: 465
-            class: javax.net.ssl.SSLSocketFactory
-            fallback: false
-          timeout: 30000
-          connectiontimeout: 30000
-          writetimeout: 30000
+            required: true
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
+
 
 app:
   security:
