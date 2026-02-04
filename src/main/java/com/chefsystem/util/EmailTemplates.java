@@ -63,7 +63,7 @@ public class EmailTemplates {
                         String actionUrl) {
                 String buttonHtml = (actionUrl != null && !actionUrl.isEmpty())
                                 ? "<div style='margin-top: 35px; text-align: center;'>" +
-                                                "    <a href='http://localhost:8080" + actionUrl + "' " +
+                                                "    <a href='https://chefservice.in" + actionUrl + "' " +
                                                 "       style='background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: #ffffff; padding: 14px 32px; "
                                                 +
                                                 "              text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 16px; "
@@ -130,9 +130,12 @@ public class EmailTemplates {
                                 "            </div>" +
                                 "            <div class='footer'>" +
                                 "                <div class='social-links'>" +
-                                "                    <a href='#' class='social-link'>Privacy</a>" +
-                                "                    <a href='#' class='social-link'>Terms</a>" +
-                                "                    <a href='#' class='social-link'>Support</a>" +
+                                "                    <a href='https://chefservice.in/privacy' class='social-link'>Privacy</a>"
+                                +
+                                "                    <a href='https://chefservice.in/terms' class='social-link'>Terms</a>"
+                                +
+                                "                    <a href='https://chefservice.in/contact' class='social-link'>Support</a>"
+                                +
                                 "                </div>" +
                                 "                <p>&copy; 2026 ChefSystem Inc. All rights reserved.</p>" +
                                 "                <p>Designed with ❤️ for our premium community.</p>" +

@@ -55,7 +55,17 @@ public class ChefSearchServiceImpl implements ChefSearchService {
                             return false;
                         double dist = calculateDistance(filter.getLatitude(), filter.getLongitude(), chef.getLatitude(),
                                 chef.getLongitude());
-                        return dist <= filter.getDistanceKm();
+
+                        // Check Chef's Service Radius
+                        double chefServiceRadius = chef.getServiceRadiusKm() != null ? chef.getServiceRadiusKm() : 20.0;
+                        if (dist > chefServiceRadius)
+                            return false;
+
+                        // Check User's Search Radius (if specified)
+                        if (filter.getDistanceKm() != null && dist > filter.getDistanceKm())
+                            return false;
+
+                        return true;
                     })
                     .sorted(Comparator.comparingDouble(chef -> calculateDistance(filter.getLatitude(),
                             filter.getLongitude(), chef.getLatitude(), chef.getLongitude())))
@@ -69,8 +79,13 @@ public class ChefSearchServiceImpl implements ChefSearchService {
     }
 
     private List<ChefSearchResultDTO> searchNearbyNative(ChefFilterDTO filter) {
+        // If user didn't specify a radius, use a large default (e.g., 50000 km) to
+        // effectively disable this limit
+        // and rely on the chef's service radius check in the query.
+        Double radius = filter.getDistanceKm() != null ? filter.getDistanceKm() : 50000.0;
+
         List<ChefAccount> chefs = chefAccountRepository.findNearbyChefs(filter.getLatitude(), filter.getLongitude(),
-                filter.getDistanceKm());
+                radius);
         return chefs.stream()
                 .map(chef -> mapToDTO(chef, filter.getLatitude(), filter.getLongitude()))
                 .collect(Collectors.toList());

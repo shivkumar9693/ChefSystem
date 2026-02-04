@@ -16,5 +16,5 @@ public class ChefFilterDTO {
     private AvailabilityStatus status;
     private Double latitude;
     private Double longitude;
-    private Double distanceKm = 20.0;
+    private Double distanceKm;
 }

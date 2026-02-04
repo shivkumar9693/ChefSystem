@@ -437,11 +437,15 @@
                     </div>
 
                     <!-- Actions for Upcoming Bookings -->
-                    <div th:if="${bookingType == 'upcoming'}" class="booking-actions">
+                    <!-- Actions for Upcoming Bookings (Or Active bookings in 'All' view) -->
+                    <div th:if="${bookingType == 'upcoming' or (bookingType == 'all' and (booking.status.name() == 'PENDING' or booking.status.name() == 'ACCEPTED' or booking.status.name() == 'IN_PROGRESS' or booking.status.name() == 'SERVICE_DONE'))}"
+                        class="booking-actions">
                         <!-- FR-6.1.1: Pay & Confirm for Pending/Accepted -->
-                        <a th:if="${(booking.status.name() == 'PENDING' or booking.status.name() == 'ACCEPTED') and !booking.paid}"
+                        <!-- FR-6.1.1: Pay & Confirm for Pending/Accepted/In-Progress -->
+                        <a th:if="${(booking.status.name() == 'PENDING' or booking.status.name() == 'ACCEPTED' or booking.status.name() == 'IN_PROGRESS' or booking.status.name() == 'SERVICE_DONE') and !booking.paid}"
                             th:href="@{/customer/bookings/success(id=${booking.id})}" class="btn btn-primary">
-                            <i class="fa-solid fa-credit-card"></i> Pay & Confirm
+                            <i class="fa-solid fa-credit-card"></i> <span
+                                th:text="${booking.status.name() == 'PENDING' ? 'Pay & Confirm' : 'Make Payment'}">Pay</span>
                         </a>
 
                         <!-- FR-7.1.1: Complete Service only when chef marked as SERVICE_DONE -->
@@ -482,7 +486,9 @@
                     </div>
 
                     <!-- Actions for Past Bookings -->
-                    <div th:if="${bookingType == 'past'}" class="booking-actions">
+                    <!-- Actions for Past Bookings (Or Inactive bookings in 'All' view) -->
+                    <div th:if="${bookingType == 'past' or (bookingType == 'all' and (booking.status.name() == 'COMPLETED' or booking.status.name() == 'CANCELLED' or booking.status.name() == 'REJECTED'))}"
+                        class="booking-actions">
                         <!-- FR-8.2.3: Rebook -->
                         <a th:href="@{'/customer/bookings/' + ${booking.id} + '/rebook'}" class="btn btn-primary">
                             <i class="fa-solid fa-repeat"></i> Book Again
@@ -610,6 +616,72 @@
             if (e.target === this) {
                 closeDisputeModal();
             }
+        });
+
+        // --- NEW: Handle Deadlocks & Error Toasts ---
+        window.addEventListener('load', function () {
+            // 1. Convert standard error alerts to auto-dismissing toasts
+            var allDivs = document.querySelectorAll('div');
+            var errorDiv = null;
+            allDivs.forEach(function (div) {
+                // Check if it has the error style locally defined
+                if (div.style.background.includes('rgba(252, 129, 129, 0.2)') && div.innerText.trim().length > 0) {
+                    errorDiv = div;
+                }
+            });
+
+            if (errorDiv) {
+                // Style it as a toast
+                errorDiv.style.position = 'fixed';
+                errorDiv.style.top = '20px';
+                errorDiv.style.left = '50%';
+                errorDiv.style.transform = 'translateX(-50%)';
+                errorDiv.style.zIndex = '9999';
+                errorDiv.style.boxShadow = '0 10px 25px rgba(0,0,0,0.5)';
+                errorDiv.style.minWidth = '320px';
+                errorDiv.style.maxWidth = '80%';
+                errorDiv.style.textAlign = 'center';
+                errorDiv.style.borderRadius = '50px';
+                errorDiv.style.background = '#0f172a'; // Dark premium background
+                errorDiv.style.color = '#fff';
+                errorDiv.style.border = '1px solid rgba(255,255,255,0.1)';
+                errorDiv.style.backdropFilter = 'blur(10px)';
+
+                // Override the original red styles
+                errorDiv.style.setProperty('background', '#0f172a', 'important');
+                errorDiv.style.setProperty('color', '#fff', 'important');
+                errorDiv.style.setProperty('border', '1px solid rgba(255,255,255,0.1)', 'important');
+
+                // Auto-hide after 2.5 seconds
+                setTimeout(function () {
+                    errorDiv.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    errorDiv.style.opacity = '0';
+                    errorDiv.style.transform = 'translateX(-50%) translateY(-20px)'; // Slide up
+                    setTimeout(function () { errorDiv.style.display = 'none'; }, 500);
+                }, 2500);
+            }
+
+            // 2. Prevent Double Submission
+            document.querySelectorAll('form').forEach(function (form) {
+                form.addEventListener('submit', function () {
+                    var btn = this.querySelector('button[type="submit"]');
+                    if (btn && !btn.disabled) {
+                        btn.disabled = true;
+                        btn.style.opacity = '0.7';
+                        btn.style.cursor = 'not-allowed';
+                        var originalHtml = btn.innerHTML;
+                        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+
+                        // Safety timeout
+                        setTimeout(function () {
+                            btn.disabled = false;
+                            btn.style.opacity = '1';
+                            btn.style.cursor = 'pointer';
+                            btn.innerHTML = originalHtml;
+                        }, 10000);
+                    }
+                });
+            });
         });
     </script>
 </body>

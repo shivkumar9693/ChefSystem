@@ -22,8 +22,11 @@ public class ChefDiscoveryServiceImpl implements ChefDiscoveryService {
             return List.of();
         }
 
+        // Default to global search if no radius limit specified
+        Double searchRadius = radiusInKm != null ? radiusInKm : 50000.0;
+
         // Native query fetches chefs and calculates distance
-        List<ChefAccount> chefs = chefAccountRepository.findNearbyChefs(latitude, longitude, radiusInKm);
+        List<ChefAccount> chefs = chefAccountRepository.findNearbyChefs(latitude, longitude, searchRadius);
 
         return chefs.stream()
                 .map(chef -> {

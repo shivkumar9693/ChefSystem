@@ -32,7 +32,7 @@ public class ApiLocationController {
     public ResponseEntity<List<?>> getNearbyChefs(
             @RequestParam(required = false) Double latitude,
             @RequestParam(required = false) Double longitude,
-            @RequestParam(defaultValue = "10.0") Double radius,
+            @RequestParam(required = false) Double radius,
             @RequestParam(required = false) String locationText) {
 
         // Strategy 1: Text-based City Search (if map fails or user types city)

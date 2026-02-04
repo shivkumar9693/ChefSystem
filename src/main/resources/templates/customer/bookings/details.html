@@ -479,6 +479,84 @@
             document.getElementById('cancelModal').style.display = 'none';
         }
 
+        // --- NEW: Handle Deadlocks & Error Toasts ---
+        window.addEventListener('load', function () {
+            // 1. Convert standard error alerts to auto-dismissing toasts
+            // We look for the error div structure defined in the template
+            // Note: The structure in this template is a div with specific style and text
+            // We can target it by its style or content, but it's better if we added a specific class.
+            // Since we can't easily change the HTML structure in this tool call without replacing the whole body,
+            // we will search for the div that contains the error text.
+
+            // However, looking at lines 297-300: <div th:if="${error}" ...>
+            // It doesn't have a specific class like 'alert-error'.
+            // Let's find it by the unique icon or text color style if possible, or better:
+            // We'll traverse divs to find one that looks like the error alert.
+
+            var allDivs = document.querySelectorAll('div');
+            var errorDiv = null;
+            allDivs.forEach(function (div) {
+                // Check if it has the error style locally defined
+                if (div.style.background.includes('rgba(252, 129, 129, 0.2)') && div.innerText.trim().length > 0) {
+                    errorDiv = div;
+                }
+            });
+
+            if (errorDiv) {
+                // Style it as a toast
+                errorDiv.style.position = 'fixed';
+                errorDiv.style.top = '20px';
+                errorDiv.style.left = '50%';
+                errorDiv.style.transform = 'translateX(-50%)';
+                errorDiv.style.zIndex = '9999';
+                errorDiv.style.boxShadow = '0 10px 25px rgba(0,0,0,0.5)';
+                errorDiv.style.minWidth = '320px';
+                errorDiv.style.maxWidth = '80%';
+                errorDiv.style.textAlign = 'center';
+                errorDiv.style.borderRadius = '50px';
+                errorDiv.style.background = '#0f172a'; // Dark premium background
+                errorDiv.style.color = '#fff';
+                errorDiv.style.border = '1px solid rgba(255,255,255,0.1)';
+                errorDiv.style.backdropFilter = 'blur(10px)';
+
+                // Override the original red styles
+                // We need to set these as !important via JS or just set them last
+                errorDiv.style.setProperty('background', '#0f172a', 'important');
+                errorDiv.style.setProperty('color', '#fff', 'important');
+                errorDiv.style.setProperty('border', '1px solid rgba(255,255,255,0.1)', 'important');
+
+                // Auto-hide after 2.5 seconds
+                setTimeout(function () {
+                    errorDiv.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    errorDiv.style.opacity = '0';
+                    errorDiv.style.transform = 'translateX(-50%) translateY(-20px)'; // Slide up
+                    setTimeout(function () { errorDiv.style.display = 'none'; }, 500);
+                }, 2500);
+            }
+
+            // 2. Prevent Double Submission
+            document.querySelectorAll('form').forEach(function (form) {
+                form.addEventListener('submit', function () {
+                    var btn = this.querySelector('button[type="submit"]');
+                    if (btn && !btn.disabled) {
+                        btn.disabled = true;
+                        btn.style.opacity = '0.7';
+                        btn.style.cursor = 'not-allowed';
+                        var originalHtml = btn.innerHTML;
+                        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+
+                        // Safety timeout
+                        setTimeout(function () {
+                            btn.disabled = false;
+                            btn.style.opacity = '1';
+                            btn.style.cursor = 'pointer';
+                            btn.innerHTML = originalHtml;
+                        }, 10000);
+                    }
+                });
+            });
+        });
+
         // Close if clicked outside
         window.onclick = function (event) {
             let disputeModal = document.getElementById('disputeModal');
