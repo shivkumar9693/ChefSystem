@@ -44,7 +44,7 @@ spring:
   
   mail:
     host: smtp-relay.brevo.com
-    port: 587
+    port: 2525
     username: ${BREVO_USER}
     password: ${BREVO_PASS}
     properties:
@@ -55,9 +55,9 @@ spring:
           starttls:
             enable: true
             required: true
-          connectiontimeout: 10000
-          timeout: 10000
-          writetimeout: 10000
+          connectiontimeout: 15000
+          timeout: 15000
+          writetimeout: 15000
 
 
 app:
