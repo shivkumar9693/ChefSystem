@@ -15,7 +15,15 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
   public Object handleConflict(org.springframework.dao.DataIntegrityViolationException ex, HttpServletRequest req) {
-    String message = "This email or phone number is already registered. Please use a different one or login.";
+    String message = "A data conflict occurred. Please try again.";
+
+    // Check if it's likely a registration conflict
+    String exMsg = ex.getMessage() != null ? ex.getMessage().toLowerCase() : "";
+    if (exMsg.contains("users") || exMsg.contains("email") || exMsg.contains("phone")
+        || req.getRequestURI().contains("register")) {
+      message = "This email or phone number is already registered. Please use a different one or login.";
+    }
+
     String path = req.getRequestURI();
 
     if (path.startsWith("/api/")) {
