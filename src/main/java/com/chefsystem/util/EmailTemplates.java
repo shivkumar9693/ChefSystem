@@ -130,11 +130,11 @@ public class EmailTemplates {
                                 "            </div>" +
                                 "            <div class='footer'>" +
                                 "                <div class='social-links'>" +
-                                "                    <a href='https://chefservice.in/privacy' class='social-link'>Privacy</a>"
+                                "                    <a href='https://chefservice.in/legal/PRIVACY' class='social-link'>Privacy</a>"
                                 +
-                                "                    <a href='https://chefservice.in/terms' class='social-link'>Terms</a>"
+                                "                    <a href='https://chefservice.in/legal/TERMS' class='social-link'>Terms</a>"
                                 +
-                                "                    <a href='https://chefservice.in/contact' class='social-link'>Support</a>"
+                                "                    <a href='mailto:shivkumarthakur9693@gmail.com' class='social-link'>Support</a>"
                                 +
                                 "                </div>" +
                                 "                <p>&copy; 2026 ChefSystem Inc. All rights reserved.</p>" +
