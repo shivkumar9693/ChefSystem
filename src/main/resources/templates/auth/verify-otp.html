@@ -66,6 +66,7 @@
 </head>
 
 <body>
+    <div th:replace="~{layout/fragments :: desktopGuard}"></div>
     <div class="background-shapes">
         <div class="shape"></div>
         <div class="shape"></div>
@@ -158,12 +159,12 @@
         const resendBtn = document.getElementById('resendBtn');
         const timerDiv = document.getElementById('timer');
         const countdownSpan = document.getElementById('countdown');
-        
+
         function startTimer(seconds) {
             resendBtn.disabled = true;
             timerDiv.style.display = 'block';
             let timeLeft = seconds;
-            
+
             const interval = setInterval(() => {
                 timeLeft--;
                 countdownSpan.textContent = timeLeft;
