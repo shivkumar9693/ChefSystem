@@ -406,7 +406,10 @@
         let currentSlide = 0;
         function moveCarousel(direction) {
             const wrapper = document.querySelector('.carousel-wrapper');
+            if (!wrapper) return; // Guard clause
             const slides = document.querySelectorAll('.carousel-item');
+            if (slides.length === 0) return;
+
             currentSlide = (currentSlide + direction + slides.length) % slides.length;
             wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
         }

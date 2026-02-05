@@ -93,7 +93,10 @@ body {
 .sidebar-scroll-area {
     padding: 1rem;
     flex: 1;
-    overflow-y: auto;
+    overflow-y: scroll;
+    /* Force vertical scrollbar always */
+    height: 100%;
+    /* Ensure it fills the parent */
     /* Ensure this scrollbar is visible and styled */
     scrollbar-width: thin;
     /* Firefox */
