@@ -45,7 +45,7 @@ public class ChefBookingController {
             RedirectAttributes attrs) {
         try {
             bookingService.updateBookingStatus(id, com.chefsystem.entity.BookingStatus.ACCEPTED,
-                    userDetails.getUsername(), false);
+                    userDetails.getUsername(), false, null);
             attrs.addFlashAttribute("success", "Booking accepted.");
         } catch (Exception e) {
             attrs.addFlashAttribute("error", e.getMessage());
@@ -58,7 +58,7 @@ public class ChefBookingController {
             RedirectAttributes attrs) {
         try {
             bookingService.updateBookingStatus(id, com.chefsystem.entity.BookingStatus.REJECTED,
-                    userDetails.getUsername(), false);
+                    userDetails.getUsername(), false, null);
             attrs.addFlashAttribute("success", "Booking rejected.");
         } catch (Exception e) {
             attrs.addFlashAttribute("error", e.getMessage());
@@ -71,7 +71,7 @@ public class ChefBookingController {
             RedirectAttributes attrs) {
         try {
             bookingService.updateBookingStatus(id, com.chefsystem.entity.BookingStatus.IN_PROGRESS,
-                    userDetails.getUsername(), false);
+                    userDetails.getUsername(), false, null);
             attrs.addFlashAttribute("success", "Service started.");
         } catch (Exception e) {
             attrs.addFlashAttribute("error", e.getMessage());
@@ -80,11 +80,14 @@ public class ChefBookingController {
     }
 
     @PostMapping("/{id}/complete")
-    public String completeService(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails,
+    public String completeService(@PathVariable Long id,
+            @RequestParam(required = false, defaultValue = "false") boolean force,
+            @RequestParam(required = false) String reason,
+            @AuthenticationPrincipal UserDetails userDetails,
             RedirectAttributes attrs) {
         try {
             bookingService.updateBookingStatus(id, com.chefsystem.entity.BookingStatus.COMPLETED,
-                    userDetails.getUsername(), false);
+                    userDetails.getUsername(), force, reason);
             attrs.addFlashAttribute("success", "Service completed & invoice generated.");
         } catch (Exception e) {
             attrs.addFlashAttribute("error", e.getMessage());

@@ -190,7 +190,8 @@ public class ChefBookingServiceImpl implements ChefBookingService {
 
     @Override
     @Transactional
-    public void updateBookingStatus(Long bookingId, BookingStatus status, String chefEmail, boolean force) {
+    public void updateBookingStatus(Long bookingId, BookingStatus status, String chefEmail, boolean force,
+            String reason) {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new RuntimeException("Booking not found"));
 
@@ -287,7 +288,8 @@ public class ChefBookingServiceImpl implements ChefBookingService {
                                         + " more minutes. Thank you!");
                     } else {
                         // Emergency Override Log
-                        logAudit(booking, "EMERGENCY_STOP", "Chef forced completion " + minutesLeft + " mins early.");
+                        logAudit(booking, "EMERGENCY_STOP",
+                                "Chef forced completion " + minutesLeft + " mins early. Reason: " + reason);
                     }
                 }
             }

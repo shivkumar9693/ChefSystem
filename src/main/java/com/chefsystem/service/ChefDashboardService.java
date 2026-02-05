@@ -65,7 +65,7 @@ public class ChefDashboardService {
     @Transactional
     public void updateBookingStatus(Long bookingId, BookingStatus status, String chefEmail, boolean force,
             String reason) {
-        chefBookingService.updateBookingStatus(bookingId, status, chefEmail, force);
+        chefBookingService.updateBookingStatus(bookingId, status, chefEmail, force, reason);
     }
 
     public ChefAccount getChefProfile(String email) {
