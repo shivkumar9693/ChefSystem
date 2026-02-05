@@ -82,30 +82,12 @@
     <div th:replace="~{layout/fragments :: desktopGuard}"></div>
 
     <div class="app-container">
-        <nav class="sidebar" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);">
-            <h2 class="brand-logo">👨‍🍳 ChefPortal</h2>
-            <div class="sidebar-scroll-area">
-                <a th:href="@{/chef/dashboard}" class="nav-link">📊 Dashboard</a>
-                <a th:href="@{/chef/dashboard#bookings-card}" class="nav-link active">📖 Bookings</a>
-                <a th:href="@{/chef/profile}" class="nav-link">📝 My Profile</a>
-                <a th:href="@{/chef/availability}" class="nav-link">📅 Availability</a>
-                <a href="/chef/profile#verification" class="nav-link">📑 Verification</a>
-                <a th:href="@{/chef/dashboard#menu-management}" class="nav-link">🍲 Menu Items</a>
-                <a th:href="@{/chef/payouts}" class="nav-link">💳 Payouts</a>
-                <a th:href="@{/chef/reviews}" class="nav-link">⭐ Reviews</a>
-                <a th:href="@{/chef/notifications}" class="nav-link">🔔 Notifications</a>
-                <a th:href="@{/chef/security}" class="nav-link">🔒 Security</a>
-            </div>
-
-            <div class="logout-container">
-                <form th:action="@{/chef/logout}" method="post">
-                    <button type="submit" class="logout-btn"
-                        style="background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);">
-                        <span>🚪</span> Logout
-                    </button>
-                </form>
-            </div>
-        </nav>
+        <!-- Sidebar Fragment -->
+        <div th:replace="~{layout/fragments :: chefSidebar('bookings')}"></div>
+        <!-- Mobile Menu Toggle Fragment -->
+        <div th:replace="~{layout/fragments :: chefMobileToggle}"></div>
+        <!-- Sidebar Script Fragment -->
+        <div th:replace="~{layout/fragments :: chefSidebarScript}"></div>
 
         <main class="main-content">
             <div class="top-nav">
