@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -46,11 +47,6 @@ public class NotificationServiceImpl implements NotificationService {
 
         notificationRepository.save(notification);
 
-        // Send Email
-        // Only send if preference allows (default true for critical types like
-        // ALERTS/BOOKINGS)
-        // Simplified: Always send for this task as requested by user ("also implement
-        // when any... chef get mail")
         sendEmail(recipientEmail, title, message, actionUrl);
     }
 
@@ -62,7 +58,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     private void sendEmail(String to, String subject, String body, String link) {
         if (mailSender == null)
-            return; // Skip if no mail config
+            return;
 
         try {
             jakarta.mail.internet.MimeMessage mimeMessage = mailSender.createMimeMessage();
@@ -78,7 +74,6 @@ public class NotificationServiceImpl implements NotificationService {
             helper.setText(htmlContent, true);
             mailSender.send(mimeMessage);
         } catch (Exception e) {
-            // Logs
             System.err.println("Failed to send email to " + to + ": " + e.getMessage());
         }
     }
@@ -158,11 +153,11 @@ public class NotificationServiceImpl implements NotificationService {
             case PAYMENT_RECEIVED:
                 return prefs.isNotifyPayment();
             case VERIFICATION_UPDATE:
-                return true; // Mandatory because used by Admin Bridge as System Alert surrogate
+                return true;
             case BOOKING_REMINDER:
                 return prefs.isNotifyReminders();
             case SYSTEM_ALERT:
-                return true; // Always notify system alerts
+                return true;
             default:
                 return true;
         }

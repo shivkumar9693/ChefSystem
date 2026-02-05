@@ -45,7 +45,7 @@ public class ChefBookingController {
             RedirectAttributes attrs) {
         try {
             bookingService.updateBookingStatus(id, com.chefsystem.entity.BookingStatus.ACCEPTED,
-                    userDetails.getUsername());
+                    userDetails.getUsername(), false);
             attrs.addFlashAttribute("success", "Booking accepted.");
         } catch (Exception e) {
             attrs.addFlashAttribute("error", e.getMessage());
@@ -58,7 +58,7 @@ public class ChefBookingController {
             RedirectAttributes attrs) {
         try {
             bookingService.updateBookingStatus(id, com.chefsystem.entity.BookingStatus.REJECTED,
-                    userDetails.getUsername());
+                    userDetails.getUsername(), false);
             attrs.addFlashAttribute("success", "Booking rejected.");
         } catch (Exception e) {
             attrs.addFlashAttribute("error", e.getMessage());
@@ -71,7 +71,7 @@ public class ChefBookingController {
             RedirectAttributes attrs) {
         try {
             bookingService.updateBookingStatus(id, com.chefsystem.entity.BookingStatus.IN_PROGRESS,
-                    userDetails.getUsername());
+                    userDetails.getUsername(), false);
             attrs.addFlashAttribute("success", "Service started.");
         } catch (Exception e) {
             attrs.addFlashAttribute("error", e.getMessage());
@@ -84,7 +84,7 @@ public class ChefBookingController {
             RedirectAttributes attrs) {
         try {
             bookingService.updateBookingStatus(id, com.chefsystem.entity.BookingStatus.COMPLETED,
-                    userDetails.getUsername());
+                    userDetails.getUsername(), false);
             attrs.addFlashAttribute("success", "Service completed & invoice generated.");
         } catch (Exception e) {
             attrs.addFlashAttribute("error", e.getMessage());

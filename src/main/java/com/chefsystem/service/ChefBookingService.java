@@ -31,7 +31,7 @@ public interface ChefBookingService {
     Booking createBooking(Long customerId, BookingRequestDTO request);
 
     // Existing methods from previous view (Adjusted types)
-    void updateBookingStatus(Long bookingId, BookingStatus status, String chefEmail, boolean force, String reason);
+    void updateBookingStatus(Long bookingId, BookingStatus status, String chefEmail, boolean force);
 
     void acceptBooking(Long bookingId);
 
