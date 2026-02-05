@@ -85,11 +85,14 @@
             document.body.style.overflow = 'hidden';
           } else {
             guard.style.display = 'none';
+            // Reset to default behavior (managed by CSS)
             document.body.style.overflow = '';
-            document.body.style.overflowY = 'auto';
+            document.body.style.overflowY = '';
           }
         }
       }
+      // Run immediately and on resize
+      checkDevice();
       window.addEventListener('resize', checkDevice);
       window.addEventListener('load', checkDevice);
     </script>

@@ -52,29 +52,28 @@ body {
 /* Layout */
 .app-container {
     display: flex;
-    min-height: 100vh;
-    height: auto;
-    /* Allow growth */
-    overflow: visible;
-    /* Prevent clipping */
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    /* Key change: Contain scroll within main-content */
 }
 
 /* Sidebar */
 .sidebar {
-    width: 260px;
+    width: 280px;
     background: #1e293b;
     color: white;
-    position: sticky;
-    /* Changed from fixed to sticky to participate in flex layout */
-    top: 0;
+    display: flex;
+    /* Flex container */
+    flex-direction: column;
     height: 100vh;
+    /* Full height */
+    overflow-y: hidden;
+    /* Hide sidebar scroll, use inner container */
+    flex-shrink: 0;
     z-index: 1000;
     transition: var(--transition);
-    display: flex;
-    flex-direction: column;
-    overflow-x: hidden;
-    flex-shrink: 0;
-    /* Prevent shrinking */
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .brand-logo {
@@ -84,6 +83,7 @@ body {
     padding: 1.5rem;
     background: rgba(0, 0, 0, 0.2);
     display: flex;
+    /* Flex for alignment */
     align-items: center;
     justify-content: center;
     margin-bottom: 0;
@@ -93,17 +93,14 @@ body {
 .sidebar-scroll-area {
     padding: 1rem;
     flex: 1;
-    overflow-y: scroll;
-    /* Force vertical scrollbar always */
-    height: 100%;
-    /* Ensure it fills the parent */
-    /* Ensure this scrollbar is visible and styled */
+    /* Grow to fill available space */
+    overflow-y: auto;
+    /* Scrollable area */
     scrollbar-width: thin;
-    /* Firefox */
     scrollbar-color: #94a3b8 transparent;
-    /* Firefox */
 }
 
+/* Nav Links */
 .nav-link {
     display: flex;
     align-items: center;
@@ -118,8 +115,9 @@ body {
     transition: var(--transition);
 }
 
-.nav-link:hover {
-    background: #334155;
+.nav-link:hover,
+.nav-link.active {
+    background: rgba(255, 255, 255, 0.1);
     color: white;
     padding-left: 1.25rem;
 }
@@ -129,23 +127,25 @@ body {
     text-align: center;
 }
 
-.nav-section-title {
-    color: #94a3b8;
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin: 1.5rem 0 0.5rem 1rem;
+.logout-container {
+    padding: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: auto;
+    /* Push to bottom */
+    flex-shrink: 0;
+    background: rgba(0, 0, 0, 0.1);
 }
-
 
 /* Main Content */
 .main-content {
-    margin-left: 0;
-    /* Removed margin as sidebar is now sticky/flex */
     flex: 1;
+    /* Take remaining width */
+    height: 100vh;
+    /* Full height */
+    overflow-y: auto;
+    /* Independent scroll */
     padding: 2rem;
-    max-width: 1600px;
+    background-color: var(--bg-body);
 }
 
 /* Page Header */
@@ -164,6 +164,50 @@ body {
     color: var(--text-muted);
     margin-top: 0.25rem;
 }
+
+/* Mobile Sidebar */
+@media (max-width: 1024px) {
+    .sidebar {
+        position: fixed;
+        left: -280px;
+        top: 0;
+        bottom: 0;
+        width: 280px;
+        transition: left 0.3s ease;
+        z-index: 2000;
+    }
+
+    .sidebar.show {
+        left: 0;
+        box-shadow: 4px 0 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .main-content {
+        width: 100%;
+        /* Full width on mobile */
+    }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* ... keep existing component classes (cards, buttons, forms, tables) below ... */
 
 /* Cards (Replacing Glass effect with Professional Card) */
 .glass-card {
@@ -539,39 +583,11 @@ label {
     border: 1px solid var(--border-color);
 }
 
-/* Scrollbar */
-/* Scrollbar */
-::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-}
-
-::-webkit-scrollbar-track {
-    background: #f1f5f9;
-}
-
-::-webkit-scrollbar-thumb {
-    background: #94a3b8;
-    border-radius: 5px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: #64748b;
-}
-
-.logout-container {
-    padding: 1rem;
-    border-top: 1px solid #334155;
-    /* Removed absolute positioning to work with flex column of sidebar */
-    margin-top: auto;
-    flex-shrink: 0;
-}
-
 .logout-btn {
     width: 100%;
     background: transparent;
     color: #cbd5e1;
-    border: 1px solid #334155;
+    border: 1px solid rgba(255, 255, 255, 0.2);
     padding: 0.75rem;
     border-radius: var(--radius);
     display: flex;
@@ -596,23 +612,6 @@ label {
 @media (max-width: 768px) {
     .grid-2-col {
         grid-template-columns: 1fr;
-    }
-
-    .sidebar {
-        position: fixed;
-        /* Revert to fixed for mobile drawer */
-        transform: translateX(-100%);
-        width: 260px;
-        /* Ensure width is restored if opened */
-    }
-
-    .sidebar.show {
-        transform: translateX(0);
-        box-shadow: 4px 0 15px rgba(0, 0, 0, 0.2);
-    }
-
-    .main-content {
-        margin-left: 0;
     }
 }
 

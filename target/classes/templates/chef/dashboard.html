@@ -269,19 +269,19 @@
             text-decoration: underline;
         }
 
-        </head><body style="background: #fdf2f8; min-height: 100vh; overflow-y: auto;"><div th:replace="~{layout/fragments :: desktopGuard}"></div>< !-- Account Suspension Overlay --><div th:if="${chef.accountStatus.name() == 'SUSPENDED' || chef.accountStatus.name() == 'BANNED'}"
+        </head><body style="background: #fdf2f8;"><div th:replace="~{layout/fragments :: desktopGuard}"></div>< !-- Account Suspension Overlay --><div th:if="${chef.accountStatus.name() == 'SUSPENDED' || chef.accountStatus.name() == 'BANNED'}"
         style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px);"><div style="background: white; padding: 3rem; border-radius: 1rem; text-align: center; max-width: 500px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);"><div style="font-size: 4rem; margin-bottom: 1rem;">⛔</div><h2 style="color: #ef4444; margin-bottom: 1rem; font-size: 1.8rem;">Account Suspended</h2><p style="color: #4b5563; margin-bottom: 2rem; font-size: 1.1rem; line-height: 1.6;">Your chef account has been <span th:text="${chef.accountStatus}">SUSPENDED</span>by the administration. <br>You cannot access the dashboard or receive bookings at this time. </p><form th:action="@{/chef/logout}" method="post"><button type="submit"
-        style="background: #dc2626; color: white; padding: 0.75rem 2rem; border-radius: 0.5rem; border: none; font-weight: 600; cursor: pointer; transition: background 0.2s;">Logout </button></form></div></div><div class="app-container">< !-- Sidebar --><nav class="sidebar" id="sidebar" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);"><h2 class="brand-logo" style="justify-content: space-between;">👨‍🍳 ChefPortal <span id="sidebarClose" style="cursor: pointer; display: none; font-size: 1.5rem;">&times;
-        </span></h2><div class="sidebar-scroll-area"><a href="/chef/dashboard" class="nav-link active">📊 Dashboard</a><a href="/chef/dashboard#bookings-card" class="nav-link">📖 Bookings</a><a href="/chef/profile" class="nav-link">📝 My Profile</a><a href="/chef/availability" class="nav-link">📅 Availability</a><a href="/chef/profile#verification" class="nav-link">📑 Verification</a><a href="/chef/dashboard#menu-management" class="nav-link">🍲 Menu Items</a><a href="/chef/payouts" class="nav-link">💳 Payouts</a><a href="/chef/disputes" class="nav-link">⚠️ Issues/Disputes</a><a href="/chef/reviews" class="nav-link">⭐ Reviews</a><a href="/chef/notifications" class="nav-link">🔔 Notifications</a><a href="/chef/security" class="nav-link">🔒 Security</a></div><div class="logout-container"><form th:action="@{/chef/logout}" method="post"><button type="submit" class="logout-btn"
-        style="background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);"><span>🚪</span>Logout </form></div></nav>< !-- Mobile Menu Toggle --><button id="sidebarToggle"
+        style="background: #dc2626; color: white; padding: 0.75rem 2rem; border-radius: 0.5rem; border: none; font-weight: 600; cursor: pointer; transition: background 0.2s;">Logout </button></form></div></div><div class="app-container">< !-- Sidebar --><nav class="sidebar" id="sidebar"><h2 class="brand-logo" style="justify-content: space-between;">👨‍🍳 ChefPortal <span id="sidebarClose"
+        style="cursor: pointer; display: none; font-size: 1.5rem;">&times;
+        </span></h2><div class="sidebar-scroll-area"><a th:href="@{/chef/dashboard}" class="nav-link active">📊 Dashboard</a><a th:href="@{/chef/dashboard#bookings-card}" class="nav-link">📖 Bookings</a><a th:href="@{/chef/profile}" class="nav-link">📝 My Profile</a><a th:href="@{/chef/availability}" class="nav-link">📅 Availability</a><a href="/chef/profile#verification" class="nav-link">📑 Verification</a><a th:href="@{/chef/dashboard#menu-management}" class="nav-link">🍲 Menu Items</a><a th:href="@{/chef/payouts}" class="nav-link">💳 Payouts</a><a th:href="@{/chef/disputes}" class="nav-link">⚠️ Issues/Disputes</a><a th:href="@{/chef/reviews}" class="nav-link">⭐ Reviews</a><a th:href="@{/chef/notifications}" class="nav-link">🔔 Notifications</a><a th:href="@{/chef/security}" class="nav-link">🔒 Security</a></div><div class="logout-container"><form th:action="@{/chef/logout}" method="post"><button type="submit" class="logout-btn"><span>🚪</span>Logout </button></form></div></nav>< !-- Mobile Menu Toggle --><button id="sidebarToggle"
 
-        style="position: fixed; top: 1.25rem; left: 1.25rem; z-index: 1100; display: none; background: #4f46e5; border: none; border-radius: 12px; width: 44px; height: 44px; align-items: center; justify-content: center; box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4); cursor: pointer; transition: all 0.2s;"><i class="fas fa-bars" style="color: white; font-size: 1.2rem;"></i></button><script>document.addEventListener('DOMContentLoaded', function () {
+        style="position: fixed; top: 1.25rem; left: 1.25rem; z-index: 1001; display: none; background: #ea580c; border: none; border-radius: 12px; width: 44px; height: 44px; align-items: center; justify-content: center; box-shadow: 0 10px 15px -3px rgba(234, 88, 12, 0.4); cursor: pointer; transition: all 0.2s;"><i class="fas fa-bars" style="color: white; font-size: 1.2rem;"></i></button><script>document.addEventListener('DOMContentLoaded', function () {
                 const toggle=document.getElementById('sidebarToggle');
                 const close=document.getElementById('sidebarClose');
                 const sidebar=document.getElementById('sidebar');
 
                 function checkMobile() {
-                    if (window.innerWidth <=768) {
+                    if (window.innerWidth <=1024) {
                         toggle.style.display='flex';
                         if (close) close.style.display='block';
                     }
@@ -307,7 +307,7 @@
                 }
 
                 document.addEventListener('click', (e)=> {
-                        if (window.innerWidth <=768 && sidebar.classList.contains('show')) {
+                        if (window.innerWidth <=1024 && sidebar.classList.contains('show')) {
                             if ( !sidebar.contains(e.target) && !toggle.contains(e.target)) {
                                 sidebar.classList.remove('show');
                             }
@@ -458,11 +458,34 @@
 
             <div style="display: flex; gap: 1rem; align-items: center;">
                 <div style="width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;"
-                    th:style="${(notif.title != null && #strings.startsWith(notif.title, '[SYSTEM]')) ? 'background: #fee2e2; color: #ef4444;' : 'background: #fef3c7; color: #d97706;'}">
+                    th:style="${(notif.title != null && #strings.startsWith(notif.title, '[SYSTEM]')) ? 'background: #fee2e2; color: #ef4444;' : (notif.type != null ? 
+                    (notif.type.name() == 'BOOKING_REQUEST' ? 'background: #e0f2fe; color: #0284c7;' : 
+                    (notif.type.name() == 'BOOKING_ACCEPTED' ? 'background: #dcfce7; color: #16a34a;' : 
+                    (notif.type.name() == 'BOOKING_REJECTED' ? 'background: #fee2e2; color: #ef4444;' : 
+                    (notif.type.name() == 'PAYMENT_RECEIVED' ? 'background: #fff7ed; color: #ea580c;' : 
+                    (notif.type.name() == 'VERIFICATION_UPDATE' ? 'background: #f0fdf4; color: #16a34a;' : 
+                    (notif.type.name() == 'FINANCIAL' ? 'background: #fffbe6; color: #d97706;' : 
+                    'background: #fef3c7; color: #d97706;')))))) : 'background: #fef3c7; color: #d97706;') }">
+
                     <i th:if="${notif.title != null && #strings.startsWith(notif.title, '[SYSTEM]')}"
                         class="fas fa-exclamation-triangle"></i>
-                    <i th:unless="${notif.title != null && #strings.startsWith(notif.title, '[SYSTEM]')}"
-                        class="fas fa-bell"></i>
+
+                    <th:block th:unless="${notif.title != null && #strings.startsWith(notif.title, '[SYSTEM]')}">
+                        <i th:if="${notif.type != null && notif.type.name() == 'BOOKING_REQUEST'}"
+                            class="fas fa-concierge-bell"></i>
+                        <i th:if="${notif.type != null && notif.type.name() == 'BOOKING_ACCEPTED'}"
+                            class="fas fa-check-circle"></i>
+                        <i th:if="${notif.type != null && notif.type.name() == 'BOOKING_REJECTED'}"
+                            class="fas fa-times-circle"></i>
+                        <i th:if="${notif.type != null && notif.type.name() == 'PAYMENT_RECEIVED'}"
+                            class="fas fa-rupee-sign"></i>
+                        <i th:if="${notif.type != null && notif.type.name() == 'VERIFICATION_UPDATE'}"
+                            class="fas fa-user-shield"></i>
+                        <i th:if="${notif.type != null && notif.type.name() == 'SYSTEM'}"
+                            class="fas fa-info-circle"></i>
+                        <i th:if="${notif.type != null && notif.type.name() == 'FINANCIAL'}" class="fas fa-wallet"></i>
+                        <i th:if="${notif.type == null}" class="fas fa-bell"></i>
+                    </th:block>
                 </div>
                 <div>
                     <div style="font-weight: 600; font-size: 0.95rem; color: #1f2937;"
@@ -690,8 +713,8 @@
                         <div style="font-size: 0.85rem; color: #6b7280;">Manage your food
                             photos</div>
                     </div>
-                    <a th:href="@{/chef/profile#gallery}" class="btn-action btn-view"></a>
-                    <i class="fas fa-images"></i> Manage
+                    <a th:href="@{/chef/profile#gallery}" class="btn-action btn-view">
+                        <i class="fas fa-images"></i> Manage
                     </a>
                 </div>
 
