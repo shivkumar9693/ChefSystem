@@ -182,79 +182,12 @@
     <div th:replace="~{layout/fragments :: desktopGuard}"></div>
 
     <div class="app-container">
-        <!-- Sidebar -->
-        <nav class="sidebar" id="sidebar" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);">
-            <h2 class="brand-logo" style="justify-content: space-between;">
-                👨‍🍳 ChefPortal
-                <span id="sidebarClose" style="cursor: pointer; display: none; font-size: 1.5rem;">&times;</span>
-            </h2>
-            <div class="sidebar-scroll-area">
-                <a th:href="@{/chef/dashboard}" class="nav-link">📊 Dashboard</a>
-                <a th:href="@{/chef/dashboard#bookings-card}" class="nav-link">📖 Bookings</a>
-                <a th:href="@{/chef/profile}" class="nav-link">📝 My Profile</a>
-                <a th:href="@{/chef/availability}" class="nav-link">📅 Availability</a>
-                <a href="/chef/profile#verification" class="nav-link">📑 Verification</a>
-                <a th:href="@{/chef/dashboard#menu-management}" class="nav-link">🍲 Menu Items</a>
-                <a th:href="@{/chef/payouts}" class="nav-link active">💳 Payouts</a>
-                <a th:href="@{/chef/disputes}" class="nav-link">⚠️ Issues/Disputes</a>
-                <a th:href="@{/chef/reviews}" class="nav-link">⭐ Reviews</a>
-                <a th:href="@{/chef/notifications}" class="nav-link">🔔 Notifications</a>
-                <a th:href="@{/chef/security}" class="nav-link">🔒 Security</a>
-            </div>
-
-            <div class="logout-container">
-                <form th:action="@{/chef/logout}" method="post">
-                    <button type="submit" class="logout-btn"
-                        style="background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);">
-                        <span>🚪</span> Logout
-                    </button>
-                </form>
-            </div>
-        </nav>
-
-        <!-- Mobile Menu Toggle -->
-        <button id="sidebarToggle" class="btn btn-primary"
-            style="position: fixed; top: 1rem; left: 1rem; z-index: 1001; padding: 0.5rem; display: none; background: #ea580c; border:none; border-radius: 8px;">
-            <span style="font-size: 1.5rem;">☰</span>
-        </button>
-
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
-                const toggle = document.getElementById('sidebarToggle');
-                const close = document.getElementById('sidebarClose');
-                const sidebar = document.getElementById('sidebar');
-
-                function checkMobile() {
-                    if (window.innerWidth <= 1024) {
-                        toggle.style.display = 'block';
-                        close.style.display = 'block';
-                    } else {
-                        toggle.style.display = 'none';
-                        close.style.display = 'none';
-                        sidebar.classList.remove('show');
-                    }
-                }
-
-                window.addEventListener('resize', checkMobile);
-                checkMobile();
-
-                toggle.addEventListener('click', () => {
-                    sidebar.classList.toggle('show');
-                });
-
-                close.addEventListener('click', () => {
-                    sidebar.classList.remove('show');
-                });
-
-                document.addEventListener('click', (e) => {
-                    if (window.innerWidth <= 1024 && sidebar.classList.contains('show')) {
-                        if (!sidebar.contains(e.target) && !toggle.contains(e.target)) {
-                            sidebar.classList.remove('show');
-                        }
-                    }
-                });
-            });
-        </script>
+        <!-- Sidebar Fragment -->
+        <div th:replace="~{layout/fragments :: chefSidebar('payouts')}"></div>
+        <!-- Mobile Menu Toggle Fragment -->
+        <div th:replace="~{layout/fragments :: chefMobileToggle}"></div>
+        <!-- Sidebar Script Fragment -->
+        <div th:replace="~{layout/fragments :: chefSidebarScript}"></div>
 
         <main class="main-content">
             <div class="top-nav"
