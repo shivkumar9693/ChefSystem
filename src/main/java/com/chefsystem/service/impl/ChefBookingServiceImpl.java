@@ -190,7 +190,7 @@ public class ChefBookingServiceImpl implements ChefBookingService {
 
     @Override
     @Transactional
-    public void updateBookingStatus(Long bookingId, BookingStatus status, String chefEmail) {
+    public void updateBookingStatus(Long bookingId, BookingStatus status, String chefEmail, boolean force) {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new RuntimeException("Booking not found"));
 
@@ -278,11 +278,17 @@ public class ChefBookingServiceImpl implements ChefBookingService {
                 if (LocalDateTime.now().isBefore(completionTimeAllowed)) {
                     long minutesLeft = java.time.Duration.between(LocalDateTime.now(), completionTimeAllowed)
                             .toMinutes();
-                    throw new RuntimeException(
-                            "Chef, it seems you're finishing early! The booking duration is "
-                                    + booking.getDurationHours()
-                                    + " hours. Please continue the service for " + minutesLeft
-                                    + " more minutes. Thank you!");
+
+                    if (!force) {
+                        throw new RuntimeException(
+                                "Chef, it seems you're finishing early! The booking duration is "
+                                        + booking.getDurationHours()
+                                        + " hours. Please continue the service for " + minutesLeft
+                                        + " more minutes. Thank you!");
+                    } else {
+                        // Emergency Override Log
+                        logAudit(booking, "EMERGENCY_STOP", "Chef forced completion " + minutesLeft + " mins early.");
+                    }
                 }
             }
 

@@ -26,6 +26,12 @@ body {
     overflow-x: hidden;
 }
 
+/* Fix for dropdown options visibility */
+option {
+    color: #1a1a1a;
+    background-color: #ffffff;
+}
+
 .background-shapes {
     position: absolute;
     width: 100%;

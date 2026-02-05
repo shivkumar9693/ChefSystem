@@ -77,9 +77,10 @@ public interface BookingRepository extends JpaRepository<Booking, Long>, JpaSpec
 
         List<Booking> findByStatus(BookingStatus status);
 
-        @Query("SELECT SUM(b.totalAmount - COALESCE(b.serviceFee, 0) - COALESCE(b.taxAmount, 0)) FROM Booking b WHERE b.chef.email = :email AND b.status = 'COMPLETED'")
-        BigDecimal calculateTotalEarningsForChef(@Param("email") String email);
+        @Query("SELECT SUM(b.totalAmount - COALESCE(b.serviceFee, 0) - COALESCE(b.taxAmount, 0)) FROM Booking b WHERE b.chef.email = :email AND b.status = :status")
+        BigDecimal calculateTotalEarningsForChef(@Param("email") String email, @Param("status") BookingStatus status);
 
-        @Query("SELECT SUM(b.totalAmount - COALESCE(b.serviceFee, 0) - COALESCE(b.taxAmount, 0)) FROM Booking b WHERE b.chef.email = :email AND b.status IN ('ACCEPTED', 'PENDING')")
-        BigDecimal calculatePendingEarningsForChef(@Param("email") String email);
+        @Query("SELECT SUM(b.totalAmount - COALESCE(b.serviceFee, 0) - COALESCE(b.taxAmount, 0)) FROM Booking b WHERE b.chef.email = :email AND b.status IN :statuses")
+        BigDecimal calculatePendingEarningsForChef(@Param("email") String email,
+                        @Param("statuses") List<BookingStatus> statuses);
 }

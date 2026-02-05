@@ -53,10 +53,12 @@ public class ChefDashboardController {
     @PostMapping("/booking/{id}/status")
     public String updateBookingStatus(@PathVariable Long id,
             @RequestParam BookingStatus status,
+            @RequestParam(required = false, defaultValue = "false") boolean force,
+            @RequestParam(required = false) String reason,
             @AuthenticationPrincipal UserDetails userDetails,
             RedirectAttributes redirectAttributes) {
         try {
-            dashboardService.updateBookingStatus(id, status, userDetails.getUsername());
+            dashboardService.updateBookingStatus(id, status, userDetails.getUsername(), force, reason);
             redirectAttributes.addFlashAttribute("success", "Booking updated to " + status);
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());

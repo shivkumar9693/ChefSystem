@@ -29,11 +29,16 @@ public class ChefPayoutServiceImpl implements ChefPayoutService {
     public ChefEarningsDTO getEarningsSummary(String chefEmail) {
         ChefAccount chef = getChef(chefEmail);
 
-        BigDecimal totalRevenue = bookingRepository.calculateTotalEarningsForChef(chefEmail);
+        BigDecimal totalRevenue = bookingRepository.calculateTotalEarningsForChef(chefEmail,
+                com.chefsystem.entity.BookingStatus.COMPLETED);
         if (totalRevenue == null)
             totalRevenue = BigDecimal.ZERO;
 
-        BigDecimal pending = bookingRepository.calculatePendingEarningsForChef(chefEmail);
+        BigDecimal pending = bookingRepository.calculatePendingEarningsForChef(chefEmail, java.util.Arrays.asList(
+                com.chefsystem.entity.BookingStatus.ACCEPTED,
+                com.chefsystem.entity.BookingStatus.PENDING,
+                com.chefsystem.entity.BookingStatus.IN_PROGRESS,
+                com.chefsystem.entity.BookingStatus.SERVICE_DONE));
         if (pending == null)
             pending = BigDecimal.ZERO;
 

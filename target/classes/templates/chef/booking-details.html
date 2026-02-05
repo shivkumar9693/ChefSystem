@@ -267,6 +267,60 @@
     <script th:inline="javascript">
         /*<![CDATA[*/
         window.addEventListener('load', function () {
+            // --- ERROR MESSAGE HANDLING (TOAST) ---
+            var errorDiv = document.querySelector('.alert-error');
+            if (errorDiv) {
+                var text = errorDiv.innerText;
+                // Check if it's the specific "finishing early" message OR the deadlock message
+                if (text.includes("finishing early")) {
+                    // Style it as a toast
+                    errorDiv.style.position = 'fixed';
+                    errorDiv.style.top = '20px';
+                    errorDiv.style.left = '50%';
+                    errorDiv.style.transform = 'translateX(-50%)';
+                    errorDiv.style.zIndex = '9999';
+                    errorDiv.style.boxShadow = '0 10px 25px rgba(0,0,0,0.2)';
+                    errorDiv.style.minWidth = '320px';
+                    errorDiv.style.maxWidth = '80%';
+                    errorDiv.style.textAlign = 'center';
+                    errorDiv.style.borderRadius = '50px';
+                    errorDiv.style.background = '#0f172a'; // Dark clean background
+                    errorDiv.style.color = '#fff';
+                    errorDiv.style.border = '1px solid rgba(255,255,255,0.1)';
+                    errorDiv.style.backdropFilter = 'blur(10px)';
+
+                    // Auto-hide after 2.5 seconds
+                    setTimeout(function () {
+                        errorDiv.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                        errorDiv.style.opacity = '0';
+                        errorDiv.style.transform = 'translateX(-50%) translateY(-20px)'; // Slide up
+                        setTimeout(function () { errorDiv.remove(); }, 500);
+                    }, 2500);
+                }
+            }
+
+            // --- PREVENT DOUBLE SUBMISSION (DEADLOCK FIX) ---
+            document.querySelectorAll('form').forEach(function (form) {
+                form.addEventListener('submit', function () {
+                    var btn = this.querySelector('button');
+                    if (btn && !btn.disabled) {
+                        btn.disabled = true; // Use disabled property
+                        btn.style.opacity = '0.7';
+                        btn.style.cursor = 'not-allowed';
+                        var originalText = btn.innerText;
+                        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+                        // Safety timeout in case server doesn't respond (re-enable after 10s)
+                        setTimeout(function () {
+                            btn.disabled = false;
+                            btn.style.opacity = '1';
+                            btn.style.cursor = 'pointer';
+                            btn.innerText = originalText;
+                        }, 10000);
+                    }
+                });
+            });
+
             try {
                 // Safely fetch coordinates or default to 0
                 var custLat = /*[[${booking.customer.latitude}]]*/ 0;
