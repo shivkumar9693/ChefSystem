@@ -290,6 +290,48 @@ public class ChefBookingServiceImpl implements ChefBookingService {
                         // Emergency Override Log
                         logAudit(booking, "EMERGENCY_STOP",
                                 "Chef forced completion " + minutesLeft + " mins early. Reason: " + reason);
+
+                        // NEW: Calculate Pro-rated Adjustment
+                        long totalMinsExpected = (long) booking.getDurationHours() * 60;
+                        long actualMinsWorked = totalMinsExpected - minutesLeft;
+                        if (actualMinsWorked < 0)
+                            actualMinsWorked = 0;
+
+                        BigDecimal originalTotal = booking.getTotalAmount();
+
+                        // Pro-rate based on minutes: (Rate * mins / 60) + Fees + Tax
+                        BigDecimal hourlyRate = booking.getHourlyRate() != null ? booking.getHourlyRate()
+                                : BigDecimal.ZERO;
+                        BigDecimal subTotal = hourlyRate.multiply(new BigDecimal(actualMinsWorked))
+                                .divide(new BigDecimal("60"), 2, java.math.RoundingMode.HALF_UP);
+                        BigDecimal serviceFee = subTotal.multiply(SERVICE_FEE_PERCENTAGE).setScale(2,
+                                java.math.RoundingMode.HALF_UP);
+                        BigDecimal tax = subTotal.multiply(TAX_PERCENTAGE).setScale(2, java.math.RoundingMode.HALF_UP);
+                        BigDecimal newTotal = subTotal.add(serviceFee).add(tax);
+
+                        BigDecimal refundAmount = originalTotal.subtract(newTotal);
+
+                        if (refundAmount.compareTo(BigDecimal.ZERO) > 0) {
+                            // Update booking fields for final invoice
+                            booking.setServiceFee(serviceFee);
+                            booking.setTaxAmount(tax);
+                            booking.setTotalAmount(newTotal);
+
+                            logAudit(booking, "PRICE_ADJUSTMENT",
+                                    String.format("Early finish adjustment. Original: ₹%s, New: ₹%s. Refund Due: ₹%s",
+                                            originalTotal, newTotal, refundAmount));
+
+                            // Trigger partial refund if already paid
+                            if (booking.isPaid()) {
+                                try {
+                                    paymentService.processRefund(booking, refundAmount,
+                                            "Early completion partial refund (Reason: " + reason + ")");
+                                } catch (Exception e) {
+                                    logAudit(booking, "REFUND_FAILED",
+                                            "Failed to process partial refund: " + e.getMessage());
+                                }
+                            }
+                        }
                     }
                 }
             }
