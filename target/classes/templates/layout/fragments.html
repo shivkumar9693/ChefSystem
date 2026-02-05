@@ -98,6 +98,94 @@
     </script>
     <!-- END: Desktop-Only Guard -->
   </div>
+
+  <!-- Standardized Chef Sidebar -->
+  <nav th:fragment="chefSidebar(activePage)" class="sidebar" id="sidebar">
+    <h2 class="brand-logo" style="justify-content: space-between;">
+      👨‍🍳 ChefPortal
+      <span id="sidebarClose" style="cursor: pointer; display: none; font-size: 1.5rem;">&times;</span>
+    </h2>
+    <div class="sidebar-scroll-area">
+      <a th:href="@{/chef/dashboard}" class="nav-link" th:classappend="${activePage == 'dashboard' ? 'active' : ''}">📊
+        Dashboard</a>
+      <a th:href="@{/chef/dashboard#bookings-card}" class="nav-link"
+        th:classappend="${activePage == 'bookings' ? 'active' : ''}">📖 Bookings</a>
+      <a th:href="@{/chef/profile}" class="nav-link" th:classappend="${activePage == 'profile' ? 'active' : ''}">📝 My
+        Profile</a>
+      <a th:href="@{/chef/availability}" class="nav-link"
+        th:classappend="${activePage == 'availability' ? 'active' : ''}">📅 Availability</a>
+      <a href="/chef/profile#verification" class="nav-link"
+        th:classappend="${activePage == 'verification' ? 'active' : ''}">📑 Verification</a>
+      <a th:href="@{/chef/dashboard#menu-management}" class="nav-link"
+        th:classappend="${activePage == 'menu' ? 'active' : ''}">🍲 Menu Items</a>
+      <a th:href="@{/chef/payouts}" class="nav-link" th:classappend="${activePage == 'payouts' ? 'active' : ''}">💳
+        Payouts</a>
+      <a th:href="@{/chef/disputes}" class="nav-link" th:classappend="${activePage == 'disputes' ? 'active' : ''}">⚠️
+        Issues/Disputes</a>
+      <a th:href="@{/chef/reviews}" class="nav-link" th:classappend="${activePage == 'reviews' ? 'active' : ''}">⭐
+        Reviews</a>
+      <a th:href="@{/chef/notifications}" class="nav-link"
+        th:classappend="${activePage == 'notifications' ? 'active' : ''}">🔔 Notifications</a>
+      <a th:href="@{/chef/security}" class="nav-link" th:classappend="${activePage == 'security' ? 'active' : ''}">🔒
+        Security</a>
+    </div>
+    <div class="logout-container">
+      <form th:action="@{/chef/logout}" method="post">
+        <button type="submit" class="logout-btn">
+          <span>🚪</span> Logout
+        </button>
+      </form>
+    </div>
+  </nav>
+
+  <!-- Chef Mobile Toggle -->
+  <button th:fragment="chefMobileToggle" id="sidebarToggle"
+    style="position: fixed; top: 1.25rem; left: 1.25rem; z-index: 1001; display: none; background: #ea580c; border: none; border-radius: 12px; width: 44px; height: 44px; align-items: center; justify-content: center; box-shadow: 0 10px 15px -3px rgba(234, 88, 12, 0.4); cursor: pointer; transition: all 0.2s;">
+    <i class="fas fa-bars" style="color: white; font-size: 1.2rem;"></i>
+  </button>
+
+  <!-- Chef Sidebar Logic -->
+  <script th:fragment="chefSidebarScript">
+    document.addEventListener('DOMContentLoaded', function () {
+      const toggle = document.getElementById('sidebarToggle');
+      const close = document.getElementById('sidebarClose');
+      const sidebar = document.getElementById('sidebar');
+
+      function checkMobile() {
+        if (window.innerWidth <= 1024) {
+          if (toggle) toggle.style.display = 'flex';
+          if (close) close.style.display = 'block';
+        } else {
+          if (toggle) toggle.style.display = 'none';
+          if (close) close.style.display = 'none';
+          if (sidebar) sidebar.classList.remove('show');
+        }
+      }
+
+      window.addEventListener('resize', checkMobile);
+      checkMobile();
+
+      if (toggle && sidebar) {
+        toggle.addEventListener('click', () => {
+          sidebar.classList.toggle('show');
+        });
+      }
+
+      if (close && sidebar) {
+        close.addEventListener('click', () => {
+          sidebar.classList.remove('show');
+        });
+      }
+
+      document.addEventListener('click', (e) => {
+        if (window.innerWidth <= 1024 && sidebar && sidebar.classList.contains('show')) {
+          if (!sidebar.contains(e.target) && (!toggle || !toggle.contains(e.target))) {
+            sidebar.classList.remove('show');
+          }
+        }
+      });
+    });
+  </script>
 </body>
 
 </html>

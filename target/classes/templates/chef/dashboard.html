@@ -268,197 +268,246 @@
             cursor: pointer;
             text-decoration: underline;
         }
-
-        </head><body style="background: #fdf2f8;"><div th:replace="~{layout/fragments :: desktopGuard}"></div>< !-- Account Suspension Overlay --><div th:if="${chef.accountStatus.name() == 'SUSPENDED' || chef.accountStatus.name() == 'BANNED'}"
-        style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px);"><div style="background: white; padding: 3rem; border-radius: 1rem; text-align: center; max-width: 500px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);"><div style="font-size: 4rem; margin-bottom: 1rem;">⛔</div><h2 style="color: #ef4444; margin-bottom: 1rem; font-size: 1.8rem;">Account Suspended</h2><p style="color: #4b5563; margin-bottom: 2rem; font-size: 1.1rem; line-height: 1.6;">Your chef account has been <span th:text="${chef.accountStatus}">SUSPENDED</span>by the administration. <br>You cannot access the dashboard or receive bookings at this time. </p><form th:action="@{/chef/logout}" method="post"><button type="submit"
-        style="background: #dc2626; color: white; padding: 0.75rem 2rem; border-radius: 0.5rem; border: none; font-weight: 600; cursor: pointer; transition: background 0.2s;">Logout </button></form></div></div><div class="app-container">< !-- Sidebar --><nav class="sidebar" id="sidebar"><h2 class="brand-logo" style="justify-content: space-between;">👨‍🍳 ChefPortal <span id="sidebarClose"
-        style="cursor: pointer; display: none; font-size: 1.5rem;">&times;
-        </span></h2><div class="sidebar-scroll-area"><a th:href="@{/chef/dashboard}" class="nav-link active">📊 Dashboard</a><a th:href="@{/chef/dashboard#bookings-card}" class="nav-link">📖 Bookings</a><a th:href="@{/chef/profile}" class="nav-link">📝 My Profile</a><a th:href="@{/chef/availability}" class="nav-link">📅 Availability</a><a href="/chef/profile#verification" class="nav-link">📑 Verification</a><a th:href="@{/chef/dashboard#menu-management}" class="nav-link">🍲 Menu Items</a><a th:href="@{/chef/payouts}" class="nav-link">💳 Payouts</a><a th:href="@{/chef/disputes}" class="nav-link">⚠️ Issues/Disputes</a><a th:href="@{/chef/reviews}" class="nav-link">⭐ Reviews</a><a th:href="@{/chef/notifications}" class="nav-link">🔔 Notifications</a><a th:href="@{/chef/security}" class="nav-link">🔒 Security</a></div><div class="logout-container"><form th:action="@{/chef/logout}" method="post"><button type="submit" class="logout-btn"><span>🚪</span>Logout </button></form></div></nav>< !-- Mobile Menu Toggle --><button id="sidebarToggle"
-
-        style="position: fixed; top: 1.25rem; left: 1.25rem; z-index: 1001; display: none; background: #ea580c; border: none; border-radius: 12px; width: 44px; height: 44px; align-items: center; justify-content: center; box-shadow: 0 10px 15px -3px rgba(234, 88, 12, 0.4); cursor: pointer; transition: all 0.2s;"><i class="fas fa-bars" style="color: white; font-size: 1.2rem;"></i></button><script>document.addEventListener('DOMContentLoaded', function () {
-                const toggle=document.getElementById('sidebarToggle');
-                const close=document.getElementById('sidebarClose');
-                const sidebar=document.getElementById('sidebar');
-
-                function checkMobile() {
-                    if (window.innerWidth <=1024) {
-                        toggle.style.display='flex';
-                        if (close) close.style.display='block';
-                    }
-
-                    else {
-                        toggle.style.display='none';
-                        if (close) close.style.display='none';
-                        sidebar.classList.remove('show');
-                    }
-                }
-
-                window.addEventListener('resize', checkMobile);
-                checkMobile();
-
-                toggle.addEventListener('click', ()=> {
-                        sidebar.classList.toggle('show');
-                    });
-
-                if (close) {
-                    close.addEventListener('click', ()=> {
-                            sidebar.classList.remove('show');
-                        });
-                }
-
-                document.addEventListener('click', (e)=> {
-                        if (window.innerWidth <=1024 && sidebar.classList.contains('show')) {
-                            if ( !sidebar.contains(e.target) && !toggle.contains(e.target)) {
-                                sidebar.classList.remove('show');
-                            }
-                        }
-                    });
-            });
-        </script><main class="main-content">< !-- Top Nav with Availability Toggle and Profile --><div class="top-nav"
-        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: transparent;">< !-- LEFT: Welcome Text --><div style="flex: 1;"><h1 style="display: flex; align-items: center; gap: 0.75rem; margin: 0; font-size: 1.8rem; font-weight: 800; letter-spacing: -0.025em; color: #1f2937;">Welcome,
-        <span th:text="${chef.fullName}">Chef</span> ! </h1><p class="text-muted" style="margin-top: 0.25rem; font-size: 0.95rem;">Kitchen Operations Control Center</p>< !-- Not Verified Alert (Inline if plenty of space, or below) --><div th:if="${chef.accountStatus.name() != 'APPROVED'}"
-        style="margin-top: 0.75rem; padding: 6px 12px; background: #fff7ed; border: 1px solid #fdba74; border-radius: 6px; color: #c2410c; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.5rem; width: fit-content;"><i class="fas fa-exclamation-circle"></i><span th:if="${chef.accountStatus.name() == 'PENDING_APPROVAL'}">Verification Pending. You cannot accept orders yet.</span><span th:unless="${chef.accountStatus.name() == 'PENDING_APPROVAL'}">Verification Required. Status: <b th:text="${chef.accountStatus}">STATUS</b></span></div></div>< !-- RIGHT: Actions & Profile --><div style="display: flex; align-items: center; gap: 1.5rem;">< !-- Availability Toggle (Pill Shape) --><form th:action="@{/chef/availability}" method="post"
-        style="display: flex; background: #f3f4f6; padding: 4px; border-radius: 10px; border: 1px solid #e5e7eb;"><div class="availability-switch" th:each="status : ${availabilityStatuses}"><input type="radio" name="status" th:value="${status}" th:id="${'status-' + status}"
-        th:checked="${chef.availabilityStatus == status}" onchange="this.form.submit()"><label th:for="${'status-' + status}" th:text="${status}" th:styleappend="${chef.availabilityStatus == status ? 
-(status.name()=='AVAILABLE' ? 'background: #10b981; color: white; box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);' : (status.name()=='BUSY' ? 'background: #ef4444; color: white; box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3);' : 'background: #6b7280; color: white; box-shadow: 0 2px 4px rgba(107, 114, 128, 0.3);')) : 'color: #6b7280;'
-        }
-
-        ">
- AVAILABLE </label></div></form>< !-- Profile Circle with Badge --><div class="user-profile" style="position: relative;"><img th:src="${chef.profilePhotoUrl != null ? chef.profilePhotoUrl : 'https://ui-avatars.com/api/?name=' + chef.fullName + '&background=f97316&color=fff'}"
-        alt="Profile"
-        style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 3px solid white; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); cursor: pointer;"
-        onclick="window.location.href='/chef/profile'">< !-- Verified Badge (Top-Right) --><div th:if="${chef.accountStatus.name() == 'APPROVED'}"
-        style="position: absolute; top: 0; right: 0; background: #1d9bf0; border: 2.5px solid white; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); z-index: 10; transform: translate(20%, -20%);"><i class="fas fa-check" style="color: white; font-size: 11px; font-weight: 900;"></i></div></div></div></div>< !-- Notifications Area --><div th:if="${success}"
-        style="padding: 1rem; background: #dcfce7; color: #16a34a; border-radius: 12px; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; border: 1px solid #bbf7d0;"><i class="fas fa-check-circle"></i><span th:text="${success}"></span></div><div th:if="${error}"
-        style="padding: 1rem; background: #fee2e2; color: #ef4444; border-radius: 12px; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; border: 1px solid #fecaca;"><i class="fas fa-times-circle"></i><span th:text="${error}"></span></div>< !-- Promo Banners (9.1.9) --><div th:if="${!#lists.isEmpty(banners)}" class="promo-carousel-container mb-8"><div class="carousel-wrapper"><div th:each="banner, iter : ${banners}" class="carousel-item"
-        th:classappend="${iter.index == 0 ? 'active' : ''}"><a th:href="${banner.linkUrl != null ? banner.linkUrl : '#'}" target="_blank"><img th:src="${banner.imageUrl}" th:alt="${banner.title}" class="banner-img"><div class="banner-overlay"><h2 th:text="${banner.title}">Special Promotion</h2><p th:if="${banner.startDate != null and banner.endDate != null}"
-        style="color: #fbbf24; margin-top: 5px; font-weight: 600; font-size: 0.9rem;"
-        th:text="'Valid: ' + ${#temporals.format(banner.startDate, 'dd MMM')} + ' - ' + ${#temporals.format(banner.endDate, 'dd MMM')}"></p><p th:if="${banner.startDate == null and banner.endDate != null}"
-        style="color: #fbbf24; margin-top: 5px; font-weight: 600; font-size: 0.9rem;"
-
-        th:text="'Ends on: ' + ${#temporals.format(banner.endDate, 'dd MMM')}"></p></div></a></div></div><div th:if="${#lists.size(banners) > 1}" class="carousel-controls"><button class="carousel-btn prev" onclick="moveCarousel(-1)">❮</button><button class="carousel-btn next" onclick="moveCarousel(1)">❯</button></div></div><style>.promo-carousel-container {
-            position: relative;
-            width: 100%;
-            height: 250px;
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-            margin-bottom: 2rem;
-        }
-
-        .carousel-wrapper {
-            display: flex;
-            height: 100%;
-            transition: transform 0.5s ease-in-out;
-        }
-
-        .carousel-item {
-            min-width: 100%;
-            height: 100%;
-            position: relative;
-        }
-
-        .banner-img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .banner-overlay {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            padding: 2rem;
-            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
-            color: white;
-        }
-
-        .carousel-controls {
-            position: absolute;
-            top: 50%;
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            transform: translateY(-50%);
-            padding: 0 1rem;
-            pointer-events: none;
-        }
-
-        .carousel-btn {
-            background: rgba(255, 255, 255, 0.3);
-            border: none;
-            color: white;
-            padding: 1rem;
-            border-radius: 50%;
-            cursor: pointer;
-            pointer-events: auto;
-            backdrop-filter: blur(5px);
-            transition: 0.2s;
-        }
-
-        .carousel-btn:hover {
-            background: rgba(255, 255, 255, 0.5);
-        }
     </style>
+</head>
 
-    <script>
-        let currentSlide = 0;
-        function moveCarousel(direction) {
-            const wrapper = document.querySelector('.carousel-wrapper');
-            if (!wrapper) return; // Guard clause
-            const slides = document.querySelectorAll('.carousel-item');
-            if (slides.length === 0) return;
+<body>
+    <div th:replace="~{layout/fragments :: desktopGuard}"></div>
 
-            currentSlide = (currentSlide + direction + slides.length) % slides.length;
-            wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
-        }
-        // Auto-advance
-        setInterval(() => moveCarousel(1), 5000);
-    </script>
-
-    <!-- Earnings Overview (2.3) -->
-    <div class="dashboard-stats">
-        <div class="stat-card glass-card">
-            <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">💰</div>
-            <div class="stat-info">
-                <h3>Total Earnings</h3>
-                <p class="stat-value" th:text="${'₹' + #numbers.formatDecimal(earnings.totalRevenue, 1, 2)}">
-                    ₹0.00</p>
-                <small class="text-muted">Lifetime Net Income</small>
-            </div>
-        </div>
-        <div class="stat-card glass-card">
-            <div class="stat-icon" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">🏦</div>
-            <div class="stat-info">
-                <h3>Withdrawable</h3>
-                <p class="stat-value" th:text="${'₹' + #numbers.formatDecimal(earnings.withdrawable, 1, 2)}">
-                    ₹0.00</p>
-                <small class="text-muted">Available for Payout</small>
-            </div>
-        </div>
-        <div class="stat-card glass-card">
-            <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">⏳</div>
-            <div class="stat-info">
-                <h3>Pending Clearance</h3>
-                <p class="stat-value" th:text="${'₹' + #numbers.formatDecimal(earnings.pending, 1, 2)}">₹0.00
-                </p>
-            </div>
+    <!-- Account Suspension Overlay -->
+    <div th:if="${chef.accountStatus.name() == 'SUSPENDED' || chef.accountStatus.name() == 'BANNED'}"
+        style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+        <div
+            style="background: white; padding: 3rem; border-radius: 1rem; text-align: center; max-width: 500px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">⛔</div>
+            <h2 style="color: #ef4444; margin-bottom: 1rem; font-size: 1.8rem;">Account Suspended</h2>
+            <p style="color: #4b5563; margin-bottom: 2rem; font-size: 1.1rem; line-height: 1.6;">Your chef account has
+                been <span th:text="${chef.accountStatus}">SUSPENDED</span> by the administration. <br>You cannot access
+                the dashboard or receive bookings at this time. </p>
+            <form th:action="@{/chef/logout}" method="post">
+                <button type="submit"
+                    style="background: #dc2626; color: white; padding: 0.75rem 2rem; border-radius: 0.5rem; border: none; font-weight: 600; cursor: pointer; transition: background 0.2s;">
+                    Logout </button>
+            </form>
         </div>
     </div>
 
-    <!-- Recent Notifications Alert Box -->
-    <div th:if="${!#lists.isEmpty(recentNotifications)}"
-        style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem;">
-        <h3 style="font-size: 1.1rem; color: #374151; margin-bottom: 0.5rem;">🔔 Recent
-            Updates</h3>
-        <div th:each="notif : ${recentNotifications}" class="glass-card"
-            style="padding: 1rem; border-left: 4px solid transparent; display: flex; align-items: center; justify-content: space-between; background: white;"
-            th:styleappend="${(notif.title != null && #strings.startsWith(notif.title, '[SYSTEM]')) ? 'border-left-color: #ef4444; background: #fef2f2;' : 'border-left-color: #f59e0b;'}">
+    <div class="app-container">
+        <!-- Sidebar Fragment -->
+        <div th:replace="~{layout/fragments :: chefSidebar('dashboard')}"></div>
+        <!-- Mobile Menu Toggle Fragment -->
+        <div th:replace="~{layout/fragments :: chefMobileToggle}"></div>
+        <!-- Sidebar Script Fragment -->
+        <div th:replace="~{layout/fragments :: chefSidebarScript}"></div>
 
-            <div style="display: flex; gap: 1rem; align-items: center;">
-                <div style="width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;"
-                    th:style="${(notif.title != null && #strings.startsWith(notif.title, '[SYSTEM]')) ? 'background: #fee2e2; color: #ef4444;' : (notif.type != null ? 
+        <main class="main-content">
+            <!-- Top Nav with Availability Toggle and Profile -->
+            <div class="top-nav"
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: transparent;">
+                <!-- LEFT: Welcome Text -->
+                <div style="flex: 1;">
+                    <h1
+                        style="display: flex; align-items: center; gap: 0.75rem; margin: 0; font-size: 1.8rem; font-weight: 800; letter-spacing: -0.025em; color: #1f2937;">
+                        Welcome, <span th:text="${chef.fullName}">Chef</span> ! </h1>
+                    <p class="text-muted" style="margin-top: 0.25rem; font-size: 0.95rem;">Kitchen Operations Control
+                        Center</p>
+                    <!-- Not Verified Alert (Inline if plenty of space, or below) -->
+                    <div th:if="${chef.accountStatus.name() != 'APPROVED'}"
+                        style="margin-top: 0.75rem; padding: 6px 12px; background: #fff7ed; border: 1px solid #fdba74; border-radius: 6px; color: #c2410c; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.5rem; width: fit-content;">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span th:if="${chef.accountStatus.name() == 'PENDING_APPROVAL'}">Verification Pending. You
+                            cannot accept orders yet.</span>
+                        <span th:unless="${chef.accountStatus.name() == 'PENDING_APPROVAL'}">Verification Required.
+                            Status: <b th:text="${chef.accountStatus}">STATUS</b></span>
+                    </div>
+                </div>
+                <!-- RIGHT: Actions & Profile -->
+                <div style="display: flex; align-items: center; gap: 1.5rem;">
+                    <!-- Availability Toggle (Pill Shape) -->
+                    <form th:action="@{/chef/availability}" method="post"
+                        style="display: flex; background: #f3f4f6; padding: 4px; border-radius: 10px; border: 1px solid #e5e7eb;">
+                        <div class="availability-switch" th:each="status : ${availabilityStatuses}">
+                            <input type="radio" name="status" th:value="${status}" th:id="${'status-' + status}"
+                                th:checked="${chef.availabilityStatus == status}" onchange="this.form.submit()">
+                            <label th:for="${'status-' + status}" th:text="${status}"
+                                th:styleappend="${chef.availabilityStatus == status ? (status.name()=='AVAILABLE' ? 'background: #10b981; color: white; box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);' : (status.name()=='BUSY' ? 'background: #ef4444; color: white; box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3);' : 'background: #6b7280; color: white; box-shadow: 0 2px 4px rgba(107, 114, 128, 0.3);')) : 'color: #6b7280;'}">
+                                AVAILABLE
+                            </label>
+                        </div>
+                    </form>
+                    <!-- Profile Circle with Badge -->
+                    <div class="user-profile" style="position: relative;"><img
+                            th:src="${chef.profilePhotoUrl != null ? chef.profilePhotoUrl : 'https://ui-avatars.com/api/?name=' + chef.fullName + '&background=f97316&color=fff'}"
+                            alt="Profile"
+                            style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 3px solid white; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); cursor: pointer;"
+                            onclick="window.location.href='/chef/profile'">
+                        <!-- Verified Badge (Top-Right) -->
+                        <div th:if="${chef.accountStatus.name() == 'APPROVED'}"
+                            style="position: absolute; top: 0; right: 0; background: #1d9bf0; border: 2.5px solid white; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); z-index: 10; transform: translate(20%, -20%);">
+                            <i class="fas fa-check" style="color: white; font-size: 11px; font-weight: 900;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Notifications Area -->
+            <div th:if="${success}"
+                style="padding: 1rem; background: #dcfce7; color: #16a34a; border-radius: 12px; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; border: 1px solid #bbf7d0;">
+                <i class="fas fa-check-circle"></i><span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}"
+                style="padding: 1rem; background: #fee2e2; color: #ef4444; border-radius: 12px; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; border: 1px solid #fecaca;">
+                <i class="fas fa-times-circle"></i><span th:text="${error}"></span>
+            </div>
+            < !-- Promo Banners (9.1.9) -->
+                <div th:if="${!#lists.isEmpty(banners)}" class="promo-carousel-container mb-8">
+                    <div class="carousel-wrapper">
+                        <div th:each="banner, iter : ${banners}" class="carousel-item"
+                            th:classappend="${iter.index == 0 ? 'active' : ''}"><a
+                                th:href="${banner.linkUrl != null ? banner.linkUrl : '#'}" target="_blank"><img
+                                    th:src="${banner.imageUrl}" th:alt="${banner.title}" class="banner-img">
+                                <div class="banner-overlay">
+                                    <h2 th:text="${banner.title}">Special Promotion</h2>
+                                    <p th:if="${banner.startDate != null and banner.endDate != null}"
+                                        style="color: #fbbf24; margin-top: 5px; font-weight: 600; font-size: 0.9rem;"
+                                        th:text="'Valid: ' + ${#temporals.format(banner.startDate, 'dd MMM')} + ' - ' + ${#temporals.format(banner.endDate, 'dd MMM')}">
+                                    </p>
+                                    <p th:if="${banner.startDate == null and banner.endDate != null}"
+                                        style="color: #fbbf24; margin-top: 5px; font-weight: 600; font-size: 0.9rem;"
+                                        th:text="'Ends on: ' + ${#temporals.format(banner.endDate, 'dd MMM')}"></p>
+                                </div>
+                            </a></div>
+                    </div>
+                    <div th:if="${#lists.size(banners) > 1}" class="carousel-controls"><button class="carousel-btn prev"
+                            onclick="moveCarousel(-1)">❮</button><button class="carousel-btn next"
+                            onclick="moveCarousel(1)">❯</button></div>
+                </div>
+                <style>
+                    .promo-carousel-container {
+                        position: relative;
+                        width: 100%;
+                        height: 250px;
+                        border-radius: 16px;
+                        overflow: hidden;
+                        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+                        margin-bottom: 2rem;
+                    }
+
+                    .carousel-wrapper {
+                        display: flex;
+                        height: 100%;
+                        transition: transform 0.5s ease-in-out;
+                    }
+
+                    .carousel-item {
+                        min-width: 100%;
+                        height: 100%;
+                        position: relative;
+                    }
+
+                    .banner-img {
+                        width: 100%;
+                        height: 100%;
+                        object-fit: cover;
+                    }
+
+                    .banner-overlay {
+                        position: absolute;
+                        bottom: 0;
+                        left: 0;
+                        right: 0;
+                        padding: 2rem;
+                        background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+                        color: white;
+                    }
+
+                    .carousel-controls {
+                        position: absolute;
+                        top: 50%;
+                        width: 100%;
+                        display: flex;
+                        justify-content: space-between;
+                        transform: translateY(-50%);
+                        padding: 0 1rem;
+                        pointer-events: none;
+                    }
+
+                    .carousel-btn {
+                        background: rgba(255, 255, 255, 0.3);
+                        border: none;
+                        color: white;
+                        padding: 1rem;
+                        border-radius: 50%;
+                        cursor: pointer;
+                        pointer-events: auto;
+                        backdrop-filter: blur(5px);
+                        transition: 0.2s;
+                    }
+
+                    .carousel-btn:hover {
+                        background: rgba(255, 255, 255, 0.5);
+                    }
+                </style>
+
+                <script>
+                    let currentSlide = 0;
+                    function moveCarousel(direction) {
+                        const wrapper = document.querySelector('.carousel-wrapper');
+                        if (!wrapper) return; // Guard clause
+                        const slides = document.querySelectorAll('.carousel-item');
+                        if (slides.length === 0) return;
+
+                        currentSlide = (currentSlide + direction + slides.length) % slides.length;
+                        wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+                    }
+                    // Auto-advance
+                    setInterval(() => moveCarousel(1), 5000);
+                </script>
+
+                <!-- Earnings Overview (2.3) -->
+                <div class="dashboard-stats">
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">💰</div>
+                        <div class="stat-info">
+                            <h3>Total Earnings</h3>
+                            <p class="stat-value"
+                                th:text="${'₹' + #numbers.formatDecimal(earnings.totalRevenue, 1, 2)}">
+                                ₹0.00</p>
+                            <small class="text-muted">Lifetime Net Income</small>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">🏦</div>
+                        <div class="stat-info">
+                            <h3>Withdrawable</h3>
+                            <p class="stat-value"
+                                th:text="${'₹' + #numbers.formatDecimal(earnings.withdrawable, 1, 2)}">
+                                ₹0.00</p>
+                            <small class="text-muted">Available for Payout</small>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">⏳</div>
+                        <div class="stat-info">
+                            <h3>Pending Clearance</h3>
+                            <p class="stat-value" th:text="${'₹' + #numbers.formatDecimal(earnings.pending, 1, 2)}">
+                                ₹0.00
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Notifications Alert Box -->
+                <div th:if="${!#lists.isEmpty(recentNotifications)}"
+                    style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                    <h3 style="font-size: 1.1rem; color: #374151; margin-bottom: 0.5rem;">🔔 Recent
+                        Updates</h3>
+                    <div th:each="notif : ${recentNotifications}" class="glass-card"
+                        style="padding: 1rem; border-left: 4px solid transparent; display: flex; align-items: center; justify-content: space-between; background: white;"
+                        th:styleappend="${(notif.title != null && #strings.startsWith(notif.title, '[SYSTEM]')) ? 'border-left-color: #ef4444; background: #fef2f2;' : 'border-left-color: #f59e0b;'}">
+
+                        <div style="display: flex; gap: 1rem; align-items: center;">
+                            <div style="width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;"
+                                th:style="${(notif.title != null && #strings.startsWith(notif.title, '[SYSTEM]')) ? 'background: #fee2e2; color: #ef4444;' : (notif.type != null ? 
                     (notif.type.name() == 'BOOKING_REQUEST' ? 'background: #e0f2fe; color: #0284c7;' : 
                     (notif.type.name() == 'BOOKING_ACCEPTED' ? 'background: #dcfce7; color: #16a34a;' : 
                     (notif.type.name() == 'BOOKING_REJECTED' ? 'background: #fee2e2; color: #ef4444;' : 
@@ -467,272 +516,286 @@
                     (notif.type.name() == 'FINANCIAL' ? 'background: #fffbe6; color: #d97706;' : 
                     'background: #fef3c7; color: #d97706;')))))) : 'background: #fef3c7; color: #d97706;') }">
 
-                    <i th:if="${notif.title != null && #strings.startsWith(notif.title, '[SYSTEM]')}"
-                        class="fas fa-exclamation-triangle"></i>
+                                <i th:if="${notif.title != null && #strings.startsWith(notif.title, '[SYSTEM]')}"
+                                    class="fas fa-exclamation-triangle"></i>
 
-                    <th:block th:unless="${notif.title != null && #strings.startsWith(notif.title, '[SYSTEM]')}">
-                        <i th:if="${notif.type != null && notif.type.name() == 'BOOKING_REQUEST'}"
-                            class="fas fa-concierge-bell"></i>
-                        <i th:if="${notif.type != null && notif.type.name() == 'BOOKING_ACCEPTED'}"
-                            class="fas fa-check-circle"></i>
-                        <i th:if="${notif.type != null && notif.type.name() == 'BOOKING_REJECTED'}"
-                            class="fas fa-times-circle"></i>
-                        <i th:if="${notif.type != null && notif.type.name() == 'PAYMENT_RECEIVED'}"
-                            class="fas fa-rupee-sign"></i>
-                        <i th:if="${notif.type != null && notif.type.name() == 'VERIFICATION_UPDATE'}"
-                            class="fas fa-user-shield"></i>
-                        <i th:if="${notif.type != null && notif.type.name() == 'SYSTEM'}"
-                            class="fas fa-info-circle"></i>
-                        <i th:if="${notif.type != null && notif.type.name() == 'FINANCIAL'}" class="fas fa-wallet"></i>
-                        <i th:if="${notif.type == null}" class="fas fa-bell"></i>
-                    </th:block>
+                                <th:block
+                                    th:unless="${notif.title != null && #strings.startsWith(notif.title, '[SYSTEM]')}">
+                                    <i th:if="${notif.type != null && notif.type.name() == 'BOOKING_REQUEST'}"
+                                        class="fas fa-concierge-bell"></i>
+                                    <i th:if="${notif.type != null && notif.type.name() == 'BOOKING_ACCEPTED'}"
+                                        class="fas fa-check-circle"></i>
+                                    <i th:if="${notif.type != null && notif.type.name() == 'BOOKING_REJECTED'}"
+                                        class="fas fa-times-circle"></i>
+                                    <i th:if="${notif.type != null && notif.type.name() == 'PAYMENT_RECEIVED'}"
+                                        class="fas fa-rupee-sign"></i>
+                                    <i th:if="${notif.type != null && notif.type.name() == 'VERIFICATION_UPDATE'}"
+                                        class="fas fa-user-shield"></i>
+                                    <i th:if="${notif.type != null && notif.type.name() == 'SYSTEM'}"
+                                        class="fas fa-info-circle"></i>
+                                    <i th:if="${notif.type != null && notif.type.name() == 'FINANCIAL'}"
+                                        class="fas fa-wallet"></i>
+                                    <i th:if="${notif.type == null}" class="fas fa-bell"></i>
+                                </th:block>
+                            </div>
+                            <div>
+                                <div style="font-weight: 600; font-size: 0.95rem; color: #1f2937;"
+                                    th:text="${(notif.title != null && notif.title.startsWith('[SYSTEM]')) ? #strings.replace(notif.title, '[SYSTEM]', '').trim() : notif.title}">
+                                    Title</div>
+                                <div style="font-size: 0.85rem; color: #6b7280;" th:text="${notif.message}">Message
+                                </div>
+                            </div>
+                        </div>
+                        <a th:if="${notif.actionUrl}" th:href="${notif.actionUrl}"
+                            style="font-size: 0.85rem; color: #2563eb; text-decoration: none;">View</a>
+                    </div>
                 </div>
-                <div>
-                    <div style="font-weight: 600; font-size: 0.95rem; color: #1f2937;"
-                        th:text="${(notif.title != null && notif.title.startsWith('[SYSTEM]')) ? #strings.replace(notif.title, '[SYSTEM]', '').trim() : notif.title}">
-                        Title</div>
-                    <div style="font-size: 0.85rem; color: #6b7280;" th:text="${notif.message}">Message</div>
-                </div>
-            </div>
-            <a th:if="${notif.actionUrl}" th:href="${notif.actionUrl}"
-                style="font-size: 0.85rem; color: #2563eb; text-decoration: none;">View</a>
-        </div>
-    </div>
 
-    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem;">
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem;">
 
-        <!-- Upcoming Bookings (2.1) -->
-        <div class="glass-card" style="padding: 1.5rem; position: relative; overflow: visible;" id="bookings-card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                <h3>📅 Active & Upcoming Bookings</h3>
-                <span class="text-muted" th:text="${upcomingBookings.size() + ' Active'}">0
-                    Active</span>
-            </div>
+                    <!-- Upcoming Bookings (2.1) -->
+                    <div class="glass-card" style="padding: 1.5rem; position: relative; overflow: visible;"
+                        id="bookings-card">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                            <h3>📅 Active & Upcoming Bookings</h3>
+                            <span class="text-muted" th:text="${upcomingBookings.size() + ' Active'}">0
+                                Active</span>
+                        </div>
 
-            <!-- Scroll Buttons -->
-            <button class="scroll-btn left" onclick="scrollTable(-1)">
-                <i class="fas fa-chevron-left"></i>
-            </button>
-            <button class="scroll-btn right" onclick="scrollTable(1)">
-                <i class="fas fa-chevron-right"></i>
-            </button>
+                        <!-- Scroll Buttons -->
+                        <button class="scroll-btn left" onclick="scrollTable(-1)">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="scroll-btn right" onclick="scrollTable(1)">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
 
-            <div id="booking-table-container" style="overflow-x: auto; scroll-behavior: smooth;">
-                <table style="width: 100%; border-collapse: collapse;">
-                    <thead>
-                        <tr style="text-align: left; border-bottom: 1px solid #eee;">
-                            <th style="padding: 0.8rem; white-space: nowrap;">Date/Time</th>
-                            <th style="padding: 0.8rem; white-space: nowrap;">Customer</th>
-                            <th style="padding: 0.8rem; white-space: nowrap;">Cuisine</th>
-                            <th style="padding: 0.8rem; white-space: nowrap;">Status</th>
-                            <th style="padding: 0.8rem; white-space: nowrap;">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:if="${upcomingBookings.empty}">
-                            <td colspan="5" style="text-align: center; padding: 2rem; color: #888;">
-                                No upcoming bookings found.
-                            </td>
-                        </tr>
-                        <tr th:each="booking : ${upcomingBookings}" style="border-bottom: 1px solid #f9fafb;">
-                            <td style="padding: 0.8rem;">
-                                <div style="font-weight: 600;"
-                                    th:text="${#temporals.format(booking.bookingDate, 'dd MMM')}">
-                                    12 Oct</div>
-                                <div style="font-size: 0.85rem; color: #666;" th:text="${booking.startTime}">
-                                    14:00</div>
-                            </td>
-                            <td style="padding: 0.8rem;" th:text="${booking.customer.fullName}">Customer Name
-                            </td>
-                            <td style="padding: 0.8rem;">Booking</td>
-                            <td style="padding: 0.8rem;">
-                                <div style="display: flex; flex-direction: column; gap: 4px;">
-                                    <span th:class="'status-badge ' + 'status-' + ${booking.status}"
-                                        th:text="${booking.status.name() == 'SERVICE_DONE' ? 'Awaiting Confirmation' : booking.status}">PENDING</span>
-                                    <span th:if="${booking.paid}"
-                                        style="font-size: 0.7rem; background: #dcfce7; color: #16a34a; padding: 2px 6px; border-radius: 4px; font-weight: bold; width: fit-content;">
-                                        <i class="fas fa-check-circle"></i> PAID
+                        <div id="booking-table-container" style="overflow-x: auto; scroll-behavior: smooth;">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr style="text-align: left; border-bottom: 1px solid #eee;">
+                                        <th style="padding: 0.8rem; white-space: nowrap;">Date/Time</th>
+                                        <th style="padding: 0.8rem; white-space: nowrap;">Customer</th>
+                                        <th style="padding: 0.8rem; white-space: nowrap;">Cuisine</th>
+                                        <th style="padding: 0.8rem; white-space: nowrap;">Status</th>
+                                        <th style="padding: 0.8rem; white-space: nowrap;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:if="${upcomingBookings.empty}">
+                                        <td colspan="5" style="text-align: center; padding: 2rem; color: #888;">
+                                            No upcoming bookings found.
+                                        </td>
+                                    </tr>
+                                    <tr th:each="booking : ${upcomingBookings}"
+                                        style="border-bottom: 1px solid #f9fafb;">
+                                        <td style="padding: 0.8rem;">
+                                            <div style="font-weight: 600;"
+                                                th:text="${#temporals.format(booking.bookingDate, 'dd MMM')}">
+                                                12 Oct</div>
+                                            <div style="font-size: 0.85rem; color: #666;"
+                                                th:text="${booking.startTime}">
+                                                14:00</div>
+                                        </td>
+                                        <td style="padding: 0.8rem;" th:text="${booking.customer.fullName}">Customer
+                                            Name
+                                        </td>
+                                        <td style="padding: 0.8rem;">Booking</td>
+                                        <td style="padding: 0.8rem;">
+                                            <div style="display: flex; flex-direction: column; gap: 4px;">
+                                                <span th:class="'status-badge ' + 'status-' + ${booking.status}"
+                                                    th:text="${booking.status.name() == 'SERVICE_DONE' ? 'Awaiting Confirmation' : booking.status}">PENDING</span>
+                                                <span th:if="${booking.paid}"
+                                                    style="font-size: 0.7rem; background: #dcfce7; color: #16a34a; padding: 2px 6px; border-radius: 4px; font-weight: bold; width: fit-content;">
+                                                    <i class="fas fa-check-circle"></i> PAID
+                                                </span>
+                                                <span th:unless="${booking.paid}"
+                                                    style="font-size: 0.7rem; background: #fee2e2; color: #ef4444; padding: 2px 6px; border-radius: 4px; font-weight: bold; width: fit-content;">
+                                                    <i class="fas fa-clock"></i> UNPAID
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td style="padding: 0.8rem;">
+                                            <!-- Actions based on Status -->
+                                            <form th:if="${booking.status.name() == 'PENDING'}"
+                                                th:action="@{/chef/booking/{id}/status(id=${booking.id})}"
+                                                method="post">
+                                                <input type="hidden" name="status" value="ACCEPTED">
+                                                <button type="submit" class="btn-action btn-accept"><i
+                                                        class="fas fa-check"></i>
+                                                    Accept</button>
+                                            </form>
+
+                                            <form th:if="${booking.status.name() == 'ACCEPTED'}"
+                                                th:action="@{/chef/booking/{id}/status(id=${booking.id})}"
+                                                method="post">
+                                                <input type="hidden" name="status" value="IN_PROGRESS">
+                                                <button type="submit" class="btn-action btn-start"><i
+                                                        class="fas fa-play"></i>
+                                                    Start</button>
+                                            </form>
+
+                                            <form th:if="${booking.status.name() == 'IN_PROGRESS'}"
+                                                th:action="@{/chef/booking/{id}/status(id=${booking.id})}" method="post"
+                                                th:id="'complete-form-' + ${booking.id}">
+                                                <input type="hidden" name="status" value="COMPLETED">
+                                                <button type="button" class="btn-action btn-complete"
+                                                    th:data-id="${booking.id}" th:data-date="${booking.bookingDate}"
+                                                    th:data-start="${booking.startTime}"
+                                                    th:data-actual-start="${booking.actualStartTime}"
+                                                    th:data-duration="${booking.durationHours != null ? booking.durationHours : 2}"
+                                                    onclick="checkCompletion(this)">
+                                                    <i class="fas fa-flag-checkered"></i> Complete
+                                                </button>
+                                            </form>
+
+                                            <div th:if="${booking.status.name() == 'SERVICE_DONE'}"
+                                                style="font-size: 0.8rem; color: #4338ca; font-style: italic;">
+                                                Waiting for Customer...
+                                            </div>
+
+                                            <a th:href="@{/chef/booking/{id}(id=${booking.id})}"
+                                                class="btn-action btn-view" style="margin-top: 4px;">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Past Bookings / History (2.2) -->
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <h3>📜 History</h3>
+                        <div style="margin-top: 1rem; max-height: 400px; overflow-y: auto;">
+                            <div th:if="${pastBookings.empty}" style="text-align: center; color: #888; padding: 1rem;">
+                                No completed bookings yet.
+                            </div>
+                            <div th:each="booking : ${pastBookings}"
+                                style="padding: 1rem; border-bottom: 1px solid #eee; margin-bottom: 0.5rem;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                    <strong>Booking</strong>
+                                    <span class="text-muted"
+                                        th:text="${#temporals.format(booking.bookingDate, 'dd MMM yyyy')}">Date</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span>
+                                        Earnings: <strong style="color: #16a34a;"
+                                            th:text="${'₹' + (booking.totalAmount.subtract(booking.serviceFee != null ? booking.serviceFee : 0))}">₹500</strong>
                                     </span>
-                                    <span th:unless="${booking.paid}"
-                                        style="font-size: 0.7rem; background: #fee2e2; color: #ef4444; padding: 2px 6px; border-radius: 4px; font-weight: bold; width: fit-content;">
-                                        <i class="fas fa-clock"></i> UNPAID
+                                    <span class="status-badge status-COMPLETED">Completed</span>
+                                </div>
+                                <!-- Future: Show Review here if exists -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- New Sections to fix Sidebar Links (FR-2.5, FR-2.6) -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+
+                        <!-- Document Verification Section (id="doc-verification") -->
+                        <div class="glass-card" id="doc-verification" style="padding: 2rem; scroll-margin-top: 2rem;">
+                            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                                <div
+                                    style="width: 48px; height: 48px; border-radius: 12px; background: #fdf2f8; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                                    📑</div>
+                                <h3 style="margin: 0;">Identity Verification</h3>
+                            </div>
+
+                            <div th:if="${chef.accountStatus.name() == 'APPROVED'}"
+                                style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 1rem; border-radius: 0.75rem; color: #166534; font-size: 0.95rem;">
+                                <div
+                                    style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; margin-bottom: 0.25rem;">
+                                    <i class="fas fa-check-circle"></i> Verified Account
+                                </div>
+                                Your documents have been verified. You have full access to all features.
+                            </div>
+
+                            <div th:if="${chef.accountStatus.name() == 'PENDING_APPROVAL'}"
+                                style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 1rem; border-radius: 0.75rem; color: #1e40af; font-size: 0.95rem;">
+                                <div
+                                    style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; margin-bottom: 0.25rem;">
+                                    <i class="fas fa-clock"></i> Verification Pending
+                                </div>
+                                Our team is currently reviewing your documents. This usually takes 24-48
+                                hours.
+                            </div>
+
+                            <div th:if="${chef.accountStatus.name() == 'REJECTED' or chef.accountStatus.name() == 'DOCUMENTS_REQUIRED'}"
+                                style="background: #fef2f2; border: 1px solid #fecaca; padding: 1rem; border-radius: 0.75rem; color: #991b1b; font-size: 0.95rem;">
+                                <div
+                                    style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; margin-bottom: 0.25rem;">
+                                    <i class="fas fa-exclamation-triangle"></i> Action Required
+                                </div>
+                                Please re-upload your valid government ID proof or certifications to
+                                continue.
+                                <button onclick="window.location.href='/chef/profile#verification'"
+                                    style="margin-top: 1rem; width: 100%; background: #ef4444; color: white; border: none; padding: 0.6rem; border-radius: 6px; font-weight: 600; cursor: pointer;">Upload
+                                    Documents</button>
+                            </div>
+
+                            <ul style="margin-top: 1.5rem; color: #6b7280; font-size: 0.9rem; padding-left: 1.2rem;">
+                                <li style="margin-bottom: 0.5rem;">Government Issued ID
+                                    (Aadhar/PAN/Passport)</li>
+                                <li>Food Safety & Hygiene Certification</li>
+                            </ul>
+                        </div>
+
+                        <!-- Menu Management Overview (id="menu-management") -->
+                        <div class="glass-card" id="menu-management" style="padding: 2rem; scroll-margin-top: 2rem;">
+                            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                                <div
+                                    style="width: 48px; height: 48px; border-radius: 12px; background: #fff7ed; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                                    🍲</div>
+                                <h3 style="margin: 0;">Menu Selection</h3>
+                            </div>
+
+                            <div style="margin-bottom: 1.5rem;">
+                                <h4
+                                    style="font-size: 0.9rem; text-transform: uppercase; color: #9ca3af; letter-spacing: 0.05em; margin-bottom: 0.75rem;">
+                                    Active Specialties</h4>
+                                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                                    <span th:if="${chef.specialties == null || chef.specialties.isEmpty()}"
+                                        class="text-muted">No
+                                        specialties added yet.</span>
+                                    <span
+                                        th:each="spec : ${#strings.arraySplit(chef.specialties != null ? chef.specialties : '', ',')}"
+                                        style="background: #fdf2f8; color: #ea580c; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; border: 1px solid #ffedd5;"
+                                        th:text="${spec.trim()}">
+                                        Italian
                                     </span>
                                 </div>
-                            </td>
-                            <td style="padding: 0.8rem;">
-                                <!-- Actions based on Status -->
-                                <form th:if="${booking.status.name() == 'PENDING'}"
-                                    th:action="@{/chef/booking/{id}/status(id=${booking.id})}" method="post">
-                                    <input type="hidden" name="status" value="ACCEPTED">
-                                    <button type="submit" class="btn-action btn-accept"><i class="fas fa-check"></i>
-                                        Accept</button>
-                                </form>
+                            </div>
 
-                                <form th:if="${booking.status.name() == 'ACCEPTED'}"
-                                    th:action="@{/chef/booking/{id}/status(id=${booking.id})}" method="post">
-                                    <input type="hidden" name="status" value="IN_PROGRESS">
-                                    <button type="submit" class="btn-action btn-start"><i class="fas fa-play"></i>
-                                        Start</button>
-                                </form>
-
-                                <form th:if="${booking.status.name() == 'IN_PROGRESS'}"
-                                    th:action="@{/chef/booking/{id}/status(id=${booking.id})}" method="post"
-                                    th:id="'complete-form-' + ${booking.id}">
-                                    <input type="hidden" name="status" value="COMPLETED">
-                                    <button type="button" class="btn-action btn-complete" th:data-id="${booking.id}"
-                                        th:data-date="${booking.bookingDate}" th:data-start="${booking.startTime}"
-                                        th:data-actual-start="${booking.actualStartTime}"
-                                        th:data-duration="${booking.durationHours != null ? booking.durationHours : 2}"
-                                        onclick="checkCompletion(this)">
-                                        <i class="fas fa-flag-checkered"></i> Complete
-                                    </button>
-                                </form>
-
-                                <div th:if="${booking.status.name() == 'SERVICE_DONE'}"
-                                    style="font-size: 0.8rem; color: #4338ca; font-style: italic;">
-                                    Waiting for Customer...
+                            <div
+                                style="background: #f9fafb; border-radius: 0.75rem; padding: 1rem; display: flex; align-items: center; justify-content: space-between;">
+                                <div>
+                                    <div style="font-weight: 700; color: #374151;">DISH GALLERY</div>
+                                    <div style="font-size: 0.85rem; color: #6b7280;">Manage your food
+                                        photos</div>
                                 </div>
-
-                                <a th:href="@{/chef/booking/{id}(id=${booking.id})}" class="btn-action btn-view"
-                                    style="margin-top: 4px;">
-                                    <i class="fas fa-eye"></i> View
+                                <a th:href="@{/chef/profile#gallery}" class="btn-action btn-view">
+                                    <i class="fas fa-images"></i> Manage
                                 </a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                            </div>
 
-        <!-- Past Bookings / History (2.2) -->
-        <div class="glass-card" style="padding: 1.5rem;">
-            <h3>📜 History</h3>
-            <div style="margin-top: 1rem; max-height: 400px; overflow-y: auto;">
-                <div th:if="${pastBookings.empty}" style="text-align: center; color: #888; padding: 1rem;">
-                    No completed bookings yet.
-                </div>
-                <div th:each="booking : ${pastBookings}"
-                    style="padding: 1rem; border-bottom: 1px solid #eee; margin-bottom: 0.5rem;">
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
-                        <strong>Booking</strong>
-                        <span class="text-muted"
-                            th:text="${#temporals.format(booking.bookingDate, 'dd MMM yyyy')}">Date</span>
+                            <button onclick="window.location.href='/chef/profile'" class="btn-action btn-complete"
+                                style="margin-top: 1.5rem; width: 100%; padding: 0.8rem; font-size: 1rem;">
+                                <i class="fas fa-utensils"></i> Edit Menu & Cuisines
+                            </button>
+                        </div>
+
+                        <script>
+                            function scrollTable(direction) {
+                                const container = document.getElementById('booking-table-container');
+                                const scrollAmount = 250;
+                                container.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+                            }
+                        </script>
+
                     </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span>
-                            Earnings: <strong style="color: #16a34a;"
-                                th:text="${'₹' + (booking.totalAmount.subtract(booking.serviceFee != null ? booking.serviceFee : 0))}">₹500</strong>
-                        </span>
-                        <span class="status-badge status-COMPLETED">Completed</span>
-                    </div>
-                    <!-- Future: Show Review here if exists -->
-                </div>
-            </div>
-        </div>
-
-        <!-- New Sections to fix Sidebar Links (FR-2.5, FR-2.6) -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
-
-            <!-- Document Verification Section (id="doc-verification") -->
-            <div class="glass-card" id="doc-verification" style="padding: 2rem; scroll-margin-top: 2rem;">
-                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
-                    <div
-                        style="width: 48px; height: 48px; border-radius: 12px; background: #fdf2f8; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
-                        📑</div>
-                    <h3 style="margin: 0;">Identity Verification</h3>
-                </div>
-
-                <div th:if="${chef.accountStatus.name() == 'APPROVED'}"
-                    style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 1rem; border-radius: 0.75rem; color: #166534; font-size: 0.95rem;">
-                    <div
-                        style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; margin-bottom: 0.25rem;">
-                        <i class="fas fa-check-circle"></i> Verified Account
-                    </div>
-                    Your documents have been verified. You have full access to all features.
-                </div>
-
-                <div th:if="${chef.accountStatus.name() == 'PENDING_APPROVAL'}"
-                    style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 1rem; border-radius: 0.75rem; color: #1e40af; font-size: 0.95rem;">
-                    <div
-                        style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; margin-bottom: 0.25rem;">
-                        <i class="fas fa-clock"></i> Verification Pending
-                    </div>
-                    Our team is currently reviewing your documents. This usually takes 24-48
-                    hours.
-                </div>
-
-                <div th:if="${chef.accountStatus.name() == 'REJECTED' or chef.accountStatus.name() == 'DOCUMENTS_REQUIRED'}"
-                    style="background: #fef2f2; border: 1px solid #fecaca; padding: 1rem; border-radius: 0.75rem; color: #991b1b; font-size: 0.95rem;">
-                    <div
-                        style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; margin-bottom: 0.25rem;">
-                        <i class="fas fa-exclamation-triangle"></i> Action Required
-                    </div>
-                    Please re-upload your valid government ID proof or certifications to
-                    continue.
-                    <button onclick="window.location.href='/chef/profile#verification'"
-                        style="margin-top: 1rem; width: 100%; background: #ef4444; color: white; border: none; padding: 0.6rem; border-radius: 6px; font-weight: 600; cursor: pointer;">Upload
-                        Documents</button>
-                </div>
-
-                <ul style="margin-top: 1.5rem; color: #6b7280; font-size: 0.9rem; padding-left: 1.2rem;">
-                    <li style="margin-bottom: 0.5rem;">Government Issued ID
-                        (Aadhar/PAN/Passport)</li>
-                    <li>Food Safety & Hygiene Certification</li>
-                </ul>
-            </div>
-
-            <!-- Menu Management Overview (id="menu-management") -->
-            <div class="glass-card" id="menu-management" style="padding: 2rem; scroll-margin-top: 2rem;">
-                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
-                    <div
-                        style="width: 48px; height: 48px; border-radius: 12px; background: #fff7ed; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
-                        🍲</div>
-                    <h3 style="margin: 0;">Menu Selection</h3>
-                </div>
-
-                <div style="margin-bottom: 1.5rem;">
-                    <h4
-                        style="font-size: 0.9rem; text-transform: uppercase; color: #9ca3af; letter-spacing: 0.05em; margin-bottom: 0.75rem;">
-                        Active Specialties</h4>
-                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
-                        <span th:if="${chef.specialties == null || chef.specialties.isEmpty()}" class="text-muted">No
-                            specialties added yet.</span>
-                        <span
-                            th:each="spec : ${#strings.arraySplit(chef.specialties != null ? chef.specialties : '', ',')}"
-                            style="background: #fdf2f8; color: #ea580c; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; border: 1px solid #ffedd5;"
-                            th:text="${spec.trim()}">
-                            Italian
-                        </span>
-                    </div>
-                </div>
-
-                <div
-                    style="background: #f9fafb; border-radius: 0.75rem; padding: 1rem; display: flex; align-items: center; justify-content: space-between;">
-                    <div>
-                        <div style="font-weight: 700; color: #374151;">DISH GALLERY</div>
-                        <div style="font-size: 0.85rem; color: #6b7280;">Manage your food
-                            photos</div>
-                    </div>
-                    <a th:href="@{/chef/profile#gallery}" class="btn-action btn-view">
-                        <i class="fas fa-images"></i> Manage
-                    </a>
-                </div>
-
-                <button onclick="window.location.href='/chef/profile'" class="btn-action btn-complete"
-                    style="margin-top: 1.5rem; width: 100%; padding: 0.8rem; font-size: 1rem;">
-                    <i class="fas fa-utensils"></i> Edit Menu & Cuisines
-                </button>
-            </div>
-
-            <script>
-                function scrollTable(direction) {
-                    const container = document.getElementById('booking-table-container');
-                    const scrollAmount = 250;
-                    container.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
-                }
-            </script>
-
-        </div>
 
         </main>
     </div>
@@ -874,6 +937,6 @@
         }
     </script>
 
-    </body>
+</body>
 
 </html>
