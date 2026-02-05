@@ -94,8 +94,11 @@ body {
     padding: 1rem;
     flex: 1;
     overflow-y: auto;
-    height: auto;
-    /* Let flex handle it */
+    /* Ensure this scrollbar is visible and styled */
+    scrollbar-width: thin;
+    /* Firefox */
+    scrollbar-color: #94a3b8 transparent;
+    /* Firefox */
 }
 
 .nav-link {
