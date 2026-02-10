@@ -39,6 +39,10 @@ public class ApiLocationController {
         if (locationText != null && !locationText.trim().isEmpty()) {
             com.chefsystem.dto.search.ChefFilterDTO filter = new com.chefsystem.dto.search.ChefFilterDTO();
             filter.setLocationText(locationText);
+            if (latitude != null && longitude != null) {
+                filter.setLatitude(latitude);
+                filter.setLongitude(longitude);
+            }
             // Reuse search service which does text matching on City/Country
             return ResponseEntity.ok(chefSearchService.searchChefs(filter));
         }

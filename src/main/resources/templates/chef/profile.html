@@ -568,6 +568,7 @@
     <script th:inline="javascript">
         var chefLat = /*[[${chef.latitude}]]*/ 0;
         var chefLng = /*[[${chef.longitude}]]*/ 0;
+        var chefRadius = /*[[${chef.serviceRadiusKm}]]*/ 20;
     </script>
 
     <script>
@@ -585,6 +586,17 @@
             }
             // Init map if scripts loaded
             initLeafletMap();
+
+            // Listen for radius changes
+            const radiusInput = document.querySelector('input[name="serviceRadiusKm"]');
+            if (radiusInput) {
+                radiusInput.addEventListener('input', function () {
+                    const r = parseFloat(this.value);
+                    if (!isNaN(r) && r > 0 && circle) {
+                        circle.setRadius(r * 1000);
+                    }
+                });
+            }
         });
 
         function deleteImage(url) {
@@ -596,6 +608,7 @@
 
         var map;
         var marker;
+        var circle;
 
         function initLeafletMap() {
             // Default location
@@ -614,16 +627,29 @@
 
             marker = L.marker([lat, lng], { draggable: true }).addTo(map);
 
+            // Add Service Radius Circle
+            // Default to 20km if null/0
+            var radiusKm = (typeof chefRadius !== 'undefined' && chefRadius !== null && chefRadius > 0) ? chefRadius : 20;
+            // Radius in meters
+            circle = L.circle([lat, lng], {
+                color: '#f97316',
+                fillColor: '#f97316',
+                fillOpacity: 0.1,
+                radius: radiusKm * 1000
+            }).addTo(map);
+
             // Drag End Event
             marker.on('dragend', function (e) {
                 var coord = e.target.getLatLng();
                 updateInputs(coord);
+                circle.setLatLng(coord);
             });
 
             // Map Click Event
             map.on('click', function (e) {
                 marker.setLatLng(e.latlng);
                 updateInputs(e.latlng);
+                circle.setLatLng(e.latlng);
             });
 
             // Ensure inputs are set initially
@@ -644,6 +670,7 @@
                     var newLatLng = new L.LatLng(lat, lng);
 
                     marker.setLatLng(newLatLng);
+                    circle.setLatLng(newLatLng);
                     map.setView(newLatLng, 15);
                     updateInputs(newLatLng);
                 }, function () {
