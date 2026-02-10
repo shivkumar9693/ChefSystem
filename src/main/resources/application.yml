@@ -19,27 +19,22 @@ spring:
     url: ${DB_URL}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 5
+      minimum-idle: 1
       connection-timeout: 30000
-      idle-timeout: 600000
-      max-lifetime: 1800000
-      keepalive-time: 60000
-      connection-test-query: SELECT 1
-      validation-timeout: 5000
+      idle-timeout: 300000
+      max-lifetime: 900000
 
   jpa:
-    database: mysql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
       ddl-auto: update
     show-sql: false
     properties:
       hibernate:
         format_sql: true
-        jdbc:
-          batch_size: 20
-          fetch_size: 100
 
   
    
