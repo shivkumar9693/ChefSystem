@@ -30,16 +30,20 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
         // Essential Database Migrations/Fixes
-        try {
-            jdbcTemplate.execute("ALTER TABLE otp_codes MODIFY COLUMN purpose VARCHAR(50)");
-        } catch (Exception ignored) {
-        }
-
-        try {
-            jdbcTemplate.execute(
-                    "ALTER TABLE bookings MODIFY COLUMN status ENUM('PENDING','ACCEPTED','REJECTED','CANCELLED','IN_PROGRESS','COMPLETED') NOT NULL");
-        } catch (Exception ignored) {
-        }
+        /*
+         * try {
+         * jdbcTemplate.
+         * execute("ALTER TABLE otp_codes MODIFY COLUMN purpose VARCHAR(50)");
+         * } catch (Exception ignored) {
+         * }
+         * 
+         * try {
+         * jdbcTemplate.execute(
+         * "ALTER TABLE bookings MODIFY COLUMN status ENUM('PENDING','ACCEPTED','REJECTED','CANCELLED','IN_PROGRESS','COMPLETED') NOT NULL"
+         * );
+         * } catch (Exception ignored) {
+         * }
+         */
 
         // Seed or Update Super Admin
         AdminUser admin = adminUserRepository.findByEmailIgnoreCase(adminEmail)

@@ -19,7 +19,8 @@ public class SchemaFixer implements CommandLineRunner {
             System.out.println("Running Schema Fix for Bookings Status...");
             // This command changes the ENUM column to VARCHAR to support new status values
             // like SERVICE_DONE
-            jdbcTemplate.execute("ALTER TABLE bookings MODIFY COLUMN status VARCHAR(30) NOT NULL");
+            // jdbcTemplate.execute("ALTER TABLE bookings MODIFY COLUMN status VARCHAR(30)
+            // NOT NULL");
             System.out.println("Schema Fix Completed Successfully.");
         } catch (Exception e) {
             System.err.println("Schema Fix Failed (might already be applied): " + e.getMessage());
