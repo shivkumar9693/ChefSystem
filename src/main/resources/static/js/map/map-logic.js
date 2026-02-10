@@ -238,7 +238,7 @@ function renderChefList(chefs) {
             
             <div class="chef-card-stats">
                 <div class="stat-item"><i class="fa-solid fa-map-marker-alt"></i> ${chef.city || 'Location N/A'}</div>
-                <div class="stat-item"><i class="fa-solid fa-route"></i> ${chef.distanceKm} km</div>
+                <div class="stat-item"><i class="fa-solid fa-route"></i> ${(chef.distanceKm !== undefined && chef.distanceKm !== null) ? chef.distanceKm + ' km' : 'Dist. N/A'}</div>
                 <div class="stat-item price-box">₹${chef.hourlyRate}/hr</div>
             </div>
 
@@ -301,7 +301,7 @@ function renderChefMarker(chef) {
                 </div>
             </div>
             <div style="margin-top: 12px; font-size: 0.85rem; color: #cbd5e0; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
-                <i class="fa-solid fa-location-dot" style="color: #6366f1;"></i> ${chef.city || 'Location N/A'} (${chef.distanceKm} km)<br>
+                <i class="fa-solid fa-location-dot" style="color: #6366f1;"></i> ${chef.city || 'Location N/A'} (${(chef.distanceKm !== undefined && chef.distanceKm !== null) ? chef.distanceKm + ' km' : 'N/A'})<br>
                 <i class="fa-solid fa-bolt" style="color: #10b981;"></i> ₹${chef.hourlyRate}/hr
             </div>
             <a href="/customer/chef/${chef.id}" class="chef-popup-btn">View Profile</a>

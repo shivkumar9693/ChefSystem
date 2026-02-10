@@ -107,6 +107,8 @@ public class ChefSearchServiceImpl implements ChefSearchService {
                 chef.getExperienceYears(),
                 chef.getAvailabilityStatus(),
                 dist,
+                chef.getCity(),
+                chef.getCountry(),
                 chef.getLatitude(),
                 chef.getLongitude());
     }

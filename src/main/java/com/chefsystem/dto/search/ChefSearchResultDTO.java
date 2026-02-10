@@ -18,6 +18,8 @@ public class ChefSearchResultDTO {
     private Integer experienceYears;
     private AvailabilityStatus availabilityStatus;
     private Double distanceKm; // Null if location not provided
+    private String city;
+    private String country;
 
     // For Map Pinning
     private Double latitude;
